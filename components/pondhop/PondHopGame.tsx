@@ -20,8 +20,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { HOP_LEVELS, TOTAL_HOP_LEVELS } from "@/lib/pondhop/levels";
 import { buildHopBoard, HopStone } from "@/lib/pondhop/board";
 import { LETTERS, getLetter, Letter } from "@/lib/letters";
-import LattuIcon from "@/components/shared/LattuIcon";
-import ThelaIcon from "@/components/shared/ThelaIcon";
 import {
   playWrongSound,
   playWinSound,
@@ -31,7 +29,7 @@ import {
   unlockAudio,
 } from "@/lib/audio";
 import { speakLetterName, speakLetterWord } from "@/lib/letterVoice";
-import AnaarIcon from "@/components/shared/AnaarIcon";
+import LetterPic from "@/components/shared/LetterPic";
 
 const PADHAIPAL_URL = "https://wa.me/918528097842";
 
@@ -70,6 +68,17 @@ export default function PondHopGame({
   const [roundId, setRoundId] = useState(0);
 
   const timerRef = useRef<HTMLDivElement>(null);
+  // Measured size of the water, so stones shrink to fit short / small screens
+  // instead of piling up on top of each other.
+  const waterRef = useRef<HTMLDivElement>(null);
+  const [water, setWater] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const el = waterRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setWater({ w: e.contentRect.width, h: e.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
   const remainingRef = useRef(0);
   const totalRef = useRef(1);
   const roundOverRef = useRef(false);
@@ -250,6 +259,17 @@ export default function PondHopGame({
   );
 
   const cfg = HOP_LEVELS[level - 1];
+  // Stone size: the level's size, shrunk so rows (vertically) and the stones in
+  // a row (horizontally) never overlap in the water we actually have.
+  const stonesPerRow = Math.ceil(cfg.stones / cfg.targets);
+  const stonePx = water
+    ? Math.round(
+        Math.max(
+          26,
+          Math.min(cfg.stoneSize, (water.h * 0.71) / Math.max(1, cfg.targets - 1) - 6, water.h * 0.3, (water.w * 0.76) / stonesPerRow - 12)
+        )
+      )
+    : cfg.stoneSize;
   const activeRow = pos + 1;
   const playing = phase === "playing";
 
@@ -279,15 +299,7 @@ export default function PondHopGame({
           {/* Far bank — the side we're crossing TO — shows the target picture. */}
           <div className="hopBank hopFar">
             <div className="hopTargetCard">
-              {target.id === "la" ? (
-                <LattuIcon size={46} />
-              ) : target.id === "ttha" ? (
-                <ThelaIcon size={46} />
-              ) : target.id === "a" ? (
-                <AnaarIcon size={46} />
-              ) : (
-                <span className="hopTargetEmoji">{target.emoji}</span>
-              )}
+              <LetterPic letterId={target.id} size={46} className="hopTargetEmoji" />
               <span className="hopTargetChar">{target.char}</span>
             </div>
             <button
@@ -304,7 +316,7 @@ export default function PondHopGame({
           </div>
 
           {/* Water — stones + frog are positioned by % within here. */}
-          <div className="hopWater">
+          <div className="hopWater" ref={waterRef}>
             {board.map((row, rowIndex) =>
               row.map((stone) => {
                 const reachable = rowIndex === activeRow && playing;
@@ -326,8 +338,9 @@ export default function PondHopGame({
                     style={{
                       left: `${stone.x}%`,
                       top: `${stone.y}%`,
-                      width: cfg.stoneSize,
-                      height: cfg.stoneSize,
+                      width: stonePx,
+                      height: stonePx,
+                      fontSize: Math.round(stonePx * 0.4),
                     }}
                     disabled={!reachable}
                     onPointerDown={(e) => {

@@ -19,8 +19,6 @@ import { LEKHAN_LEVELS, TOTAL_LEKHAN_LEVELS } from "@/lib/lekhan/levels";
 import { LETTERS, getLetter, letterWordAudio } from "@/lib/letters";
 import { BLOCK_WORDS } from "@/lib/blocks/words";
 import { getLetterStrokes, getWordStrokes, type Stroke } from "@/lib/lekhan/hindiStrokes";
-import LattuIcon from "@/components/shared/LattuIcon";
-import AnaarIcon from "@/components/shared/AnaarIcon";
 import {
   playLetterSound,
   playWordSound,
@@ -29,6 +27,7 @@ import {
   stopWinLoseSounds,
   unlockAudio,
 } from "@/lib/audio";
+import LetterPic, { hasLetterIcon } from "@/components/shared/LetterPic";
 
 const PADHAIPAL_URL = "https://wa.me/918528097842";
 const SKIP_AFTER_MS = 15000; // offer "आगे बढ़ें" if a child is stuck this long
@@ -40,8 +39,7 @@ interface Item {
   id: string; // letter id (letter mode) — for stroke regions; "" for words
   emoji: string; // picture
   glyph: string; // the letter / word shown at top (when visible)
-  isLa: boolean; // draw the lattu SVG instead of an emoji
-  kab: boolean; // the kab picture needs a smaller font
+    kab: boolean; // the kab picture needs a smaller font
   strokes: Stroke[]; // ordered pen strokes to trace
   play: () => void; // its spoken audio
 }
@@ -64,7 +62,6 @@ function buildSequence(mode: "letter" | "word", items: number): Item[] {
         id,
         emoji: l.emoji,
         glyph: l.char,
-        isLa: id === "la",
         kab: false,
         strokes: getLetterStrokes(id),
         play: () => playLetterSound(letterWordAudio(id)),
@@ -77,7 +74,6 @@ function buildSequence(mode: "letter" | "word", items: number): Item[] {
     id: "",
     emoji: w.emoji,
     glyph: w.word,
-    isLa: false,
     kab: w.id === "kab",
     strokes: getWordStrokes(w.letters),
     play: () => playWordSound(w.audio),
@@ -169,10 +165,8 @@ export default function LekhanGame() {
           {/* Top: the picture, and (when the level shows it) the letter/word */}
           <div className="lekhanTop">
             <div className="lekhanPrompt">
-              {item.isLa ? (
-                <LattuIcon size={84} />
-              ) : item.id === "a" ? (
-                <AnaarIcon size={84} />
+              {item.id && hasLetterIcon(item.id) ? (
+                <LetterPic letterId={item.id} size={84} />
               ) : (
                 <span className="lekhanEmoji" style={item.kab ? { fontSize: 66 } : undefined}>
                   {item.emoji}
