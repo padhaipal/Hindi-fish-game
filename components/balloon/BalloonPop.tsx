@@ -25,7 +25,7 @@ import { speakLetterName, speakLetterWord } from "@/lib/letterVoice";
 
 interface Props {
   letterId: string;
-  onDone: () => void;
+  onDone: (result?: { clean: boolean }) => void; // clean = no wrong balloon tapped
   // Optional: the target for each pop in turn (e.g. क, ब, र, स — one of each,
   // for a mixed review). Defaults to `letterId` DEFAULT_TARGET_COUNT times.
   targets?: string[];
@@ -211,6 +211,7 @@ export default function BalloonPop({ letterId, onDone, targets, pool }: Props) {
   const idSeq = useRef(0);
   const colorSeq = useRef(0);
   const poppedRef = useRef(0); // target pops so far (avoids stale closures)
+  const wrongRef = useRef(0); // wrong balloons tapped
   const doneRef = useRef(false); // guards onDone() so it fires at most once
   const introRef = useRef(false); // guards the intro prompt (StrictMode safety)
   const spawnTimer = useRef<number>(0);
@@ -293,6 +294,7 @@ export default function BalloonPop({ letterId, onDone, targets, pool }: Props) {
         if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
           navigator.vibrate(90);
         }
+        wrongRef.current += 1;
         playWrongSound(); // soft "baaap" too (desktop / iOS have no vibrate)
         if (body) {
           body.classList.remove("bpop-shake");
@@ -313,7 +315,7 @@ export default function BalloonPop({ letterId, onDone, targets, pool }: Props) {
       if (poppedRef.current >= TARGET_COUNT && !doneRef.current) {
         doneRef.current = true;
         // Small beat so the last pop animation is seen before we hand off.
-        window.setTimeout(() => onDone(), 260);
+        window.setTimeout(() => onDone({ clean: wrongRef.current === 0 }), 260);
       } else {
         // Mixed round: announce the next letter to find once this one's said.
         const nextId = seq[poppedRef.current];

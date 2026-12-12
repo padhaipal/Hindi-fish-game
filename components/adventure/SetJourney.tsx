@@ -3,15 +3,15 @@
 // ---------------------------------------------------------------------------
 // SET JOURNEY — teaches a few letters together with spaced repetition.
 // ---------------------------------------------------------------------------
-// Plays the stops from lib/letterSets.ts (buildSetStops) in order, using the
-// same games as the per-letter adventure but with distractors drawn only from
-// the set. A slim bar on top shows the set's letters (the current one lit),
-// how far through the journey the child is, and the current game.
+// Plays the stops from lib/letterSets.ts in order, using the same games as the
+// per-letter adventure but with distractors drawn only from the set. The queue
+// adapts after every stop (nextQueue): a letter that goes wrong gets practice
+// games and a re-test later; letters right first time move straight on. A slim
+// bar on top shows the set's letters (the current one lit), progress, and the
+// current game.
 //
 // Timed games (frog, fish) start at BASE_SECONDS and add RETRY_BONUS_SECONDS
-// after each failed try. A game passed only after a failure is played again at
-// the base time REPLAY_GAP stops later (a final-check game goes to the very
-// end), so the journey ends only when every letter has been passed cleanly.
+// after each failed try, retrying until passed.
 // ---------------------------------------------------------------------------
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -22,17 +22,16 @@ import FreeWriteStep from "@/components/adventure/FreeWriteStep";
 import MemoryGame from "@/components/memory/MemoryGame";
 import WordTrainGame from "@/components/wordtrain/WordTrainGame";
 import { getLetter } from "@/lib/letters";
-import { buildSetStops, getLetterSet, SetStop, STOP_ICON } from "@/lib/letterSets";
+import { buildSetStops, getLetterSet, nextQueue, SetStop, STOP_ICON } from "@/lib/letterSets";
 import { playWinSound, stopWinLoseSounds, unlockAudio } from "@/lib/audio";
 import { track } from "@/lib/analytics";
 
 const PADHAIPAL_URL = "https://wa.me/918528097842";
 const BASE_SECONDS = 20;
 const RETRY_BONUS_SECONDS = 5;
-const REPLAY_GAP = 3; // other stops played before a replay comes round
 
 type Phase = "playing" | "transition" | "done";
-type Result = { slow: boolean } | undefined;
+type Result = { clean: boolean } | undefined;
 
 export default function SetJourney({ setId }: { setId: string }) {
   const set = getLetterSet(setId)!;
@@ -53,7 +52,7 @@ export default function SetJourney({ setId }: { setId: string }) {
         step_letter: stop.letterId ?? null,
         step_number: qPos + 1,
         total_steps: queue.length,
-        check: !!stop.check,
+        role: stop.role ?? null,
       });
     } else if (phase === "done") {
       track("adventure_complete", { set: set.id, total_steps: queue.length });
@@ -66,13 +65,8 @@ export default function SetJourney({ setId }: { setId: string }) {
       if (guardRef.current) return;
       guardRef.current = true;
       stopWinLoseSounds();
-      let next = queue;
-      if (result?.slow) {
-        // Needed extra time → play it again at the base time, a little later
-        // (spaced), or at the very end for the final check.
-        const at = stop.check ? queue.length : Math.min(queue.length, qPos + 1 + REPLAY_GAP);
-        next = [...queue.slice(0, at), { ...stop }, ...queue.slice(at)];
-      }
+      // Games without a pass/fail (writing, memory, train) count as clean.
+      const next = nextQueue(queue, qPos, result?.clean ?? true);
       setQueue(next);
       setPhase("transition");
       timers.current.push(
@@ -89,7 +83,7 @@ export default function SetJourney({ setId }: { setId: string }) {
         }, 900)
       );
     },
-    [queue, qPos, stop]
+    [queue, qPos]
   );
 
   const restart = useCallback(() => {
@@ -129,7 +123,7 @@ export default function SetJourney({ setId }: { setId: string }) {
           />
         );
       case "balloon":
-        return <BalloonPop letterId={s.targets?.[0] ?? s.letterId!} targets={s.targets} pool={pool} onDone={() => finishStop()} />;
+        return <BalloonPop letterId={s.letterId!} pool={pool} onDone={finishStop} />;
       case "write":
         return <FreeWriteStep letterId={s.letterId!} onDone={() => finishStop()} />;
       case "memory":
