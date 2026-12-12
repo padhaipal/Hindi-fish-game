@@ -8,7 +8,7 @@
 //
 // It is deliberately FORGIVING: there is no lose / time-up / exit state. Wrong
 // taps just pop with a soft "baaap" and cost nothing. Once the child has popped
-// TARGET_COUNT (5) target balloons we call onDone() exactly once and the parent
+// DEFAULT_TARGET_COUNT (4) target balloons we call onDone() exactly once and the parent
 // adventure takes over — this component owns no navigation or overlays.
 //
 // Motion is animated the same way as the pond game (components/fish/PondGame):
@@ -26,10 +26,14 @@ import { speakLetterName, speakLetterWord } from "@/lib/letterVoice";
 interface Props {
   letterId: string;
   onDone: () => void;
+  // Optional: the target for each pop in turn (e.g. क, ब, र, स — one of each,
+  // for a mixed review). Defaults to `letterId` DEFAULT_TARGET_COUNT times.
+  targets?: string[];
+  pool?: string[]; // letter ids the distractor balloons come from
 }
 
 // How many TARGET balloons the child must pop to finish this step.
-const TARGET_COUNT = 5;
+const DEFAULT_TARGET_COUNT = 4;
 // Cap on-screen balloons so it never gets crowded on a small phone.
 const MAX_BALLOONS = 7;
 // Share of spawned balloons that show the target letter (rest are distractors),
@@ -160,6 +164,16 @@ const CSS = `
   55% { transform: translateX(6px) rotate(7deg); }
   80% { transform: translateX(-4px) rotate(-4deg); }
 }
+.bpop-target {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #ffd23f;
+  font-size: 24px;
+}
 .bpop-chip {
   position: absolute;
   top: 12px;
@@ -179,7 +193,11 @@ const CSS = `
 }
 `;
 
-export default function BalloonPop({ letterId, onDone }: Props) {
+export default function BalloonPop({ letterId, onDone, targets, pool }: Props) {
+  // The target for each pop, in order (fixed for this mount).
+  const [seq] = useState<string[]>(() => targets ?? Array(DEFAULT_TARGET_COUNT).fill(letterId));
+  const TARGET_COUNT = seq.length;
+  const mixed = new Set(seq).size > 1;
   // Only React state drives the JSX list; each balloon then animates via refs.
   const [balloons, setBalloons] = useState<BalloonMotion[]>([]);
   const [popped, setPopped] = useState(0);
@@ -197,12 +215,17 @@ export default function BalloonPop({ letterId, onDone }: Props) {
   const introRef = useRef(false); // guards the intro prompt (StrictMode safety)
   const spawnTimer = useRef<number>(0);
 
-  // The target letter's Devanagari char, and the OTHER letters used as
-  // distractors — computed once from the id.
-  const targetChar = getLetter(letterId).char;
-  const distractorChars = LETTERS.filter((l) => l.id !== letterId).map(
-    (l) => l.char
-  );
+  // The CURRENT target (it changes after each pop in a mixed round), and the
+  // OTHER letters used as distractors.
+  const targetId = seq[Math.min(popped, seq.length - 1)];
+  const targetChar = getLetter(targetId).char;
+  const targetCharRef = useRef(targetChar);
+  targetCharRef.current = targetChar;
+  const distractorChars = (pool ?? LETTERS.map((l) => l.id))
+    .filter((id) => id !== targetId)
+    .map((id) => getLetter(id).char);
+  const distractorRef = useRef(distractorChars);
+  distractorRef.current = distractorChars;
 
   const registerEl = useCallback(
     (id: number, el: HTMLButtonElement | null) => {
@@ -220,9 +243,9 @@ export default function BalloonPop({ letterId, onDone }: Props) {
 
     const w = root.clientWidth;
     const isTarget = Math.random() < TARGET_SHARE;
-    const char = isTarget
-      ? targetChar
-      : distractorChars[Math.floor(Math.random() * distractorChars.length)];
+    // Read refs: this runs from an interval set up once at mount.
+    const others = distractorRef.current;
+    const char = isTarget ? targetCharRef.current : others[Math.floor(Math.random() * others.length)];
     const swayAmp = 8 + Math.random() * 16;
     // Keep the balloon fully on screen even at the extremes of its sway.
     const margin = swayAmp + 4;
@@ -245,7 +268,7 @@ export default function BalloonPop({ letterId, onDone }: Props) {
     };
     motion.current.set(b.id, b);
     setBalloons((list) => [...list, b]);
-  }, [targetChar, distractorChars]);
+  }, []);
 
   // ---- remove a balloon from the ref map + the React tree ----------------
   const remove = useCallback((id: number) => {
@@ -263,7 +286,8 @@ export default function BalloonPop({ letterId, onDone }: Props) {
       const el = els.current.get(id);
       const body = el?.querySelector(".bpop-body");
 
-      if (!b.isTarget) {
+      // Judge against the target NOW (in a mixed round it changes after a pop).
+      if (b.char !== targetCharRef.current) {
         // WRONG: only a wrong balloon must NOT pop. Buzz the phone, wobble it,
         // and let it keep floating up — nothing is lost by a wrong tap.
         if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
@@ -282,19 +306,24 @@ export default function BalloonPop({ letterId, onDone }: Props) {
       // CORRECT: pop it, speak the letter, count it toward TARGET_COUNT.
       b.popping = true; // freeze it in the rAF loop while the pop plays
       if (body) body.classList.add("bpop-pop"); // quick scale-up + fade
-      speakLetterName(letterId);
+      const poppedId = seq[poppedRef.current];
+      speakLetterName(poppedId);
       poppedRef.current += 1;
       setPopped(poppedRef.current);
       if (poppedRef.current >= TARGET_COUNT && !doneRef.current) {
         doneRef.current = true;
         // Small beat so the last pop animation is seen before we hand off.
         window.setTimeout(() => onDone(), 260);
+      } else {
+        // Mixed round: announce the next letter to find once this one's said.
+        const nextId = seq[poppedRef.current];
+        if (nextId !== poppedId) window.setTimeout(() => speakLetterWord(nextId), 900);
       }
 
       // Remove after the ~250ms pop animation finishes.
       window.setTimeout(() => remove(id), 250);
     },
-    [letterId, onDone, remove]
+    [seq, TARGET_COUNT, onDone, remove]
   );
 
   // ---- mount: unlock audio, play the intro prompt once, start spawning ----
@@ -303,7 +332,7 @@ export default function BalloonPop({ letterId, onDone }: Props) {
     if (!introRef.current) {
       introRef.current = true;
       unlockAudio();
-      speakLetterWord(letterId); // picture+letter prompt
+      speakLetterWord(seq[0]); // picture+letter prompt
     }
 
     // Seed a couple of balloons immediately, then keep topping up.
@@ -369,7 +398,7 @@ export default function BalloonPop({ letterId, onDone }: Props) {
 
       {/* Progress chip in the top-right corner. */}
       <div className="bpop-chip" aria-live="polite">
-        🎈 {popped}/{TARGET_COUNT}
+        🎈 {mixed && <span className="bpop-target">{targetChar}</span>} {popped}/{TARGET_COUNT}
       </div>
 
       {balloons.map((b) => (
@@ -382,7 +411,7 @@ export default function BalloonPop({ letterId, onDone }: Props) {
             e.preventDefault();
             handlePop(b.id);
           }}
-          aria-label={b.isTarget ? `pop ${b.char}` : b.char}
+          aria-label={b.char === targetChar ? `pop ${b.char}` : b.char}
         >
           <div className="bpop-body" style={{ background: b.color }}>
             <span className="bpop-shine" />

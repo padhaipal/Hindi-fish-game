@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ALL_LETTERS } from "@/lib/letters";
 import { MATRAS, matraChip } from "@/lib/matras";
+import { LETTER_SETS } from "@/lib/letterSets";
+import { getLetter } from "@/lib/letters";
 import LetterPic from "@/components/shared/LetterPic";
 
 // ---------------------------------------------------------------------------
@@ -19,6 +21,17 @@ export default function Home() {
         <img className="homeLogo" src="/images/shared/padhaipal.jpeg" alt="PadhaiPal" />
         <h1 className="homeTitle">PadhaiPal</h1>
         <p className="homeSub">हिंदी खेल</p>
+
+        {/* Letter sets: a few letters taught together (spaced repetition) */}
+        <h2 className="homeSection">🌟 चार अक्षर साथ में</h2>
+        <nav className="homeButtons">
+          {LETTER_SETS.map((s) => (
+            <Link key={s.id} href={`/set/${s.id}`} className="gameButton gbSet">
+              <span className="gameEmoji">🌟</span>
+              <span>{s.letters.map((id) => getLetter(id).char).join(" ")}</span>
+            </Link>
+          ))}
+        </nav>
 
         {/* Per-letter adventures */}
         <h2 className="homeSection">✨ अक्षर की सैर</h2>

@@ -27,7 +27,7 @@ import type posthogT from "posthog-js";
 
 const GAMES = new Set(["fish", "blocks", "memory", "wordtrain", "pondhop", "lekhan", "tb"]);
 
-export type PageInfo = { game: string; letter?: string; matra?: string };
+export type PageInfo = { game: string; letter?: string; matra?: string; set?: string };
 
 let ph: typeof posthogT | null = null;
 let loading: Promise<void> | null = null;
@@ -68,6 +68,7 @@ export function currentPage(pathname?: string): PageInfo | null {
   const [seg0 = "", seg1 = ""] = path.split("/").filter(Boolean);
   if (seg0 === "letter" && seg1) return { game: "letter", letter: decodeURIComponent(seg1) };
   if (seg0 === "matra" && seg1) return { game: "matra", matra: decodeURIComponent(seg1) };
+  if (seg0 === "set" && seg1) return { game: "set", set: decodeURIComponent(seg1) };
   const base = seg0.replace(/-\d+$/, ""); // fold any link-pool suffix (/blocks-7)
   return GAMES.has(base) ? { game: base } : null;
 }

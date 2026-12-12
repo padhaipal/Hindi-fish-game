@@ -47,6 +47,7 @@ export default function PondHopGame({
   timeBonusSeconds = 0,
   baseSeconds,
   retryBonusSeconds = 0,
+  pool,
   onFinish,
 }: {
   lockedLetter?: string; // adventure mode: every crossing targets this one letter
@@ -55,6 +56,7 @@ export default function PondHopGame({
   timeBonusSeconds?: number; // extra seconds added to the level's crossing time
   baseSeconds?: number; // adventure mode: crossing time (overrides the level's)
   retryBonusSeconds?: number; // adventure mode: extra seconds after each failed try
+  pool?: string[]; // adventure mode: letter ids the distractor stones come from
   // called after the last crossing (adventure mode); `slow` = it took extra time
   onFinish?: (result: { slow: boolean }) => void;
 } = {}) {
@@ -110,7 +112,7 @@ export default function PondHopGame({
     const cfg = HOP_LEVELS[levelNumber - 1];
     const targetId = letterOrderRef.current[(levelNumber - 1) % letterOrderRef.current.length];
     const tgt = getLetter(targetId);
-    const rows = buildHopBoard(targetId, cfg);
+    const rows = buildHopBoard(targetId, cfg, pool);
 
     roundOverRef.current = false;
     busyRef.current = false;
@@ -129,7 +131,7 @@ export default function PondHopGame({
     setSplashId(null);
     setPhase("intro"); // frozen; the intro sound unfreezes into "playing"
     setRoundId((r) => r + 1);
-  }, [timeBonusSeconds, baseSeconds, retryBonusSeconds]);
+  }, [timeBonusSeconds, baseSeconds, retryBonusSeconds, pool]);
 
   const newGame = useCallback(() => {
     const ids = LETTERS.map((l) => l.id);

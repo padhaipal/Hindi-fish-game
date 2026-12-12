@@ -96,6 +96,7 @@ export default function PondGame({
   rounds = 1,
   baseSeconds,
   retryBonusSeconds = 0,
+  pool,
   onFinish,
 }: {
   lockedLetter?: string; // when set, every round targets this one letter (adventure mode)
@@ -104,6 +105,7 @@ export default function PondGame({
   rounds?: number; // how many mini-rounds before handing back to the adventure
   baseSeconds?: number; // adventure mode: round time (overrides the level's)
   retryBonusSeconds?: number; // adventure mode: extra seconds after each timed-out try
+  pool?: string[]; // adventure mode: letter ids the distractor fish come from
   // called after the last mini-round (adventure mode); `slow` = it took extra time
   onFinish?: (result: { slow: boolean }) => void;
 } = {}) {
@@ -166,7 +168,7 @@ export default function PondGame({
     // This level's target letter comes from the shuffled per-game order.
     const order = letterOrderRef.current;
     const targetId = order[(levelNumber - 1) % order.length];
-    const plan = buildRound(cfg, getLetter(targetId), fishIdSeq.current);
+    const plan = buildRound(cfg, getLetter(targetId), fishIdSeq.current, pool);
     fishIdSeq.current += plan.fish.length + 5;
     levelRef.current = levelNumber;
 
@@ -191,7 +193,7 @@ export default function PondGame({
     setRound(plan);
     setPhase("intro"); // start FROZEN; the intro sound effect will unfreeze
     setRoundId((r) => r + 1);
-  }, [embedded, lockedFishCount, baseSeconds, retryBonusSeconds]);
+  }, [embedded, lockedFishCount, baseSeconds, retryBonusSeconds, pool]);
 
   // ---- start a brand-new game --------------------------------------------
   // Reshuffle the 8 letters (so each level's target is random per player), reset
