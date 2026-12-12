@@ -3,10 +3,10 @@
 // ---------------------------------------------------------------------------
 // LETTER ADVENTURE — a guided journey through one letter.
 // ---------------------------------------------------------------------------
-// For a single letter, the child travels through five mini-games in order:
-//   🐸 Frog hop → 🐠 Fish → 🎈 Balloon pop → 🧩 Build the letter → ✍️ Trace it
-// A slim progress bar floats across the top the whole time (home + the letter +
-// five stops). Each game hands back with onDone/onFinish; we show a quick
+// For a single letter, the child travels through four mini-games in order:
+//   🐸 Frog hop → 🐠 Fish → 🎈 Balloon pop → ✏️ Write it
+// A slim progress bar floats across the top the whole time (the letter + the
+// four stops — no home button, so the child stays on the journey). Each game hands back with onDone/onFinish; we show a quick
 // "शाबाश!" flash and flow straight into the next stop. Finishing the last stop
 // celebrates and sends the child back to PadhaiPal on WhatsApp (no navigation
 // to other screens from there).
@@ -20,8 +20,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import PondHopGame from "@/components/pondhop/PondHopGame";
 import PondGame from "@/components/fish/PondGame";
 import BalloonPop from "@/components/balloon/BalloonPop";
-import BuildLetter from "@/components/build/BuildLetter";
-import TraceStep from "@/components/adventure/TraceStep";
 import FreeWriteStep from "@/components/adventure/FreeWriteStep";
 import { getLetter } from "@/lib/letters";
 import { playWinSound, stopWinLoseSounds, unlockAudio } from "@/lib/audio";
@@ -32,13 +30,11 @@ const PADHAIPAL_URL = "https://wa.me/918528097842";
 
 type StepDef = { key: string; icon: string; render: (letterId: string, done: () => void) => React.ReactNode };
 
-// Recognise the letter first (moving games), then form it (build, then write).
+// Recognise the letter first (moving games), then write it.
 const STEPS: StepDef[] = [
   { key: "pond", icon: "🐸", render: (id, done) => <PondHopGame lockedLetter={id} lockedLevel={2} rounds={1} timeBonusSeconds={10} onFinish={done} /> },
   { key: "fish", icon: "🐠", render: (id, done) => <PondGame lockedLetter={id} lockedLevel={6} lockedFishCount={6} rounds={1} onFinish={done} /> },
   { key: "balloon", icon: "🎈", render: (id, done) => <BalloonPop letterId={id} onDone={done} /> },
-  { key: "build", icon: "🧩", render: (id, done) => <BuildLetter letterId={id} onDone={done} /> },
-  { key: "trace", icon: "✍️", render: (id, done) => <TraceStep letterId={id} onDone={done} /> },
   { key: "write", icon: "✏️", render: (id, done) => <FreeWriteStep letterId={id} onDone={done} /> },
 ];
 

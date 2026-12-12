@@ -12,11 +12,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Slate from "@/components/lekhan/Slate";
 import { getLetter } from "@/lib/letters";
-import LattuIcon from "@/components/shared/LattuIcon";
-import ThelaIcon from "@/components/shared/ThelaIcon";
 import { playBingSound, unlockAudio } from "@/lib/audio";
 import { speakLetterWord } from "@/lib/letterVoice";
-import AnaarIcon from "@/components/shared/AnaarIcon";
+import LetterPic from "@/components/shared/LetterPic";
 
 const SKIP_AFTER_MS = 20000;
 
@@ -33,7 +31,14 @@ export default function FreeWriteStep({ letterId, onDone }: Props) {
   const introRef = useRef(false);
 
   useEffect(() => {
-    const f = () => setSize(Math.min(window.innerWidth - 40, 340, window.innerHeight - 280));
+    // Short landscape screens put the prompt beside the slate (see .advTrace in
+    // globals.css), so the slate can use nearly the full height there.
+    const f = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const short = h <= 520 && w > h;
+      setSize(Math.max(140, short ? Math.min(h - 60, w * 0.55, 340) : Math.min(w - 40, 340, h - 280)));
+    };
     f();
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);
@@ -60,17 +65,10 @@ export default function FreeWriteStep({ letterId, onDone }: Props) {
 
   return (
     <div className="advTrace">
+      <div className="advSide">
       <div className="advPrompt">
         <div className="advPromptPic">
-          {letterId === "la" ? (
-            <LattuIcon size={62} />
-          ) : letterId === "ttha" ? (
-            <ThelaIcon size={62} />
-          ) : letterId === "a" ? (
-            <AnaarIcon size={62} />
-          ) : (
-            <span style={{ fontSize: 56 }}>{letter.emoji}</span>
-          )}
+          <LetterPic letterId={letterId} size={62} style={{ fontSize: 56 }} />
         </div>
         <span className="advPromptChar">{letter.char}</span>
         <button
@@ -85,15 +83,16 @@ export default function FreeWriteStep({ letterId, onDone }: Props) {
           🔊 सुनो
         </button>
       </div>
-      <div className="advTraceSlate">
-        <Slate key={letterId} text={letter.char} showGuide={false} width={size} height={size} onComplete={finish} />
-      </div>
       <p className="advHint">अब खुद “{letter.char}” लिखो ✏️</p>
       {showSkip && (
         <button type="button" className="lekhanSkip" onClick={finish}>
           आगे बढ़ें →
         </button>
       )}
+      </div>
+      <div className="advTraceSlate">
+        <Slate key={letterId} text={letter.char} showGuide={false} width={size} height={size} onComplete={finish} />
+      </div>
     </div>
   );
 }

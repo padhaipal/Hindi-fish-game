@@ -1252,7 +1252,7 @@ body > div {
   50% { box-shadow: 0 4px 0 #00000033, inset 0 3px 5px #ffffff55, 0 0 0 9px #ffd23f66; }
 }
 .hopStoneChar {
-  font-size: 22px;
+  font-size: 1em; /* the stone sets its own font-size, scaled to its size */
   font-weight: 800;
   color: #18313f;
 }
@@ -2355,6 +2355,11 @@ body > div {
 /* embedded games sit under the bar — pad their top so nothing is hidden */
 .app--adv,
 .hopApp--adv { box-sizing: border-box; padding-top: 50px; }
+/* no corner home link / level pill in the adventure, so no need to clear them */
+.hopApp--adv .timerWrap.hopTimer { margin-top: 10px; }
+
+/* balloon pop's progress chip sits below the adventure's progress bar */
+.advStage .bpop-chip { top: 58px; }
 
 /* the quick "well done" flash between stops */
 .advFlash {
@@ -2402,9 +2407,8 @@ body > div {
 }
 .advDoneChar { font-size: 72px; font-weight: 800; color: #0a3d57; line-height: 1; margin: 4px 0; }
 
-/* Trace + Build stops (non-game activities that fill the stage) */
-.advTrace,
-.advBuild {
+/* Writing stop (a non-game activity that fills the stage) */
+.advTrace {
   height: 100%;
   box-sizing: border-box;
   display: flex;
@@ -2415,6 +2419,7 @@ body > div {
   padding: 62px 14px 18px;
 }
 .advPrompt { display: flex; align-items: center; gap: 12px; }
+.advSide { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .advPromptPic { display: flex; align-items: center; justify-content: center; }
 .advPromptChar { font-size: 44px; font-weight: 800; color: #0a3d57; }
 .advTraceSlate { display: flex; align-items: center; justify-content: center; }
@@ -2559,3 +2564,42 @@ body > div {
 .matraHint { flex: 0 0 auto; font-size: 15px; font-weight: 700; color: #0d5a52; margin: 0; text-align: center; }
 /* a matra-adventure stop that fills the stage under the floating bar */
 .advStepPad { position: absolute; inset: 0; padding-top: 50px; box-sizing: border-box; }
+
+/* Short screens (phones on their side, small windows): slim the progress bar
+   and the frog game's banks so the water — and its stones — keep their room. */
+@media (max-height: 520px) {
+  .advBar { padding: 4px 10px; }
+  .advBarLetter { font-size: 22px; }
+  .advDot { height: 26px; font-size: 14px; }
+  .app--adv,
+  .hopApp--adv { padding-top: 36px; }
+  .hopApp--adv .timerWrap.hopTimer { margin-top: 6px; margin-bottom: 4px; }
+  .timerWrap.hopTimer { margin-top: 44px; }
+  .hopFar { min-height: 0; padding: 4px; }
+  .hopTargetCard { padding: 2px 12px 2px 8px; border-width: 3px; border-radius: 14px; }
+  .hopTargetCard svg { width: 32px; height: 32px; }
+  .hopTargetEmoji { font-size: 30px; }
+  .hopTargetChar { font-size: 30px; }
+  .hopNear { min-height: 22px; padding: 2px; }
+  .hopFrogBody { font-size: 26px; }
+
+  /* fish game: picture, letter and सुनो in one compact row */
+  .target { flex-direction: row; justify-content: center; gap: 12px; padding: 2px 8px 4px; }
+  .targetLabel { display: none; }
+  .wordPic,
+  .targetCard { width: 62px; height: 62px; border-width: 3px; border-radius: 16px; font-size: 40px; box-shadow: 0 3px 0 #00000020; }
+  .wordEmoji { font-size: 38px; }
+  .wordPic svg { width: 50px; height: 50px; }
+  .targetSound { margin-top: 0; font-size: 18px; padding: 6px 14px; }
+  .timerWrap { height: 12px; margin: 2px 16px 4px; }
+
+  /* balloon pop: progress chip clears the slimmer bar */
+  .advStage .bpop-chip { top: 42px; padding: 5px 12px; font-size: 17px; }
+}
+
+/* Short AND wide (phone on its side): the writing step puts the prompt on the
+   left and the slate on the right (FreeWriteStep sizes the slate to match). */
+@media (max-height: 520px) and (orientation: landscape) {
+  .advTrace { flex-direction: row; gap: 18px; padding: 44px 14px 10px; }
+  .advTrace .soundBtn { white-space: nowrap; }
+}
