@@ -58,7 +58,8 @@ export default function PondHopGame({
   retryBonusSeconds?: number; // adventure mode: extra seconds after each failed try
   pool?: string[]; // adventure mode: letter ids the distractor stones come from
   // called after the last crossing (adventure mode); `slow` = it took extra time
-  onFinish?: (result: { slow: boolean }) => void;
+  // (`clean` = first try: no wrong stone, no timeout)
+  onFinish?: (result: { slow: boolean; clean: boolean }) => void;
 } = {}) {
   const embedded = !!lockedLetter;
   const flowRoundsRef = useRef(0); // crossings completed in adventure mode
@@ -234,7 +235,7 @@ export default function PondHopGame({
             const enough = flowRoundsRef.current >= rounds;
             later(() => {
               playBingSound();
-              if (enough) onFinish?.({ slow: failsRef.current > 0 });
+              if (enough) onFinish?.({ slow: failsRef.current > 0, clean: failsRef.current === 0 });
               else startLevel(lockedLevel);
             }, HOP_MS + 250);
           } else {

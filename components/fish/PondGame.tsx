@@ -106,12 +106,14 @@ export default function PondGame({
   baseSeconds?: number; // adventure mode: round time (overrides the level's)
   retryBonusSeconds?: number; // adventure mode: extra seconds after each timed-out try
   pool?: string[]; // adventure mode: letter ids the distractor fish come from
-  // called after the last mini-round (adventure mode); `slow` = it took extra time
-  onFinish?: (result: { slow: boolean }) => void;
+  // called after the last mini-round (adventure mode); `slow` = it took extra
+  // time, `clean` = first try, no timeout and no wrong taps
+  onFinish?: (result: { slow: boolean; clean: boolean }) => void;
 } = {}) {
   const embedded = !!lockedLetter;
   const flowRoundsRef = useRef(0); // rounds completed in adventure mode
   const failsRef = useRef(0); // timed-out tries so far (adventure mode) — each adds time
+  const mistakesRef = useRef(0); // wrong taps across all tries (adventure mode)
   const [phase, setPhase] = useState<Phase>("start");
   const [level, setLevel] = useState(1);
   const [round, setRound] = useState<RoundPlan | null>(null);
@@ -335,7 +337,7 @@ export default function PondGame({
             const enough = flowRoundsRef.current >= rounds;
             window.setTimeout(() => {
               playBingSound();
-              if (enough) onFinish?.({ slow: failsRef.current > 0 });
+              if (enough) onFinish?.({ slow: failsRef.current > 0, clean: failsRef.current === 0 && mistakesRef.current === 0 });
               else startLevel(lockedLevel);
             }, 500);
           } else {
@@ -354,6 +356,7 @@ export default function PondGame({
       } else {
         // WRONG: fish stays and shakes gently.
         wrongTapsRef.current += 1;
+        mistakesRef.current += 1;
         el.classList.add("shake");
         window.setTimeout(() => el.classList.remove("shake"), 450);
 
