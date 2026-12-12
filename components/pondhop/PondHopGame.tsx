@@ -45,16 +45,24 @@ export default function PondHopGame({
   lockedLevel = 1,
   rounds = 1,
   timeBonusSeconds = 0,
+  baseSeconds,
+  retryBonusSeconds = 0,
+  pool,
   onFinish,
 }: {
   lockedLetter?: string; // adventure mode: every crossing targets this one letter
   lockedLevel?: number; // which level's difficulty to use in adventure mode
   rounds?: number; // how many crossings before handing back to the adventure
   timeBonusSeconds?: number; // extra seconds added to the level's crossing time
-  onFinish?: () => void; // called after the last crossing (adventure mode)
+  baseSeconds?: number; // adventure mode: crossing time (overrides the level's)
+  retryBonusSeconds?: number; // adventure mode: extra seconds after each failed try
+  pool?: string[]; // adventure mode: letter ids the distractor stones come from
+  // called after the last crossing (adventure mode); `slow` = it took extra time
+  onFinish?: (result: { slow: boolean }) => void;
 } = {}) {
   const embedded = !!lockedLetter;
   const flowRoundsRef = useRef(0); // crossings completed in adventure mode
+  const failsRef = useRef(0); // failed tries so far (adventure mode) — each adds time
   const [phase, setPhase] = useState<Phase>("start");
   const [level, setLevel] = useState(1);
   const [target, setTarget] = useState<Letter | null>(null);
@@ -104,12 +112,13 @@ export default function PondHopGame({
     const cfg = HOP_LEVELS[levelNumber - 1];
     const targetId = letterOrderRef.current[(levelNumber - 1) % letterOrderRef.current.length];
     const tgt = getLetter(targetId);
-    const rows = buildHopBoard(targetId, cfg);
+    const rows = buildHopBoard(targetId, cfg, pool);
 
     roundOverRef.current = false;
     busyRef.current = false;
-    remainingRef.current = (cfg.timeSeconds + timeBonusSeconds) * 1000;
-    totalRef.current = (cfg.timeSeconds + timeBonusSeconds) * 1000;
+    const secs = (baseSeconds ?? cfg.timeSeconds + timeBonusSeconds) + failsRef.current * retryBonusSeconds;
+    remainingRef.current = secs * 1000;
+    totalRef.current = secs * 1000;
 
     setLevel(levelNumber);
     setTarget(tgt);
@@ -122,7 +131,7 @@ export default function PondHopGame({
     setSplashId(null);
     setPhase("intro"); // frozen; the intro sound unfreezes into "playing"
     setRoundId((r) => r + 1);
-  }, [timeBonusSeconds]);
+  }, [timeBonusSeconds, baseSeconds, retryBonusSeconds, pool]);
 
   const newGame = useCallback(() => {
     const ids = LETTERS.map((l) => l.id);
@@ -182,7 +191,8 @@ export default function PondHopGame({
         if (!roundOverRef.current) {
           roundOverRef.current = true;
           if (embedded) {
-            startLevel(level); // adventure mode: quietly retry, no lose screen
+            failsRef.current += 1; // adventure mode: quietly retry with more time
+            startLevel(level);
           } else {
             playLoseSound(); // sad "wa wa wa"
             setPhase("lost");
@@ -224,7 +234,7 @@ export default function PondHopGame({
             const enough = flowRoundsRef.current >= rounds;
             later(() => {
               playBingSound();
-              if (enough) onFinish?.();
+              if (enough) onFinish?.({ slow: failsRef.current > 0 });
               else startLevel(lockedLevel);
             }, HOP_MS + 250);
           } else {
@@ -246,7 +256,8 @@ export default function PondHopGame({
         }, HOP_MS - 40);
         later(() => {
           if (embedded) {
-            // Adventure mode: no lose screen — quietly retry this crossing.
+            // Adventure mode: no lose screen — quietly retry, with more time.
+            failsRef.current += 1;
             startLevel(level);
           } else {
             playLoseSound(); // sad "wa wa wa"

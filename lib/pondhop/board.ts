@@ -35,10 +35,12 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 const Y_TOP = 13;
 const Y_BOTTOM = 84;
 
-export function buildHopBoard(targetId: string, cfg: HopLevel): HopStone[][] {
+// `pool` (optional) limits the distractor stones to these letter ids — e.g. the
+// other letters of a 4-letter set; by default any of the 8 recorded letters.
+export function buildHopBoard(targetId: string, cfg: HopLevel, pool?: string[]): HopStone[][] {
   const base = Math.floor(cfg.stones / cfg.targets);
   const rem = cfg.stones % cfg.targets;
-  const others = LETTERS.map((l) => l.id).filter((id) => id !== targetId);
+  const others = (pool ?? LETTERS.map((l) => l.id)).filter((id) => id !== targetId);
 
   let sid = 0;
   const rows: HopStone[][] = [];

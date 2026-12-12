@@ -17,7 +17,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { buildSession, TrainWord } from "@/lib/wordtrain/words";
+import { buildSession, TrainWord, TRAIN_WORDS } from "@/lib/wordtrain/words";
 import { LETTERS, getLetter } from "@/lib/letters";
 import EraserIcon from "@/components/shared/EraserIcon";
 import {
@@ -68,15 +68,23 @@ function WordPicture({ word }: { word: TrainWord }) {
   }
   return (
     <span
-      className="pictureEmoji trainEmoji"
-      style={word.id === "kab" ? { fontSize: 60 } : undefined}
+      className={`pictureEmoji trainEmoji${word.id === "kab" ? " trainEmoji--two" : ""}`}
     >
       {word.emoji}
     </span>
   );
 }
 
-export default function WordTrainGame() {
+// Embedded (in a letter-set journey): pass `wordIds` (played in order) and
+// `letterIds` (the coaches offered) — no home link, counter or overlays; the
+// last word calls onFinish().
+export default function WordTrainGame({
+  wordIds,
+  letterIds,
+  onFinish,
+}: { wordIds?: string[]; letterIds?: string[]; onFinish?: () => void } = {}) {
+  const embedded = !!wordIds;
+  const trayLetters = letterIds ? letterIds.map((id) => getLetter(id)) : LETTERS;
   const [phase, setPhase] = useState<Phase>("start");
   const [session, setSession] = useState<TrainWord[]>([]);
   const [wordIdx, setWordIdx] = useState(0);
@@ -128,11 +136,21 @@ export default function WordTrainGame() {
 
   const startGame = useCallback(() => {
     clearTimers();
-    const sess = buildSession();
+    const sess = wordIds
+      ? wordIds.map((id) => TRAIN_WORDS.find((w) => w.id === id)).filter((w): w is TrainWord => !!w)
+      : buildSession();
     setSession(sess);
     setPhase("playing");
     loadWord(sess, 0);
-  }, [loadWord]);
+  }, [loadWord, wordIds]);
+
+  // Embedded: start straight away.
+  const embeddedStarted = useRef(false);
+  useEffect(() => {
+    if (!embedded || embeddedStarted.current) return;
+    embeddedStarted.current = true;
+    startGame();
+  }, [embedded, startGame]);
 
   // ---- replay the spoken word when the picture is tapped ------------------
   const replay = useCallback(() => {
@@ -172,7 +190,9 @@ export default function WordTrainGame() {
 
       // Then advance to the next word (or finish the session).
       later(() => {
-        if (isLast) {
+        if (isLast && embedded) {
+          onFinish?.();
+        } else if (isLast) {
           playWinSound(); // applause
           setPhase("done");
         } else {
@@ -180,7 +200,7 @@ export default function WordTrainGame() {
         }
       }, 2200);
     },
-    [word, placed, moving, isLast, session, wordIdx, loadWord]
+    [word, placed, moving, isLast, session, wordIdx, loadWord, embedded, onFinish]
   );
 
   // ---- drag handlers (Pointer Events + capture) ---------------------------
@@ -242,11 +262,13 @@ export default function WordTrainGame() {
       : null;
 
   return (
-    <div className="trainApp">
-      <Link href="/" className="cornerLink" aria-label="games home">
-        🏠
-      </Link>
-      {phase !== "start" && (
+    <div className={`trainApp${embedded ? " trainApp--adv" : ""}`}>
+      {!embedded && (
+        <Link href="/" className="cornerLink" aria-label="games home">
+          🏠
+        </Link>
+      )}
+      {!embedded && phase !== "start" && (
         <div className="blocksLevelPill">
           शब्द {Math.min(wordIdx + 1, session.length)}/{session.length}
         </div>
@@ -305,7 +327,7 @@ export default function WordTrainGame() {
       {/* ---- The eight letter coaches at the bottom (drag source) ---- */}
       {phase === "playing" && (
         <div className="coachTray">
-          {LETTERS.map((l) => {
+          {trayLetters.map((l) => {
             const dragging = drag?.letterId === l.id;
             const cls = [
               "trayCoach",

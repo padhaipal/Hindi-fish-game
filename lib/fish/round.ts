@@ -67,16 +67,20 @@ function buildDistractorPool(target: Letter, mode: DistractorMode): string[] {
 
 // Create the full plan of fish for one round. The target letter is chosen by
 // the caller (each level gets a fixed letter), not at random.
+// `pool` (optional) limits the distractor fish to these letter ids (e.g. the
+// other letters of a 4-letter set), overriding the level's distractor mode.
 export function buildRound(
   level: LevelConfig,
   target: Letter,
-  fishIdStart: number
+  fishIdStart: number,
+  pool?: string[]
 ): RoundPlan {
   // The target appears in HALF the fish (rounded down), the rest are distractors.
   const targetCount = Math.max(1, Math.floor(level.fishCount / 2));
   const distractorCount = level.fishCount - targetCount;
 
-  const distractorPool = buildDistractorPool(target, level.distractorMode);
+  const fromPool = pool?.filter((id) => id !== target.id);
+  const distractorPool = fromPool?.length ? fromPool : buildDistractorPool(target, level.distractorMode);
 
   const fish: FishSpec[] = [];
   let nextId = fishIdStart;

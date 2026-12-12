@@ -46,7 +46,14 @@ interface Flash {
   color: "green" | "red";
 }
 
-export default function MemoryGame() {
+// Embedded (in a letter-set journey): pass `letterIds` — one picture/letter pair
+// per letter, no home link, level pill or overlays. Running out of moves quietly
+// reshuffles and retries; clearing the board calls onFinish().
+export default function MemoryGame({
+  letterIds,
+  onFinish,
+}: { letterIds?: string[]; onFinish?: () => void } = {}) {
+  const embedded = !!letterIds;
   const [phase, setPhase] = useState<Phase>("start");
   const [levelIdx, setLevelIdx] = useState(0);
   const [cards, setCards] = useState<MemCard[]>([]);
@@ -62,7 +69,8 @@ export default function MemoryGame() {
   const afterVideoRef = useRef<Phase>("levelComplete");
 
   const cfg = MEMORY_LEVELS[levelIdx];
-  const movesAllowed = cfg.cols * cfg.rows;
+  // Embedded gets a little more slack (3 moves per pair instead of 2).
+  const movesAllowed = embedded ? (cfg.cols * cfg.rows * 3) / 2 : cfg.cols * cfg.rows;
   const isLastLevel = levelIdx >= MEMORY_LEVELS.length - 1;
 
   // ---- build a level -----------------------------------------------------
@@ -75,7 +83,7 @@ export default function MemoryGame() {
       const j = Math.floor(Math.random() * (i + 1));
       [ids[i], ids[j]] = [ids[j], ids[i]];
     }
-    const chosen = ids.slice(0, pairs);
+    const chosen = letterIds ?? ids.slice(0, pairs);
     // two cards per letter (picture + letter), then shuffle
     let nextId = 0;
     const deck: MemCard[] = [];
@@ -96,7 +104,16 @@ export default function MemoryGame() {
     setVideoSrc(null);
     busyRef.current = false;
     setPhase("playing");
-  }, []);
+  }, [letterIds]);
+
+  // Embedded: start straight away on the level whose grid fits the letters.
+  const embeddedStarted = useRef(false);
+  useEffect(() => {
+    if (!letterIds || embeddedStarted.current) return;
+    embeddedStarted.current = true;
+    const idx = MEMORY_LEVELS.findIndex((l) => (l.cols * l.rows) / 2 === letterIds.length);
+    startLevel(idx >= 0 ? idx : 1);
+  }, [letterIds, startLevel]);
 
   const newGame = useCallback(() => startLevel(0), [startLevel]);
 
@@ -109,6 +126,16 @@ export default function MemoryGame() {
       lastLevel: boolean,
       lastLetterId: string
     ) => {
+      if (embedded) {
+        if (matched.size === total) {
+          busyRef.current = true;
+          window.setTimeout(() => onFinish?.(), 700);
+        } else if (moves >= movesAllowed) {
+          busyRef.current = true;
+          window.setTimeout(() => startLevel(levelIdx), 700); // quietly reshuffle
+        }
+        return;
+      }
       if (matched.size === total) {
         const after: Phase = lastLevel ? "allDone" : "levelComplete";
         // Reward: play the winning letter's video (instead of applause) if we
@@ -127,7 +154,7 @@ export default function MemoryGame() {
         setPhase("levelFail");
       }
     },
-    [movesAllowed]
+    [movesAllowed, embedded, onFinish, startLevel, levelIdx]
   );
 
   // Autoplay the reward video; if the browser blocks autoplay-with-sound, the
@@ -212,11 +239,13 @@ export default function MemoryGame() {
   const movesPct = Math.max(0, (movesAllowed - movesUsed) / movesAllowed);
 
   return (
-    <div className="memoryApp" style={{ background: cfg.bg }}>
-      <Link href="/" className="cornerLink" aria-label="games home">
-        🏠
-      </Link>
-      {phase !== "start" && (
+    <div className={`memoryApp${embedded ? " memoryApp--adv" : ""}`} style={{ background: cfg.bg }}>
+      {!embedded && (
+        <Link href="/" className="cornerLink" aria-label="games home">
+          🏠
+        </Link>
+      )}
+      {!embedded && phase !== "start" && (
         <div className="blocksLevelPill">
           स्तर {levelIdx + 1}/{MEMORY_LEVELS.length}
         </div>

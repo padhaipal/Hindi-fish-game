@@ -36,10 +36,15 @@ interface SlateProps {
   // When set (the word levels), the drawing is RECOGNISED against these words
   // and only accepted if the nearest match is `text`.
   recognizeAgainst?: string[];
+  // Free-hand only: judge more loosely (wider "on the letter" margin, more ink
+  // allowed outside it, less of the letter needed) — e.g. after a failed try.
+  lenient?: boolean;
+  onReject?: () => void; // called after a wrong attempt has been wiped
 }
 
 const GRID = 14; // coverage grid (cells per axis)
 const COVER = 0.66; // complete once this fraction of the glyph is covered
+const COVER_LENIENT = 0.52;
 const SETTLE_MS = 2000; // pause after lifting the finger before we judge
 
 export default function Slate({
@@ -49,6 +54,8 @@ export default function Slate({
   height,
   onComplete,
   recognizeAgainst,
+  lenient = false,
+  onReject,
 }: SlateProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const targetCells = useRef<Set<number>>(new Set());
@@ -70,8 +77,10 @@ export default function Slate({
   const ch = height / GRID;
   // how far outside the glyph still counts as "on": tight on the trace level,
   // a little looser when writing free-hand.
-  const accTol = Math.round(width * (showGuide ? 0.03 : 0.07));
-  const OFF_MAX = showGuide ? 0.08 : 0.16;
+  const loose = lenient && !showGuide;
+  const accTol = Math.round(width * (showGuide ? 0.03 : loose ? 0.1 : 0.07));
+  const OFF_MAX = showGuide ? 0.08 : loose ? 0.26 : 0.16;
+  const coverNeeded = loose ? COVER_LENIENT : COVER;
 
   const clearSettle = () => {
     if (settleTimer.current) {
@@ -153,7 +162,7 @@ export default function Slate({
 
     wipe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, width, height]);
+  }, [text, width, height, accTol]);
 
   useEffect(() => () => clearSettle(), []);
 
@@ -181,8 +190,9 @@ export default function Slate({
     window.setTimeout(() => {
       wipe();
       setFlash(null);
+      onReject?.();
     }, 480);
-  }, [wipe]);
+  }, [wipe, onReject]);
 
   // On-device recognition (the fallback): nearest of the candidate words.
   const matchesOnDevice = useCallback(() => {
@@ -245,12 +255,12 @@ export default function Slate({
     targetCells.current.forEach((c) => {
       if (nearDrawn(c)) cov++;
     });
-    if (targetCells.current.size > 0 && cov / targetCells.current.size >= COVER) {
+    if (targetCells.current.size > 0 && cov / targetCells.current.size >= coverNeeded) {
       succeed();
     }
     // else: accurate but not finished — wait quietly for more strokes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, recognizeAgainst, succeed, reject, matchesOnDevice, width, height, OFF_MAX]);
+  }, [text, recognizeAgainst, succeed, reject, matchesOnDevice, width, height, OFF_MAX, coverNeeded]);
 
   // ---- drawing ------------------------------------------------------------
   const toXY = (e: React.PointerEvent) => {

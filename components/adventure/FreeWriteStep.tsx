@@ -27,6 +27,9 @@ export default function FreeWriteStep({ letterId, onDone }: Props) {
   const letter = getLetter(letterId);
   const [size, setSize] = useState(300);
   const [showSkip, setShowSkip] = useState(false);
+  // After the first wrong attempt, the slate judges the next ones more loosely.
+  const [lenient, setLenient] = useState(false);
+  const onReject = useCallback(() => setLenient(true), []);
   const doneRef = useRef(false);
   const introRef = useRef(false);
 
@@ -91,7 +94,7 @@ export default function FreeWriteStep({ letterId, onDone }: Props) {
       )}
       </div>
       <div className="advTraceSlate">
-        <Slate key={letterId} text={letter.char} showGuide={false} width={size} height={size} onComplete={finish} />
+        <Slate key={letterId} text={letter.char} showGuide={false} width={size} height={size} lenient={lenient} onReject={onReject} onComplete={finish} />
       </div>
     </div>
   );

@@ -913,6 +913,8 @@ body > div {
 .pictureEmoji.trainEmoji {
   font-size: 80px;
 }
+/* कब is two emojis (clock + ?) — smaller so both fit */
+.pictureEmoji.trainEmoji.trainEmoji--two { font-size: 60px; }
 
 /* पलक (eyelid): the eye emoji with a red arrow pointing at the upper lid */
 .palakPic {
@@ -1125,6 +1127,12 @@ body > div {
 .gameButton.gbHop {
   background: linear-gradient(#3fcf6a, #1f9f4a);
   box-shadow: 0 6px 0 #157535;
+}
+.gameButton.gbSet {
+  background: linear-gradient(#ff8a5c, #f25c2a);
+  box-shadow: 0 6px 0 #b8401a;
+  font-size: 28px;
+  letter-spacing: 4px;
 }
 
 /* ===========================================================================
@@ -2354,12 +2362,36 @@ body > div {
 
 /* embedded games sit under the bar — pad their top so nothing is hidden */
 .app--adv,
-.hopApp--adv { box-sizing: border-box; padding-top: 50px; }
+.hopApp--adv,
+.memoryApp--adv,
+.trainApp--adv { box-sizing: border-box; padding-top: 50px; }
+.memoryApp--adv .memMovesTop { padding-left: 16px; }
+.trainApp--adv .trainTop { padding-top: 10px; } /* no home link / pill to clear */
 /* no corner home link / level pill in the adventure, so no need to clear them */
 .hopApp--adv .timerWrap.hopTimer { margin-top: 10px; }
 
 /* balloon pop's progress chip sits below the adventure's progress bar */
 .advStage .bpop-chip { top: 58px; }
+
+/* letter-set journey bar: current game, the set's letters, overall progress */
+.setBarIcon { flex: 0 0 auto; font-size: 22px; width: 30px; text-align: center; }
+.setChips { flex: 0 0 auto; display: flex; gap: 5px; }
+.setChip {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #e2ebf2;
+  color: #6b8597;
+  font-size: 22px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.setChip.cur { background: #ffe08a; color: #0a3d57; box-shadow: 0 0 0 3px #ffd23f66; transform: translateY(-1px) scale(1.06); }
+.setProgress { flex: 1 1 auto; height: 14px; border-radius: 999px; background: #e2ebf2; overflow: hidden; }
+.setProgressFill { height: 100%; background: linear-gradient(90deg, #7bd86a, #2fbf71); border-radius: 999px; transition: width 0.4s ease; }
 
 /* the quick "well done" flash between stops */
 .advFlash {
@@ -2571,8 +2603,20 @@ body > div {
   .advBar { padding: 4px 10px; }
   .advBarLetter { font-size: 22px; }
   .advDot { height: 26px; font-size: 14px; }
+  .setChip { min-width: 28px; height: 26px; font-size: 18px; }
+  /* word train: picture + सुनो side by side, smaller, so the track keeps room */
+  .trainTop { flex-direction: row; gap: 14px; padding-top: 40px; padding-bottom: 2px; }
+  .trainApp--adv .trainTop { padding-top: 4px; }
+  .pictureCard.trainPicture { width: 72px; height: 72px; border-width: 3px; border-radius: 16px; }
+  .pictureCard.trainPicture svg { width: 56px; height: 56px; }
+  .pictureEmoji.trainEmoji { font-size: 44px; }
+  .pictureEmoji.trainEmoji.trainEmoji--two { font-size: 32px; }
+  .trainTop .soundBtn { font-size: 18px; padding: 6px 14px; }
+  .coachTray { padding: 6px 12px 8px; }
   .app--adv,
-  .hopApp--adv { padding-top: 36px; }
+  .hopApp--adv,
+  .memoryApp--adv,
+  .trainApp--adv { padding-top: 36px; }
   .hopApp--adv .timerWrap.hopTimer { margin-top: 6px; margin-bottom: 4px; }
   .timerWrap.hopTimer { margin-top: 44px; }
   .hopFar { min-height: 0; padding: 4px; }
