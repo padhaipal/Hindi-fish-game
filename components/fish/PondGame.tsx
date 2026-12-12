@@ -94,16 +94,22 @@ export default function PondGame({
   lockedLevel = 1,
   lockedFishCount,
   rounds = 1,
+  baseSeconds,
+  retryBonusSeconds = 0,
   onFinish,
 }: {
   lockedLetter?: string; // when set, every round targets this one letter (adventure mode)
   lockedLevel?: number; // which level's difficulty to use in adventure mode
   lockedFishCount?: number; // override the pond's fish count in adventure mode
   rounds?: number; // how many mini-rounds before handing back to the adventure
-  onFinish?: () => void; // called after the last mini-round (adventure mode)
+  baseSeconds?: number; // adventure mode: round time (overrides the level's)
+  retryBonusSeconds?: number; // adventure mode: extra seconds after each timed-out try
+  // called after the last mini-round (adventure mode); `slow` = it took extra time
+  onFinish?: (result: { slow: boolean }) => void;
 } = {}) {
   const embedded = !!lockedLetter;
   const flowRoundsRef = useRef(0); // rounds completed in adventure mode
+  const failsRef = useRef(0); // timed-out tries so far (adventure mode) — each adds time
   const [phase, setPhase] = useState<Phase>("start");
   const [level, setLevel] = useState(1);
   const [round, setRound] = useState<RoundPlan | null>(null);
@@ -170,8 +176,11 @@ export default function PondGame({
     wrongTapsRef.current = 0;
     roundOverRef.current = false;
     targetsNeededRef.current = plan.fish.filter((f) => f.isTarget).length;
-    remainingRef.current = cfg.timeSeconds * 1000;
-    totalTimeRef.current = cfg.timeSeconds * 1000;
+    const secs = embedded
+      ? (baseSeconds ?? cfg.timeSeconds) + failsRef.current * retryBonusSeconds
+      : cfg.timeSeconds;
+    remainingRef.current = secs * 1000;
+    totalTimeRef.current = secs * 1000;
     configRef.current = cfg;
     fishEls.current = new Map();
     fishGraphics.current = new Map();
@@ -182,7 +191,7 @@ export default function PondGame({
     setRound(plan);
     setPhase("intro"); // start FROZEN; the intro sound effect will unfreeze
     setRoundId((r) => r + 1);
-  }, [embedded, lockedFishCount]);
+  }, [embedded, lockedFishCount, baseSeconds, retryBonusSeconds]);
 
   // ---- start a brand-new game --------------------------------------------
   // Reshuffle the 8 letters (so each level's target is random per player), reset
@@ -324,7 +333,7 @@ export default function PondGame({
             const enough = flowRoundsRef.current >= rounds;
             window.setTimeout(() => {
               playBingSound();
-              if (enough) onFinish?.();
+              if (enough) onFinish?.({ slow: failsRef.current > 0 });
               else startLevel(lockedLevel);
             }, 500);
           } else {
@@ -474,7 +483,8 @@ export default function PondGame({
         if (!roundOverRef.current) {
           roundOverRef.current = true;
           if (embedded) {
-            // Adventure mode: no lose screen — quietly restart this mini-round.
+            // Adventure mode: no lose screen — quietly restart, with more time.
+            failsRef.current += 1;
             startLevel(levelRef.current);
             return;
           }

@@ -83,8 +83,10 @@ export function track(event: string, props: Record<string, unknown> = {}): void 
 
 // A child started step `stepNumber` (1-based) of a letter/matra journey.
 // `step` is the step's key (e.g. "fish", "trace") so drop-off is readable.
-export function trackStepReached(step: string, stepNumber: number, totalSteps: number): void {
-  track("step_reached", { step, step_number: stepNumber, total_steps: totalSteps });
+// `replay` = a timed game the child is playing again (they only passed it with
+// extra time earlier in the journey).
+export function trackStepReached(step: string, stepNumber: number, totalSteps: number, replay = false): void {
+  track("step_reached", { step, step_number: stepNumber, total_steps: totalSteps, replay });
 }
 
 // A child finished every step of a letter/matra journey.
