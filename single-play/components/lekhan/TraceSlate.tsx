@@ -26,7 +26,7 @@
 // डंडा, each matra and the anusvara dot are all mandatory. High-DPI (dpr <= 2).
 // ---------------------------------------------------------------------------
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Stroke } from "@/lib/lekhan/hindiStrokes";
 
 interface Props {
@@ -44,7 +44,10 @@ const TOL_FRAC = 0.14; // tolerance radius = min(w, h) * this (generous for kids
 const START_GATE = 0.22; // must touch within this arc fraction of the start to begin
 const JUMP_AHEAD = 0.28; // ignore forward jumps more than this far past progress
 const DONE_THRESH = 0.88; // progress at/above this completes the current stroke
-const GUIDE_W_FRAC = 0.12; // guide line width = min(w, h) * this
+const GUIDE_W_FRAC = 0.12; // guide line width = min(w, h) * this…
+// …but never more than this fraction of ONE letter's drawn size, so a long word
+// (where each letter is small) doesn't turn into overlapping blobs.
+const GUIDE_W_PER_LETTER = 0.135;
 
 const COL_FAINT = "rgba(240, 243, 208, 0.20)"; // every stroke, faint (chalk)
 const COL_CURRENT = "rgba(253, 243, 208, 0.42)"; // current stroke, brighter
@@ -146,7 +149,17 @@ export default function TraceSlate({ strokes: rawStrokes, width, height, onCompl
 
   const minDim = Math.min(width, height);
   const tol = minDim * TOL_FRAC;
-  const guideW = minDim * GUIDE_W_FRAC;
+  // Size of one letter's 0..100 box on screen (same fit as the stroke layout).
+  const letterPx = useMemo(() => {
+    const pts = rawStrokes.flat();
+    if (!pts.length) return minDim;
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    const bw = Math.max(1e-3, Math.max(...xs) - Math.min(...xs));
+    const bh = Math.max(1e-3, Math.max(...ys) - Math.min(...ys));
+    return 100 * Math.min((width * (1 - 2 * MARGIN)) / bw, (height * (1 - 2 * MARGIN)) / bh);
+  }, [rawStrokes, width, height, minDim]);
+  const guideW = Math.min(minDim * GUIDE_W_FRAC, letterPx * GUIDE_W_PER_LETTER);
   const startR = guideW * 0.55;
 
   const render = useCallback(() => {
