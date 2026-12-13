@@ -70,6 +70,21 @@ export default function MemoryGame() {
   const movesAllowed = cfg.cols * cfg.rows;
   const isLastLevel = levelIdx >= MEMORY_LEVELS.length - 1;
 
+  // Shrink the whole board to fit the space we have (e.g. 4 rows of cards on a
+  // phone held sideways) instead of letting cards run off the screen.
+  const areaRef = useRef<HTMLDivElement>(null);
+  const [area, setArea] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const el = areaRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setArea({ w: e.contentRect.width, h: e.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+  const boardW = cfg.cols * CARD_W + (cfg.cols - 1) * GAP;
+  const boardH = cfg.rows * CARD_H + (cfg.rows - 1) * GAP;
+  const boardScale = area ? Math.max(0.45, Math.min(1, area.w / boardW, area.h / boardH)) : 1;
+
   // ---- build a level -----------------------------------------------------
   const startLevel = useCallback((idx: number) => {
     const lvl = MEMORY_LEVELS[idx];
@@ -239,10 +254,10 @@ export default function MemoryGame() {
       )}
 
       {/* Card grid */}
-      <div className="memArea">
+      <div className="memArea" ref={areaRef}>
         <div
           className="memBoard"
-          style={{ gridTemplateColumns: `repeat(${cfg.cols}, ${CARD_W}px)`, gap: GAP }}
+          style={{ gridTemplateColumns: `repeat(${cfg.cols}, ${CARD_W}px)`, gap: GAP, zoom: boardScale }}
         >
           {cards.map((c) => (
             <Card

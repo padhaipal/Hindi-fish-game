@@ -284,11 +284,14 @@ export default function TraceSlate({ strokes: rawStrokes, width, height, onCompl
       if (!startedRef.current) {
         if (t <= START_GATE) {
           startedRef.current = true;
-          progressRef.current = Math.max(progressRef.current, t);
+          // A dot (e.g. the बिंदु of अं) has no length: touching it is enough.
+          progressRef.current = strokes[cur].len <= 0 ? 1 : Math.max(progressRef.current, t);
         } else {
           return;
         }
-      } else if (t <= progressRef.current + JUMP_AHEAD) {
+      } else if ((t - progressRef.current) * strokes[cur].len <= Math.max(JUMP_AHEAD * strokes[cur].len, tol)) {
+        // (on tiny strokes — e.g. म's little hook inside a word — one quick finger
+        // move can cover most of the stroke, so allow at least a finger-width jump)
         progressRef.current = Math.max(progressRef.current, t);
       }
 
