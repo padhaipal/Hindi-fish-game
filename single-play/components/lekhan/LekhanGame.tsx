@@ -89,7 +89,7 @@ export default function LekhanGame() {
   const [level, setLevel] = useState(1);
   const [seq, setSeq] = useState<Item[]>([]);
   const [itemIdx, setItemIdx] = useState(0);
-  const [vw, setVw] = useState(390);
+  const [view, setView] = useState({ w: 390, h: 800 });
   const [showSkip, setShowSkip] = useState(false); // offer "next" if stuck a while
   const introRef = useRef("");
 
@@ -97,15 +97,24 @@ export default function LekhanGame() {
   const isLastLevel = level >= TOTAL_LEKHAN_LEVELS;
   const item = seq[itemIdx];
 
-  // slate size from the viewport
+  // slate size from the viewport — width AND height, so short screens (a phone
+  // on its side) don't push the slate off the bottom.
   useEffect(() => {
-    const f = () => setVw(Math.min(window.innerWidth, 460));
+    const f = () => setView({ w: window.innerWidth, h: window.innerHeight });
     f();
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);
   }, []);
-  const slateW = cfg.shape === "square" ? Math.min(vw - 44, 320) : Math.min(vw - 28, 400);
-  const slateH = cfg.shape === "square" ? slateW : Math.round(slateW * 0.6);
+  // Short & wide screens put the prompt on the left and the slate on the right
+  // (see .lekhanApp media query in globals.css).
+  const sideBySide = view.h <= 520 && view.w > view.h;
+  const vw = sideBySide ? view.w - 330 : Math.min(view.w, 460);
+  const maxH = Math.max(140, sideBySide ? view.h - 32 : view.h - 300);
+  const aspect = cfg.shape === "square" ? 1 : 0.6;
+  const slateW = Math.round(
+    Math.min(cfg.shape === "square" ? Math.min(vw - 44, 320) : Math.min(vw - 28, 400), maxH / aspect)
+  );
+  const slateH = Math.round(slateW * aspect);
 
   const startLevel = useCallback((levelNumber: number) => {
     const lvl = LEKHAN_LEVELS[levelNumber - 1];

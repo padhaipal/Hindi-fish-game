@@ -3,10 +3,12 @@
 // ---------------------------------------------------------------------------
 // Most letters use an emoji (letter.emoji). A few have no good emoji and are
 // drawn as small inline SVGs (letter.icon): the lattu, handcart, damroo, rope,
-// thermos and anaar. Every game renders letter pictures through this component
+// thermos, anaar, jalebi, aurat and shatkon. Every game renders letter pictures through this component
 // so the custom art appears everywhere consistently.
 // ---------------------------------------------------------------------------
 import { Letter } from "@/lib/letters";
+import AnaarIcon from "./AnaarIcon";
+import { AuratIcon, JalebiIcon, ShatkonIcon } from "./letterIcons";
 
 export default function LetterPicture({
   letter,
@@ -34,6 +36,10 @@ export default function LetterPicture({
       return <AnaarIcon size={size} />;
     case "jalebi":
       return <JalebiIcon size={size} />;
+    case "aurat":
+      return <AuratIcon size={size} />;
+    case "shatkon":
+      return <ShatkonIcon size={size} />;
     case "fruits":
       return <FruitsIcon size={size} />;
     case "gamla":
@@ -246,53 +252,6 @@ export function PeasIcon({ size = 78 }: { size?: number }) {
       <circle cx="51" cy="45" r="1.8" fill="#eaffcf" />
       <circle cx="64" cy="40" r="1.8" fill="#eaffcf" />
       <path d="M89 37 q6 -2 6 -9" stroke="#4f9e28" strokeWidth="2" fill="none" />
-    </svg>
-  );
-}
-
-// ज — जलेबी: the coiled orange sweet, drawn as interlocking glossy loops.
-export function JalebiIcon({ size = 78 }: { size?: number }) {
-  const coil = { fill: "none", stroke: "#ef8a17", strokeWidth: 9, strokeLinecap: "round" as const };
-  const gloss = { fill: "none", stroke: "#ffc04d", strokeWidth: 3, strokeLinecap: "round" as const };
-  return (
-    <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
-      {/* outer scalloped ring */}
-      <path
-        d="M50 20 C 70 20 82 34 80 52 C 78 70 64 82 48 80 C 32 78 20 66 22 50 C 24 36 34 28 46 30 C 58 32 66 42 64 54 C 62 64 52 70 44 66"
-        {...coil}
-      />
-      {/* inner loop */}
-      <path d="M44 66 C 38 62 38 52 46 48 C 54 44 60 50 58 56" {...coil} />
-      {/* highlight */}
-      <path
-        d="M50 24 C 67 24 78 36 76 51 C 74 66 62 76 49 74"
-        {...gloss}
-      />
-    </svg>
-  );
-}
-
-// अ — अनार: a pomegranate with its little crown, cut to show seeds.
-export function AnaarIcon({ size = 78 }: { size?: number }) {
-  return (
-    <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
-      {/* fruit body */}
-      <circle cx="50" cy="56" r="30" fill="#c62f36" />
-      <path d="M50 26 C 34 30 30 44 32 54 C 36 44 44 38 50 38 C 56 38 64 44 68 54 C 70 44 66 30 50 26 Z" fill="#a51f2a" opacity="0.5" />
-      {/* crown */}
-      <path d="M50 26 L44 14 L50 20 L56 14 Z" fill="#7d1f24" />
-      {/* opened patch of seeds */}
-      <clipPath id="lp_anaarCut"><circle cx="58" cy="60" r="15" /></clipPath>
-      <g clipPath="url(#lp_anaarCut)">
-        <rect x="40" y="44" width="34" height="34" fill="#f2d6cf" />
-        <circle cx="52" cy="54" r="3" fill="#e23b3b" />
-        <circle cx="60" cy="52" r="3" fill="#e23b3b" />
-        <circle cx="66" cy="58" r="3" fill="#e23b3b" />
-        <circle cx="54" cy="62" r="3" fill="#e23b3b" />
-        <circle cx="62" cy="64" r="3" fill="#e23b3b" />
-        <circle cx="58" cy="70" r="3" fill="#e23b3b" />
-        <circle cx="68" cy="68" r="3" fill="#e23b3b" />
-      </g>
     </svg>
   );
 }

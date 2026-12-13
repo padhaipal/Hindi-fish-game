@@ -1294,7 +1294,7 @@ body > div {
   50% { box-shadow: 0 4px 0 #00000033, inset 0 3px 5px #ffffff55, 0 0 0 9px #ffd23f66; }
 }
 .hopStoneChar {
-  font-size: 22px;
+  font-size: 1em; /* the stone sets its own font-size, scaled to its size */
   font-weight: 800;
   color: #18313f;
 }
@@ -1561,4 +1561,51 @@ body > div {
   margin-top: 0;
   padding: 10px 20px;
   font-size: 22px;
+}
+
+/* Short screens (phones on their side, small windows): keep every game's play
+   area on screen — the picture/prompt shrinks or moves beside the play area. */
+@media (max-height: 520px) {
+  /* fish: picture, letter and सुनो in one compact row */
+  .target { flex-direction: row; justify-content: center; gap: 12px; padding: 2px 8px 4px; }
+  .targetLabel { display: none; }
+  .wordPic,
+  .targetCard { width: 62px; height: 62px; border-width: 3px; border-radius: 16px; font-size: 40px; box-shadow: 0 3px 0 #00000020; }
+  .wordEmoji { font-size: 38px; }
+  .wordPic svg { width: 50px; height: 50px; }
+  .targetSound { margin-top: 0; }
+  .timerWrap { height: 12px; margin: 2px 16px 4px; }
+
+  /* frog: slimmer banks so the water keeps its room */
+  .timerWrap.hopTimer { margin-top: 44px; }
+  .hopFar { min-height: 0; padding: 4px; }
+  .hopTargetCard { padding: 2px 12px 2px 8px; border-width: 3px; border-radius: 14px; }
+  .hopTargetCard svg { width: 32px; height: 32px; }
+  .hopTargetEmoji { font-size: 30px; }
+  .hopTargetChar { font-size: 30px; }
+  .hopNear { min-height: 22px; padding: 2px; }
+  .hopFrogBody { font-size: 26px; }
+
+  /* word train: picture + सुनो side by side, smaller, so the track keeps room */
+  .trainTop { flex-direction: row; gap: 14px; padding-top: 10px; padding-bottom: 2px; }
+  .pictureCard.trainPicture { width: 72px; height: 72px; border-width: 3px; border-radius: 16px; }
+  .pictureCard.trainPicture svg { width: 56px; height: 56px; }
+  .pictureEmoji.trainEmoji { font-size: 44px; }
+  .coachTray { padding: 6px 12px 8px; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  /* blocks: picture + सुनो on the left, the block board on the right */
+  .blocksApp { flex-direction: row; }
+  .blocksTop { justify-content: center; padding: 10px 8px 10px 16px; }
+  .blocksTop .pictureCard { width: 130px; height: 130px; }
+  .blocksTop .pictureCard svg { width: 104px; height: 104px; }
+  .blocksTop .pictureEmoji { font-size: 92px; }
+  .blocksTop .soundBtn { margin-top: 10px; }
+  .blocksArea { align-items: center; padding: 50px 8px 10px; }
+
+  /* writing: prompt on the left, slate on the right */
+  .lekhanApp { flex-direction: row; justify-content: center; padding-right: 84px; }
+  .lekhanTop { padding: 50px 8px 10px 12px; justify-content: center; }
+  .lekhanSlateWrap { flex: 0 1 auto; padding: 8px; }
 }

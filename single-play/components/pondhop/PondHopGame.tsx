@@ -61,6 +61,18 @@ export default function PondHopGame() {
   const letterOrderRef = useRef<string[]>([]);
   const timers = useRef<number[]>([]);
 
+  // Measured size of the water, so stones shrink to fit short / small screens
+  // (e.g. a phone on its side) instead of piling up on top of each other.
+  const waterRef = useRef<HTMLDivElement>(null);
+  const [water, setWater] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const el = waterRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setWater({ w: e.contentRect.width, h: e.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+
   const clearTimers = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
@@ -205,6 +217,17 @@ export default function PondHopGame() {
   );
 
   const cfg = HOP_LEVELS[level - 1];
+  // Stone size: the level's size, shrunk so rows (vertically) and the stones in
+  // a row (horizontally) never overlap in the water we actually have.
+  const stonesPerRow = Math.ceil(cfg.stones / cfg.targets);
+  const stonePx = water
+    ? Math.round(
+        Math.max(
+          26,
+          Math.min(cfg.stoneSize, (water.h * 0.71) / Math.max(1, cfg.targets - 1) - 6, water.h * 0.3, (water.w * 0.76) / stonesPerRow - 12)
+        )
+      )
+    : cfg.stoneSize;
   const activeRow = pos + 1;
   const playing = phase === "playing";
 
@@ -246,7 +269,7 @@ export default function PondHopGame() {
           </div>
 
           {/* Water — stones + frog are positioned by % within here. */}
-          <div className="hopWater">
+          <div className="hopWater" ref={waterRef}>
             {board.map((row, rowIndex) =>
               row.map((stone) => {
                 const reachable = rowIndex === activeRow && playing;
@@ -268,8 +291,9 @@ export default function PondHopGame() {
                     style={{
                       left: `${stone.x}%`,
                       top: `${stone.y}%`,
-                      width: cfg.stoneSize,
-                      height: cfg.stoneSize,
+                      width: stonePx,
+                      height: stonePx,
+                      fontSize: Math.round(Math.min(22, stonePx * 0.4)),
                     }}
                     disabled={!reachable}
                     onPointerDown={(e) => {

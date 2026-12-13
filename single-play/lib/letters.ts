@@ -23,7 +23,7 @@
 
 export type IconKey =
   | "lattu" | "handcart" | "damroo" | "rope" | "thermos" | "anaar" | "jalebi"
-  | "fruits" | "gamla" | "plough" | "peas";
+  | "fruits" | "gamla" | "plough" | "peas" | "aurat" | "shatkon";
 
 export interface Letter {
   id: string;
@@ -69,7 +69,7 @@ export const LETTERS: Letter[] = [
   L("ri", "ऋ", "ri", "ऋषि", "🧙"), // sage
   L("e", "ए", "e", "एक", "1️⃣"), // one
   L("ai", "ऐ", "ai", "ऐनक", "👓"), // glasses
-  L("au", "औ", "au", "औरत", "👩"), // woman
+  L("au", "औ", "au", "औरत", "👩", { icon: "aurat" }), // woman
   L("an", "अं", "an", "अंगूर", "🍇"), // grapes
 
   // ---- consonants (व्यंजन) ----
@@ -99,7 +99,7 @@ export const LETTERS: Letter[] = [
   L("la", "ल", "la", "लट्टू", "🌀", { icon: "lattu", lookAlikes: ["sa"] }), // spinning top
   L("va", "व", "va", "वजन", "🏋️"), // weight
   L("sha", "श", "sha", "शहद", "🍯", { soundAlikes: ["sa", "shha"] }), // honey
-  L("shha", "ष", "shha", "षट्कोण", "⬢", { soundAlikes: ["sha", "sa"] }), // hexagon
+  L("shha", "ष", "shha", "षट्कोण", "⬢", { icon: "shatkon", soundAlikes: ["sha", "sa"] }), // hexagon
   L("sa", "स", "sa", "साबुन", "🧼", { lookAlikes: ["ra"], soundAlikes: ["sha"] }), // soap
   L("ha", "ह", "ha", "हथौड़ा", "🔨"), // hammer
 ];
