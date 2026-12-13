@@ -815,6 +815,8 @@ body > div {
   align-items: center;
   justify-content: center;
   padding: 8px;
+  min-height: 0; /* let it be shorter than the board; the board zooms to fit */
+  overflow: hidden;
 }
 .memBoard {
   display: grid;

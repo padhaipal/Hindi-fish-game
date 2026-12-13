@@ -199,7 +199,9 @@ export function playPictureSound(letterId: string): void {
 
 // Memory game: a bright "bing!" when two cards match.
 export function playBingSound(): void {
-  playSound("/audio/bing.mp3", "bing");
+  // There is no bing recording: play the built-in two-note tone straight away
+  // (asking for a missing file first only delays it on slow connections).
+  playFallbackTone("bing");
 }
 
 // Stop a specific sound file if it is currently playing.
