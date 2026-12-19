@@ -25,8 +25,8 @@ import { getLetter } from "@/lib/letters";
 import { buildSetStops, getLetterSet, nextQueue, SetStop, STOP_ICON } from "@/lib/letterSets";
 import { playWinSound, stopWinLoseSounds, unlockAudio } from "@/lib/audio";
 import { track } from "@/lib/analytics";
+import PadhaipalButton from "@/components/shared/PadhaipalButton";
 
-const PADHAIPAL_URL = "https://wa.me/918528097842";
 const BASE_SECONDS = 20;
 const RETRY_BONUS_SECONDS = 5;
 
@@ -175,9 +175,9 @@ export default function SetJourney({ setId }: { setId: string }) {
             <div className="advDoneChar">{set.letters.map((id) => getLetter(id).char).join(" ")}</div>
             <div className="overlayTitle">शाबाश!</div>
             <p style={{ fontSize: 17, color: "#0a3d57", margin: "2px 0 16px" }}>तुमने चारों अक्षर सीख लिए!</p>
-            <a className="bigButton" href={PADHAIPAL_URL} onClick={() => stopWinLoseSounds()}>
+            <PadhaipalButton onClick={() => stopWinLoseSounds()}>
               वापस WhatsApp खोलें
-            </a>
+            </PadhaipalButton>
             <button type="button" className="bigButton blue" style={{ marginTop: 12 }} onClick={restart}>
               🔁 फिर से
             </button>

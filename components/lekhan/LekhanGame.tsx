@@ -28,8 +28,8 @@ import {
   unlockAudio,
 } from "@/lib/audio";
 import LetterPic, { hasLetterIcon } from "@/components/shared/LetterPic";
+import PadhaipalButton from "@/components/shared/PadhaipalButton";
 
-const PADHAIPAL_URL = "https://wa.me/918528097842";
 const SKIP_AFTER_MS = 15000; // offer "आगे बढ़ें" if a child is stuck this long
 
 type Phase = "start" | "playing" | "levelComplete" | "allDone";
@@ -269,9 +269,9 @@ export default function LekhanGame() {
             <div style={{ fontSize: 18, color: "#0a3d57", margin: "2px 0 16px" }}>
               सभी स्तर पूरे!
             </div>
-            <a className="bigButton" href={PADHAIPAL_URL}>
+            <PadhaipalButton>
               पाठ पर जाएं
-            </a>
+            </PadhaipalButton>
           </div>
         </div>
       )}

@@ -30,8 +30,7 @@ import {
 } from "@/lib/audio";
 import { speakLetterName, speakLetterWord } from "@/lib/letterVoice";
 import LetterPic from "@/components/shared/LetterPic";
-
-const PADHAIPAL_URL = "https://wa.me/918528097842";
+import PadhaipalButton from "@/components/shared/PadhaipalButton";
 
 // Where the frog stands before its first hop (% of the water area).
 const START_POS = { x: 50, y: 95 };
@@ -464,9 +463,9 @@ export default function PondHopGame({
             <div style={{ fontSize: 18, color: "#0a3d57", margin: "2px 0 16px" }}>
               सभी स्तर पूरे!
             </div>
-            <a className="bigButton" href={PADHAIPAL_URL}>
+            <PadhaipalButton>
               पाठ पर जाएं
-            </a>
+            </PadhaipalButton>
           </div>
         </div>
       )}

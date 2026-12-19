@@ -27,8 +27,8 @@ import {
   stopWinLoseSounds,
   unlockAudio,
 } from "@/lib/audio";
+import PadhaipalButton from "@/components/shared/PadhaipalButton";
 
-const PADHAIPAL_URL = "https://wa.me/918528097842";
 const CARD_W = 78;
 const CARD_H = 96;
 const GAP = 10;
@@ -399,9 +399,9 @@ export default function MemoryGame({
             <div style={{ fontSize: 18, color: "#0a3d57", margin: "2px 0 16px" }}>
               सभी स्तर पूरे!
             </div>
-            <a className="bigButton" href={PADHAIPAL_URL}>
+            <PadhaipalButton>
               पाठ पर जाएं
-            </a>
+            </PadhaipalButton>
           </div>
         </div>
       )}

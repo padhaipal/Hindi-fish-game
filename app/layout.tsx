@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Analytics from "@/components/analytics/Analytics";
+import AppHomeButton from "@/components/shared/AppHomeButton";
 
 export const metadata: Metadata = {
   title: "PadhaiPal Hindi Games",
@@ -26,6 +27,7 @@ export default function RootLayout({
     <html lang="hi">
       <body>
         {children}
+        <AppHomeButton />
         <Analytics />
       </body>
     </html>

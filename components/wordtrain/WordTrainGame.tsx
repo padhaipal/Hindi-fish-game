@@ -26,8 +26,7 @@ import {
   playWinSound,
   unlockAudio,
 } from "@/lib/audio";
-
-const PADHAIPAL_URL = "https://wa.me/918528097842";
+import PadhaipalButton from "@/components/shared/PadhaipalButton";
 
 // A cheerful, distinct colour per letter so each coach is recognisable. White
 // text reads on all of these.
@@ -404,9 +403,9 @@ export default function WordTrainGame({
             <div style={{ fontSize: 18, color: "#0a3d57", margin: "2px 0 16px" }}>
               सभी शब्द पूरे!
             </div>
-            <a className="bigButton" href={PADHAIPAL_URL}>
+            <PadhaipalButton>
               पाठ पर जाएं
-            </a>
+            </PadhaipalButton>
           </div>
         </div>
       )}

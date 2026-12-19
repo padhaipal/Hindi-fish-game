@@ -1735,3 +1735,11 @@ body > div {
 .homeCredits a {
   color: inherit;
 }
+
+/* Offline Android app only: back to the app's main menu (Hindi games hub). */
+.gameButton.gbMainMenu {
+  background: linear-gradient(#ff9f43, #ee7a12);
+  box-shadow: 0 6px 0 #b85a07;
+  margin-bottom: 14px;
+  font-size: 20px;
+}
