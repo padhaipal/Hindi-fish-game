@@ -3,7 +3,7 @@
 #
 #   android/build-apk.sh            → android/build/padhaipal-hindi-games.apk
 #
-# Steps: static-export the Next.js site, copy it into the app's assets, compile
+# Steps: static-export the two Next.js sites (Hindi games + alfa-english), copy it into the app's assets, compile
 # the tiny WebView wrapper, package and sign. No Gradle, no extra libraries —
 # only the Android SDK command-line build tools.
 #
@@ -31,26 +31,38 @@ AAPT2="$BT/aapt2"; ZIPALIGN="$BT/zipalign"; APKSIGNER="$BT/apksigner"
 echo "SDK platform: $PLATFORM_JAR"
 echo "Build tools:  $BT"
 
-# ---- 1. Static web build ----------------------------------------------------
+# ---- 1. Static web builds ----------------------------------------------------
+# The Hindi games (repo root) and the ALfA English games (alfa-english/) are two
+# separate Next.js sites. In the app they are served from two in-app origins
+# (see MainActivity.java), linked to each other through these variables.
+# Analytics stay off (no PostHog key): the app is offline anyway.
+HINDI_ORIGIN="https://appassets.androidplatform.net"
+ENGLISH_ORIGIN="https://english.appassets.androidplatform.net"
 if [ "${SKIP_WEB:-0}" != "1" ]; then
-  (cd "$ROOT" && [ -d node_modules ] || npm ci)
-  # Analytics stay off in the app (no PostHog key): it is offline anyway.
-  (cd "$ROOT" && rm -rf out && NEXT_PUBLIC_POSTHOG_KEY= STATIC_EXPORT=1 npx next build)
+  (cd "$ROOT" && { [ -d node_modules ] || npm ci; } && rm -rf out && \
+    NEXT_PUBLIC_POSTHOG_KEY= NEXT_PUBLIC_OFFLINE_APP=1 NEXT_PUBLIC_ENGLISH_URL="$ENGLISH_ORIGIN/" \
+    STATIC_EXPORT=1 npx next build)
+  (cd "$ROOT/alfa-english" && { [ -d node_modules ] || npm ci; } && rm -rf out && \
+    NEXT_PUBLIC_MAIN_MENU_URL="$HINDI_ORIGIN/" STATIC_EXPORT=1 npx next build)
 fi
 [ -f "$ROOT/out/index.html" ] || { echo "No static export at $ROOT/out" >&2; exit 1; }
+[ -f "$ROOT/alfa-english/out/index.html" ] || { echo "No static export at alfa-english/out" >&2; exit 1; }
 
 rm -rf "$OUT"
-mkdir -p "$OUT/assets/www" "$OUT/classes" "$OUT/gen" "$OUT/dex"
+mkdir -p "$OUT/assets/www" "$OUT/assets/english" "$OUT/classes" "$OUT/gen" "$OUT/dex"
 
-# ---- 2. Assets: the site + the speech shim ----------------------------------
+# ---- 2. Assets: the two sites + the speech shim -----------------------------
 cp -R "$ROOT/out/." "$OUT/assets/www/"
-cp "$HERE/web/android-tts.js" "$OUT/assets/www/android-tts.js"
-# Load the shim first on every page, before the games' own scripts.
-find "$OUT/assets/www" -name '*.html' -print0 | xargs -0 sed -i.bak \
-  's#<head>#<head><script src="/android-tts.js"></script>#'
-find "$OUT/assets/www" -name '*.bak' -delete
+cp -R "$ROOT/alfa-english/out/." "$OUT/assets/english/"
+for site in www english; do
+  cp "$HERE/web/android-tts.js" "$OUT/assets/$site/android-tts.js"
+  # Load the shim first on every page, before the games' own scripts.
+  find "$OUT/assets/$site" -name '*.html' -print0 | xargs -0 sed -i.bak \
+    's#<head>#<head><script src="/android-tts.js"></script>#'
+done
+find "$OUT/assets" -name '*.bak' -delete
 # Files the app never uses. (Keep the .txt files: they are page data for in-app navigation.)
-find "$OUT/assets/www" \( -name 'README*' -o -name '.DS_Store' \) -delete
+find "$OUT/assets" \( -name 'README*' -o -name '.DS_Store' \) -delete
 
 # ---- 3. Resources + manifest ------------------------------------------------
 "$AAPT2" compile --dir "$HERE/res" -o "$OUT/res.zip"

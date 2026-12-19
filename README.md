@@ -15,8 +15,8 @@ Six bright letter games for young / low-literacy children, built for
 - **✍️ Lekhan game** (`/lekhan`) — trace / write the letters (then 2-letter words)
   on a slate.
 
-**📱 Offline Android app:** every game, letter and matra journey packaged as
-one ~6 MB app that works without internet. See
+**📱 Offline Android app:** every game, letter and matra journey, plus the
+ALfA English games, packaged as one ~7 MB app that works without internet. See
 **[android/README.md](android/README.md)**.
 
 All six share the 8 letters **ब स प र त क च ल** and their sounds

@@ -39,10 +39,7 @@ import {
 } from "@/lib/audio";
 import { speakLetterName, speakLetterWord } from "@/lib/letterVoice";
 import LetterPic from "@/components/shared/LetterPic";
-
-// Where the final "पाठ पर जाएं" button sends the child: a WhatsApp chat with the
-// PadhaiPal number (+91 8528097842). No text param = no auto-filled message.
-const PADHAIPAL_URL = "https://wa.me/918528097842";
+import PadhaipalButton from "@/components/shared/PadhaipalButton";
 
 // Must match the .fish width/height in globals.css.
 const FISH = 88;
@@ -662,9 +659,9 @@ export default function PondGame({
             </div>
             <PadhaipalImage />
             {/* Sends the child back to the PadhaiPal app / lesson. */}
-            <a className="bigButton" href={PADHAIPAL_URL}>
+            <PadhaipalButton>
               पाठ पर जाएं
-            </a>
+            </PadhaipalButton>
           </div>
         </div>
       )}

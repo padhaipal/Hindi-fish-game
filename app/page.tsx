@@ -4,6 +4,7 @@ import { MATRAS, matraChip } from "@/lib/matras";
 import { LETTER_SETS } from "@/lib/letterSets";
 import { getLetter } from "@/lib/letters";
 import LetterPic from "@/components/shared/LetterPic";
+import { ENGLISH_GAMES_URL } from "@/lib/appMode";
 
 // ---------------------------------------------------------------------------
 // HOME — the PadhaiPal Hindi games collection.
@@ -84,6 +85,19 @@ export default function Home() {
             <span>लेखन खेल</span>
           </Link>
         </nav>
+
+        {/* Offline app only: the ALfA English games are bundled alongside. */}
+        {ENGLISH_GAMES_URL && (
+          <>
+            <h2 className="homeSection">🔤 English games</h2>
+            <nav className="homeButtons">
+              <a href={ENGLISH_GAMES_URL} className="gameButton gbEnglish">
+                <span className="gameEmoji">🔤</span>
+                <span>ALfA English</span>
+              </a>
+            </nav>
+          </>
+        )}
 
         <p className="homeGroupLabel">बड़ों के लिए</p>
         <nav className="homeButtons">

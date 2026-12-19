@@ -39,11 +39,23 @@ import java.util.Map;
  * for sounds that have no recording. A small JS shim (android-tts.js, added to
  * every page by build-apk.sh) forwards those calls to the phone's own
  * TextToSpeech engine through the AndroidTts bridge below.
+ *
+ * The ALfA English games (alfa-english/) are bundled the same way in
+ * assets/english and served from https://english.appassets.androidplatform.net.
  */
 public class MainActivity extends Activity {
 
     static final String HOST = "appassets.androidplatform.net";
     static final String ORIGIN = "https://" + HOST;
+    /** The ALfA English games, a separate site, get their own in-app origin. */
+    static final String ENGLISH_HOST = "english." + HOST;
+
+    /** Which asset folder serves a host, or null for any other host. */
+    static String assetRoot(String host) {
+        if (HOST.equals(host)) return "www";
+        if (ENGLISH_HOST.equals(host)) return "english";
+        return null;
+    }
 
     private WebView web;
     private TextToSpeech tts;
@@ -215,7 +227,7 @@ public class MainActivity extends Activity {
         }
 
         private boolean openOutside(WebView view, Uri u) {
-            if (HOST.equals(u.getHost())) return false;
+            if (assetRoot(u.getHost()) != null) return false;
             // e.g. the "back to PadhaiPal" WhatsApp link: hand it to the phone.
             try {
                 view.getContext().startActivity(new Intent(Intent.ACTION_VIEW, u));
@@ -228,7 +240,8 @@ public class MainActivity extends Activity {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
             Uri u = req.getUrl();
-            if (!HOST.equals(u.getHost())) {
+            String root = assetRoot(u.getHost());
+            if (root == null) {
                 // Offline app: never touch the network for anything else. The one
                 // exception is the online handwriting check, which the writing game
                 // tries first and falls back from when it fails.
@@ -238,9 +251,9 @@ public class MainActivity extends Activity {
             }
             String path = u.getPath();
             if (path == null || path.isEmpty()) path = "/";
-            String asset = resolve(path);
+            String asset = resolve(root, path);
             if (asset == null) {
-                asset = "www/404.html";
+                asset = root + "/404.html";
                 if (!exists(asset)) return null;
             }
             try {
@@ -250,8 +263,8 @@ public class MainActivity extends Activity {
             }
         }
 
-        private String resolve(String path) {
-            String p = "www" + path;
+        private String resolve(String root, String path) {
+            String p = root + path;
             if (p.endsWith("/")) p = p + "index.html";
             if (exists(p)) return p;
             if (exists(p + "/index.html")) return p + "/index.html";

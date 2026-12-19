@@ -8,6 +8,10 @@
 import Link from "next/link";
 import { READING_LESSONS } from "@/lib/lessons";
 
+// Set only in the offline Android app (android/build-apk.sh), where these games
+// sit next to the Hindi games: a way back to the app's main menu.
+const MAIN_MENU_URL = process.env.NEXT_PUBLIC_MAIN_MENU_URL || "";
+
 interface GameLink {
   href: string;
   label: string;
@@ -32,6 +36,11 @@ export default function Home() {
   return (
     <main className="home">
       <div className="homeCard">
+        {MAIN_MENU_URL && (
+          <a className="gameButton gbMainMenu" href={MAIN_MENU_URL}>
+            <span className="gameEmoji">🏠</span> मुख्य मेनू
+          </a>
+        )}
         <div className="alfaBadge" aria-hidden="true">
           AL<span className="alfaF">f</span>A
         </div>

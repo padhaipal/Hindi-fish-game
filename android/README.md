@@ -3,8 +3,16 @@
 All the Hindi games in one Android app that works with **no internet** once
 installed: the six main games (fish, blocks, memory, word train, pond hop,
 lekhan), every per-letter journey (`/letter/<id>`, 42 letters), every
-per-matra journey (`/matra/<id>`, 9 matras), the letter set, and the TB game.
-Every audio clip, picture and video is inside the app. The APK is about **6 MB**.
+per-matra journey (`/matra/<id>`, 9 matras), the letter set, the TB game, and
+the **ALfA English games** (`alfa-english/`). Every audio clip, picture and
+video is inside the app. The APK is about **7 MB**.
+
+App-only changes (the website is unchanged): the end-of-game "back to WhatsApp"
+buttons become **🏠 मुख्य मेनू**, every Hindi game page has a 🏠 button
+(bottom-left) back to the main menu, the main menu links to the English games,
+and the English menu has a **मुख्य मेनू** button back. These are switched on by
+`NEXT_PUBLIC_OFFLINE_APP`, `NEXT_PUBLIC_ENGLISH_URL` and
+`NEXT_PUBLIC_MAIN_MENU_URL`, which only `build-apk.sh` sets.
 
 ## How it works
 
@@ -13,7 +21,9 @@ Every audio clip, picture and video is inside the app. The APK is about **6 MB**
 - `build-apk.sh` copies `out/` into the app's assets. `MainActivity.java` is a
   full-screen WebView that serves those files from
   `https://appassets.androidplatform.net/…`, so every `/audio/…`, `/images/…`
-  and `/_next/…` path works exactly as on the website. Other hosts are blocked.
+  and `/_next/…` path works exactly as on the website. The English games are
+  served the same way from `https://english.appassets.androidplatform.net/`
+  (assets/english), so their own links work unchanged. Other hosts are blocked.
 - **Speech:** Android's WebView has no `speechSynthesis`, which the letter and
   matra games use for sounds that have no recording. `web/android-tts.js` (added
   to every page) passes those to the phone's own text-to-speech engine. For it
@@ -21,8 +31,7 @@ Every audio clip, picture and video is inside the app. The APK is about **6 MB**
   Text-to-speech → Speech Services by Google → Install voice data → हिन्दी.
 - The writing game's word levels still try the online handwriting check first
   and fall back to the on-device check when offline, as on the web.
-- Analytics are off in the app. The WhatsApp "back to PadhaiPal" buttons open
-  WhatsApp if it is installed.
+- Analytics are off in the app.
 
 ## Build
 

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["app/**", "components/**", "lib/**", "public/**", "android/**", "package*.json", "next.config.js"]
+    paths: ["app/**", "alfa-english/**", "components/**", "lib/**", "public/**", "android/**", "package*.json", "next.config.js"]
 
 jobs:
   apk:
@@ -18,11 +18,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            alfa-english/package-lock.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - run: npm ci
+      - run: npm ci && (cd alfa-english && npm ci)
       # Optional: repository secrets ANDROID_KEYSTORE_BASE64 + ANDROID_KEYSTORE_PASSWORD
       # (alias "padhaipal") sign with your own key, so a phone can update over an
       # earlier install. Without them the run signs with a throwaway key.
