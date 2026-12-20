@@ -17,7 +17,7 @@
 // ---------------------------------------------------------------------------
 import type posthogT from "posthog-js";
 
-const GAMES = new Set(["fish", "blocks", "memory", "wordtrain", "pondhop", "lekhan"]);
+const GAMES = new Set(["fish", "blocks", "memory", "wordtrain", "pondhop", "lekhan", "start"]);
 
 let ph: typeof posthogT | null = null;
 let loading: Promise<void> | null = null;
@@ -73,4 +73,12 @@ export function track(event: string, props: Record<string, unknown> = {}): void 
 // drop-off funnel is uniform across games.
 export function trackLevelReached(level: number): void {
   track("level_reached", { level });
+}
+
+// Tie this device's events to the child id from a personal link (starter game).
+export function identify(id: string): void {
+  if (typeof window === "undefined" || !process.env.NEXT_PUBLIC_POSTHOG_KEY || !id) return;
+  initAnalytics();
+  if (ph) ph.identify(id);
+  else loading?.then(() => ph?.identify(id)).catch(() => {});
 }
