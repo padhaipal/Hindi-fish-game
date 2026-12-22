@@ -8,6 +8,7 @@ import { SHOW_LETTER_IN_TESTS } from "@/lib/starter/config";
 import { LOOK_ALIKES, TEST_LETTERS, WORDFISH_GROUPS } from "@/lib/starter/content";
 import { buzzTone, dingTone, say, sayLetter, sayWord } from "@/lib/starter/voice";
 import LetterPicture from "@/components/shared/LetterPicture";
+import SpeakerIcon from "@/components/shared/SpeakerIcon";
 import { GameProps, ItemResult, scoreItems, shuffle, takeFresh, TimerBar, useTimeout, Speaker } from "./shared";
 
 // Distractor letters for a target: look-alikes first, then random others.
@@ -29,12 +30,31 @@ function letterWordAudio(id: string, onEnd?: () => void) {
 // ---- shared "target" header: the letter + its picture, always shown --------
 function LetterTarget({ id, onReplay, hideLetter }: { id: string; onReplay: () => void; hideLetter?: boolean }) {
   const l = getLetter(id);
+  // Same look as the main fish game: "यह पकड़ो", picture card on the left,
+  // letter card on the right, and a सुनो button underneath.
   return (
-    <div className="stTarget">
-      {!hideLetter && <span className="stTargetChar">{l.char}</span>}
-      <LetterPicture letter={l} size={54} style={{ fontSize: 46, lineHeight: 1 }} />
-      <Speaker onClick={onReplay} />
+    <div className="target stTargetBox">
+      <div className="targetLabel">यह पकड़ो</div>
+      <div className="targetRow">
+        <div className="wordPic" aria-label={l.word} key={`p-${id}`}>
+          <LetterPicture letter={l} size={78} className="wordEmoji" />
+        </div>
+        {!hideLetter && (
+          <div className="targetCard" key={`c-${id}`}>
+            {l.char}
+          </div>
+        )}
+      </div>
+      <ListenButton onClick={onReplay} />
     </div>
+  );
+}
+
+function ListenButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="targetSound" onClick={onClick} aria-label="सुनो">
+      <SpeakerIcon /> सुनो
+    </button>
   );
 }
 
@@ -218,7 +238,10 @@ function FishTank({ items, perItem, itemMs, learn, words, hideLetter, onFinish }
       {item.showId ? (
         <LetterTarget id={item.showId} hideLetter={hideLetter} onReplay={() => item.prompt()} />
       ) : (
-        <div className="stTarget"><span className="stTargetHint">👂</span><Speaker onClick={() => item.prompt()} /></div>
+        <div className="target stTargetBox">
+          <div className="targetLabel">सुनो और पकड़ो</div>
+          <ListenButton onClick={() => item.prompt()} />
+        </div>
       )}
       <TimerBar key={`t${i}${ready}`} ms={learn ? 0 : itemMs} paused={!ready} />
       <div className="stWater" ref={pondRef}>
@@ -369,6 +392,9 @@ export function Frog({ spec, rule, learn, onDone }: GameProps) {
 // ===========================================================================
 // BALLOONS — warm-up / beginner play: pop balloons with the heard letter
 // ===========================================================================
+// Same fills as the original balloon game.
+const BALLOON_COLORS = ["#ff6b6b", "#ffa94d", "#ffd43b", "#69db7c", "#4dabf7", "#da77f2"];
+
 export function Balloons({ rule, onDone }: GameProps) {
   const target = useMemo(() => takeFresh("balloonletters", TEST_LETTERS.slice(4), 1)[0], []);
   const others = useMemo(() => distractors(target, 3), [target]);
@@ -399,7 +425,7 @@ export function Balloons({ rule, onDone }: GameProps) {
             letter: isT ? target : others[Math.floor(Math.random() * others.length)],
             left: 5 + Math.random() * 75,
             dur: 6 + Math.random() * 3,
-            color: ["#ff5f6d", "#ffc371", "#7bd389", "#4fc3f7", "#b48cff", "#ff8ad8"][Math.floor(Math.random() * 6)],
+            color: BALLOON_COLORS[nextId.current % BALLOON_COLORS.length],
           },
         ];
       });
@@ -411,9 +437,10 @@ export function Balloons({ rule, onDone }: GameProps) {
     };
   }, [target, others, finish, rule.roundMs]);
 
+  const [shaking, setShaking] = useState<number | null>(null);
   const tap = (id: number, letter: string) => {
-    setBalloons((bs) => bs.filter((b) => b.id !== id));
     if (letter === target) {
+      setBalloons((bs) => bs.filter((b) => b.id !== id));
       correct.current++;
       dingTone();
       sayLetter(target, getLetter(target).char);
@@ -422,8 +449,11 @@ export function Balloons({ rule, onDone }: GameProps) {
         return p + 1;
       });
     } else {
+      // Wrong balloon: it wobbles and floats on (as in the balloon game).
       wrong.current++;
       buzzTone();
+      setShaking(id);
+      window.setTimeout(() => setShaking((s) => (s === id ? null : s)), 420);
     }
   };
 
@@ -433,8 +463,15 @@ export function Balloons({ rule, onDone }: GameProps) {
       <div className="stPopCount">{"🎈".repeat(Math.min(popped, need))}<span className="dim">{"🎈".repeat(Math.max(0, need - popped))}</span></div>
       <div className="stSkyBody">
         {balloons.map((b) => (
-          <button key={b.id} className="stBalloon" style={{ left: `${b.left}%`, animationDuration: `${b.dur}s`, background: b.color }} onClick={() => tap(b.id, b.letter)}>
-            {getLetter(b.letter).char}
+          <button key={b.id} type="button" className="stBalloon" style={{ left: `${b.left}%`, animationDuration: `${b.dur}s` }} onPointerDown={(e) => { e.preventDefault(); tap(b.id, b.letter); }}>
+            <span className={`stSway ${shaking === b.id ? "bpop-shake" : ""}`} style={{ animationDelay: `${-(b.id % 5) * 0.6}s` }}>
+              <span className="bpop-body" style={{ background: b.color }}>
+                <span className="bpop-shine" />
+                <span className="bpop-char">{getLetter(b.letter).char}</span>
+                <span className="bpop-knot" />
+              </span>
+              <span className="bpop-string" />
+            </span>
           </button>
         ))}
       </div>
