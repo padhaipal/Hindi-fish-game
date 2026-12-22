@@ -1611,3 +1611,131 @@ body > div {
   .lekhanTop { padding: 50px 8px 10px 12px; justify-content: center; }
   .lekhanSlateWrap { flex: 0 1 auto; padding: 8px; }
 }
+
+/* ===========================================================================
+   STARTER GAME (/start) — adaptive 10-minute session
+   =========================================================================== */
+.stApp { background: linear-gradient(#bff3ff 0%, #7fdcf7 55%, #4cc3ef 100%); }
+.stTop { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px 4px; gap: 8px; }
+.stStars, .stGameName { background: #ffffffcc; border-radius: 999px; padding: 6px 14px; font-size: 20px; font-weight: 800; color: #d98200; box-shadow: 0 3px 0 #00000018; }
+.stGameName { color: #1f6f99; font-size: 17px; }
+.stIntro .overlayCard { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+/* round card */
+.stCard { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; cursor: pointer; }
+.stCardIcon { font-size: 110px; line-height: 1; animation: pop 0.35s ease; }
+.stCardName { font-size: 32px; font-weight: 800; color: #0a3d57; background: #ffffffcc; padding: 6px 22px; border-radius: 999px; }
+.stCardGo { border: none; background: #37d67a; color: #fff; font-size: 34px; width: 72px; height: 72px; border-radius: 50%; box-shadow: 0 5px 0 #14773f; }
+.stPop { animation: pop 0.35s ease, stBounce 1s ease 0.35s infinite; }
+@keyframes stBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+/* timer bar */
+.stTimer { height: 12px; margin: 4px 14px; background: #ffffff88; border-radius: 999px; overflow: hidden; flex: 0 0 auto; }
+.stTimerFill { height: 100%; width: 100%; background: #37d67a; border-radius: 999px; transform-origin: left; animation-name: stDrain; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes stDrain { 0% { transform: scaleX(1); background: #37d67a; } 60% { background: #ffc12e; } 100% { transform: scaleX(0); background: #ff5f5f; } }
+
+/* target header */
+.stTarget { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 4px 12px; flex: 0 0 auto; min-height: 76px; }
+.stTargetChar { font-size: 64px; font-weight: 800; color: #0a3d57; background: #fff; border-radius: 20px; padding: 0 18px; line-height: 1.25; box-shadow: 0 4px 0 #00000020; }
+.stTargetHint { font-size: 50px; }
+.stSpeaker { border: none; background: #fff; border-radius: 50%; width: 58px; height: 58px; font-size: 30px; box-shadow: 0 4px 0 #00000020; cursor: pointer; }
+.stDots { display: flex; justify-content: center; gap: 8px; padding: 8px 0 12px; flex: 0 0 auto; }
+.stDots span { width: 14px; height: 14px; border-radius: 50%; background: #ffffff88; }
+.stDots span.on { background: #37d67a; }
+.stDots span.cur { background: #ffc12e; transform: scale(1.25); }
+
+/* fish */
+.stPond { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.stWater { position: relative; flex: 1; overflow: hidden; margin: 6px 0 0; background: linear-gradient(#5fd0f3, #1e9ed6); border-radius: 26px 26px 0 0; }
+/* starter fish reuse the main game's .fish art; word fish are scaled up */
+.stWater .fish { z-index: 1; }
+.stBigFish { width: 118px; height: 118px; }
+.stFishScale { position: absolute; left: 0; top: 0; width: 88px; height: 88px; }
+.stBigFish .stFishScale { transform: scale(1.34); transform-origin: 0 0; }
+.fishLetter.stFishWord { font-size: 21px; white-space: nowrap; }
+
+/* frog */
+.stRiver { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.stRiverBody { flex: 1; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(#3fb6e8, #1b86c4); margin: 6px 10px 10px; border-radius: 24px; padding: 6px 0; min-height: 0; }
+.stBank { height: 44px; background: #7ccf5a; margin: 0 8px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 28px; position: relative; }
+.stStoneRow { display: flex; justify-content: space-around; padding: 2px 6px; }
+.stStone { position: relative; width: 76px; height: 54px; border-radius: 50%; border: none; background: #9aa6ad; color: #0a3d57; font-size: 30px; font-weight: 800; box-shadow: 0 5px 0 #5e6a70; cursor: pointer; }
+.stStoneRow.cur .stStone { background: #e9eef0; outline: 4px solid #ffe14d; }
+.stStoneRow.todo .stStone { opacity: 0.55; }
+.stStoneRow.done .stStone { opacity: 0.7; }
+.stStone.ok { background: #5fdc8a !important; }
+.stStone.bad { background: #ff7b7b !important; animation: shake 0.4s; }
+.stFrog { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 34px; }
+.stFrogBank { top: 2px; }
+
+/* balloons */
+.stSky { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.stSkyBody { position: relative; flex: 1; overflow: hidden; }
+.stPopCount { text-align: center; font-size: 24px; }
+.stPopCount .dim { opacity: 0.3; }
+.stBalloon { position: absolute; bottom: -110px; width: 78px; height: 94px; border: none; border-radius: 50% 50% 46% 46%; color: #fff; font-size: 36px; font-weight: 800; text-shadow: 0 2px 0 #00000033; box-shadow: inset -8px -10px 0 #00000018; animation-name: stRise; animation-timing-function: linear; animation-fill-mode: forwards; cursor: pointer; }
+@keyframes stRise { from { transform: translateY(0); } to { transform: translateY(-120vh); } }
+
+/* card games */
+.stCardGame { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 0 0 6px; overflow-y: auto; }
+.stPrompt { background: #fff; margin: 8px 14px; border-radius: 24px; padding: 14px; text-align: center; box-shadow: 0 5px 0 #00000018; min-height: 96px; display: flex; align-items: center; justify-content: center; }
+.stWord { font-size: 52px; font-weight: 800; color: #0a3d57; line-height: 1.3; }
+.stWord.small { font-size: 40px; }
+.stSentence { font-size: 30px; font-weight: 700; color: #0a3d57; line-height: 1.45; }
+.stBigLetter { align-self: center; font-size: 110px; font-weight: 800; color: #0a3d57; background: #fff; border-radius: 28px; padding: 0 34px; margin: 10px; box-shadow: 0 6px 0 #00000020; cursor: pointer; }
+.stOptions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 8px 14px; }
+.stOptions.grid2 .stOpt { width: calc(50% - 8px); }
+.stOptions.col { flex-direction: column; align-items: stretch; }
+.stOptions.row .stOpt { flex: 1; min-width: 28%; }
+.stOpt { border: none; background: #fff; border-radius: 22px; min-height: 84px; min-width: 96px; padding: 8px 12px; box-shadow: 0 5px 0 #00000022; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.15s; }
+.stOpt:active { transform: translateY(3px); box-shadow: 0 2px 0 #00000022; }
+.stOpt.ok { background: #8ff0b0; }
+.stOpt.bad { background: #ff9d9d; }
+.stOpt:disabled { opacity: 1; }
+.stOptText { font-size: 28px; font-weight: 800; color: #0a3d57; }
+.stEmoji { line-height: 1.1; display: inline-block; }
+.stScene { display: inline-flex; align-items: flex-end; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.stStack { display: inline-flex; flex-direction: column; align-items: center; line-height: 0.9; }
+.stGapBox { display: inline-block; min-width: 1.1em; border-bottom: 5px dashed #ff9800; color: #ff9800; margin: 0 2px; text-align: center; }
+.stGapBox.cur { background: #fff3cd; border-radius: 8px; padding: 0 10px; }
+.stGapBox.dim { opacity: 0.4; min-width: 2.5em; }
+.stDetective { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+/* true / false */
+.stTfCard { min-height: 150px; transition: background 0.15s; }
+.stTfCard.ok { background: #c9f7d8; }
+.stTfCard.bad { background: #ffd0d0; }
+.stTfButtons { display: flex; gap: 18px; justify-content: center; padding: 12px; }
+.stTfBtn { width: 42%; max-width: 170px; height: 110px; border: none; border-radius: 28px; font-size: 64px; font-weight: 800; color: #fff; cursor: pointer; }
+.stTfBtn.yes { background: linear-gradient(#37d67a, #1faa5a); box-shadow: 0 7px 0 #14773f; }
+.stTfBtn.no { background: linear-gradient(#ff7676, #e04848); box-shadow: 0 7px 0 #a52a2a; }
+.stTfBtn:active { transform: translateY(4px); }
+.stScore { text-align: center; font-size: 26px; font-weight: 800; color: #d98200; }
+
+/* builder */
+.stSlots { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 6px 12px; }
+.stSlot { min-width: 70px; min-height: 52px; border-radius: 14px; border: 3px dashed #ffffffcc; background: #ffffff44; font-size: 26px; font-weight: 800; color: #0a3d57; display: flex; align-items: center; justify-content: center; padding: 0 10px; }
+.stSlot.filled { background: #8ff0b0; border-style: solid; border-color: #2fbf6a; }
+.stSlot.late { background: #ffe0a3; border-color: #ff9800; }
+.stTiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 12px; }
+.stTile { border: none; background: #fff; border-radius: 16px; padding: 10px 16px; font-size: 26px; font-weight: 800; color: #0a3d57; box-shadow: 0 5px 0 #00000022; cursor: pointer; }
+.stTile.used { visibility: hidden; }
+
+/* story + maze */
+.stStory { background: #fffdf3; margin: 8px 14px; border-radius: 22px; padding: 14px 18px; box-shadow: 0 5px 0 #00000018; font-size: 25px; line-height: 1.7; color: #2b2b2b; overflow-y: auto; flex: 1 1 auto; }
+.stStory p { margin: 0; }
+.stStoryTitle { font-weight: 800; font-size: 27px; color: #b45f06; text-align: center; margin-bottom: 4px; }
+.stStory + .bigButton { width: auto; margin: 6px 24px 14px; }
+.stMaze .dim { opacity: 0.35; }
+.stGapDone { font-weight: 800; padding: 0 4px; border-radius: 6px; }
+.stGapDone.ok { background: #c9f7d8; }
+.stGapDone.bad { background: #ffe0a3; }
+
+/* end */
+.stBackBtn { font-size: 26px; }
+.stPulse { animation: stPulse 1s ease infinite; }
+@keyframes stPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+/* debug panel (?debug=1) */
+.stDebug { position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: #000c; color: #fff; font: 12px monospace; padding: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.stDebug button { font: 12px monospace; }
