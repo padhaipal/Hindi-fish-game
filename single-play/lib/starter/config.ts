@@ -30,6 +30,9 @@ export type GameKind =
 export const SESSION_MS = 10 * 60 * 1000;
 // No new round starts after this; the current one always finishes.
 export const LAST_ROUND_START_MS = 9 * 60 * 1000;
+// End the session as soon as the level is settled (true), or keep playing
+// games at the child's level until the clock runs out (false).
+export const END_WHEN_SETTLED = true;
 // After this, play rounds avoid the long games (they can take ~1.5 min).
 export const LONG_GAME_CUTOFF_MS = 8 * 60 * 1000;
 export const LONG_GAMES: GameKind[] = ["story", "gapfill", "builder"];

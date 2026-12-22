@@ -2,7 +2,7 @@
 // ---------------------------------------------------------------------------
 // STARTER — letter games (band 0/1) + the fish tank shared with word fish.
 // ---------------------------------------------------------------------------
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { getLetter, LETTERS } from "@/lib/letters";
 import { LOOK_ALIKES, TEST_LETTERS, WORDFISH_GROUPS } from "@/lib/starter/content";
 import { buzzTone, dingTone, say, sayLetter, sayWord } from "@/lib/starter/voice";
@@ -25,19 +25,13 @@ function letterWordAudio(id: string, onEnd?: () => void) {
   say(`/audio/letters-word/${id}.mp3`, `${l.char} ... ${l.word}`, onEnd);
 }
 
-// ---- shared "target" header (learn mode shows the letter + picture) --------
-function LetterTarget({ id, show, onReplay }: { id: string; show: boolean; onReplay: () => void }) {
+// ---- shared "target" header: the letter + its picture, always shown --------
+function LetterTarget({ id, onReplay }: { id: string; onReplay: () => void }) {
   const l = getLetter(id);
   return (
     <div className="stTarget">
-      {show ? (
-        <>
-          <span className="stTargetChar">{l.char}</span>
-          <LetterPicture letter={l} size={54} style={{ fontSize: 46, lineHeight: 1 }} />
-        </>
-      ) : (
-        <span className="stTargetHint">👂</span>
-      )}
+      <span className="stTargetChar">{l.char}</span>
+      <LetterPicture letter={l} size={54} style={{ fontSize: 46, lineHeight: 1 }} />
       <Speaker onClick={onReplay} />
     </div>
   );
@@ -50,10 +44,29 @@ interface TankItem {
   target: string; // label to catch
   others: string[];
   prompt: (onEnd?: () => void) => void;
-  showId?: string; // learn mode: letter id to show
+  showId?: string; // letter fish: the letter id shown at the top
 }
 
-function FishTank({ items, perItem, itemMs, learn, onFinish }: { items: TankItem[]; perItem: number; itemMs: number; learn: boolean; onFinish: (r: ItemResult[]) => void }) {
+// Fish motion: the original fish art, moved with requestAnimationFrame. Fish
+// bounce off the pond walls and off each other (as in the main fish game).
+function facingTransform(vx: number, vy: number): string {
+  const deg = (Math.atan2(vy, vx) * 180) / Math.PI;
+  if (vx >= 0) return `rotate(${deg}deg)`;
+  return `scaleX(-1) rotate(${180 - deg}deg)`;
+}
+
+interface Motion {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  bob: number;
+  facing: string;
+}
+
+const FISH_COLORS = ["#ff8a3d", "#ffb020", "#ff5f8f", "#3fbf6a", "#9b6bff", "#2fa8e0", "#ff6f4f"];
+
+function FishTank({ items, perItem, itemMs, learn, words, onFinish }: { items: TankItem[]; perItem: number; itemMs: number; learn: boolean; words?: boolean; onFinish: (r: ItemResult[]) => void }) {
   const [i, setI] = useState(0);
   const [ready, setReady] = useState(false);
   const [caught, setCaught] = useState<Set<number>>(new Set());
@@ -61,23 +74,100 @@ function FishTank({ items, perItem, itemMs, learn, onFinish }: { items: TankItem
   const wrongs = useRef(0);
   const start = useRef(0);
   const results = useRef<ItemResult[]>([]);
+  const pondRef = useRef<HTMLDivElement>(null);
+  const els = useRef(new Map<number, HTMLButtonElement>());
+  const graphics = useRef(new Map<number, HTMLSpanElement>());
+  const motion = useRef(new Map<number, Motion>());
+  const caughtRef = useRef(new Set<number>());
   const item = items[i];
+  const SIZE = words ? 118 : 88; // must match .fish / .stBigFish in globals.css
+  const COLLIDE = words ? 84 : 62;
+  const SPEED = words ? 95 : 115; // px per second
 
   const fish = useMemo(() => {
     if (!item) return [];
     const total = perItem + 4;
     const pool = shuffle(item.others);
     const otherLabels = Array.from({ length: total - perItem }, (_, k) => pool[k % pool.length]);
-    const labels = shuffle([...Array(perItem).fill(item.target), ...otherLabels]);
-    return labels.map((label, k) => ({
-      label,
-      lane: k,
-      dir: k % 2 === 0 ? "R" : "L",
-      dur: 9 + ((k * 37) % 6),
-      delay: -((k * 2.3) % 8),
-      color: ["#ff8a3d", "#ffcc33", "#ff5f8f", "#7bd389", "#b48cff", "#4fc3f7", "#ff9f6b"][k % 7],
-    }));
+    const colors = shuffle(FISH_COLORS);
+    return shuffle([...Array(perItem).fill(item.target), ...otherLabels]).map((label, k) => ({ label, color: colors[k % colors.length] }));
   }, [item, perItem]);
+
+  // Place the fish and run the swim loop for this item.
+  useLayoutEffect(() => {
+    const pond = pondRef.current;
+    if (!pond || !fish.length) return;
+    caughtRef.current = new Set();
+    const W = pond.clientWidth;
+    const H = pond.clientHeight;
+    const placed: { x: number; y: number }[] = [];
+    const m = new Map<number, Motion>();
+    fish.forEach((_, k) => {
+      let x = 0;
+      let y = 0;
+      for (let t = 0; t < 40; t++) {
+        x = Math.random() * Math.max(1, W - SIZE);
+        y = Math.random() * Math.max(1, H - SIZE);
+        if (!placed.some((p) => Math.hypot(p.x - x, p.y - y) < COLLIDE)) break;
+      }
+      placed.push({ x, y });
+      const a = Math.random() * Math.PI * 2;
+      const sp = SPEED * (0.85 + Math.random() * 0.3);
+      m.set(k, { x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, bob: Math.random() * 6, facing: "" });
+    });
+    motion.current = m;
+
+    let raf = 0;
+    let last = performance.now();
+    const loop = (t: number) => {
+      let dt = (t - last) / 1000;
+      last = t;
+      if (dt > 0.05) dt = 0.05;
+      const w = pond.clientWidth;
+      const h = pond.clientHeight;
+      const ids = [...motion.current.keys()].filter((id) => !caughtRef.current.has(id));
+      for (const id of ids) {
+        const f = motion.current.get(id)!;
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        if (f.x <= 0) { f.x = 0; f.vx = Math.abs(f.vx); }
+        else if (f.x >= w - SIZE) { f.x = w - SIZE; f.vx = -Math.abs(f.vx); }
+        if (f.y <= 0) { f.y = 0; f.vy = Math.abs(f.vy); }
+        else if (f.y >= h - SIZE) { f.y = h - SIZE; f.vy = -Math.abs(f.vy); }
+      }
+      for (let a = 0; a < ids.length; a++) {
+        for (let b = a + 1; b < ids.length; b++) {
+          const p = motion.current.get(ids[a])!;
+          const q = motion.current.get(ids[b])!;
+          const dx = q.x - p.x;
+          const dy = q.y - p.y;
+          const d = Math.hypot(dx, dy);
+          if (d > 0 && d < COLLIDE) {
+            const nx = dx / d;
+            const ny = dy / d;
+            const o = (COLLIDE - d) / 2;
+            p.x -= nx * o; p.y -= ny * o; q.x += nx * o; q.y += ny * o;
+            const rel = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
+            if (rel < 0) { p.vx += rel * nx; p.vy += rel * ny; q.vx -= rel * nx; q.vy -= rel * ny; }
+          }
+        }
+      }
+      for (const id of ids) {
+        const f = motion.current.get(id)!;
+        f.x = Math.min(Math.max(0, f.x), Math.max(0, w - SIZE));
+        f.y = Math.min(Math.max(0, f.y), Math.max(0, h - SIZE));
+        f.bob += dt * 3;
+        const el = els.current.get(id);
+        if (el) el.style.transform = `translate3d(${f.x}px, ${f.y + Math.sin(f.bob) * 3}px, 0)`;
+        const g = graphics.current.get(id);
+        const ft = facingTransform(f.vx, f.vy);
+        if (g && ft !== f.facing) { f.facing = ft; g.style.transform = ft; }
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [fish, SIZE, COLLIDE, SPEED]);
 
   useEffect(() => {
     if (!item) return;
@@ -105,6 +195,7 @@ function FishTank({ items, perItem, itemMs, learn, onFinish }: { items: TankItem
     if (!ready || caught.has(k)) return;
     if (fish[k].label === item.target) {
       dingTone();
+      caughtRef.current.add(k);
       const next = new Set(caught);
       next.add(k);
       setCaught(next);
@@ -116,29 +207,39 @@ function FishTank({ items, perItem, itemMs, learn, onFinish }: { items: TankItem
       buzzTone();
       wrongs.current++;
       setShake(k);
-      window.setTimeout(() => setShake(null), 400);
+      window.setTimeout(() => setShake(null), 420);
     }
   };
 
   if (!item) return null;
   return (
     <div className="stPond">
-      {item.showId ? <LetterTarget id={item.showId} show={learn} onReplay={() => item.prompt()} /> : (
+      {item.showId ? (
+        <LetterTarget id={item.showId} onReplay={() => item.prompt()} />
+      ) : (
         <div className="stTarget"><span className="stTargetHint">👂</span><Speaker onClick={() => item.prompt()} /></div>
       )}
       <TimerBar key={`t${i}${ready}`} ms={learn ? 0 : itemMs} paused={!ready} />
-      <div className="stWater">
+      <div className="stWater" ref={pondRef}>
         {fish.map((f, k) => (
           <button
             key={`${i}-${k}`}
-            className={`stFish stSwim${f.dir} ${caught.has(k) ? "stCaught" : ""} ${shake === k ? "stShake" : ""}`}
-            style={{ top: `${6 + f.lane * 13}%`, animationDuration: `${f.dur}s`, animationDelay: `${f.delay}s` }}
-            onClick={() => tap(k)}
+            type="button"
+            className={`fish ${words ? "stBigFish" : ""} ${caught.has(k) ? "caught" : ""} ${shake === k ? "shake" : ""}`}
+            ref={(el) => { if (el) els.current.set(k, el); else els.current.delete(k); }}
+            onPointerDown={(e) => { e.preventDefault(); tap(k); }}
           >
-            <span className="stFishBody" style={{ background: f.color }}>
-              {f.label}
+            <span className="stFishScale">
+              <span className="fishInner">
+                <span className="fishGraphic" ref={(el) => { if (el) graphics.current.set(k, el); else graphics.current.delete(k); }} style={{ ["--fish-color" as string]: f.color }}>
+                  <span className="fTail" />
+                  <span className="fFin" />
+                  <span className="fBody" />
+                  <span className="fEye" />
+                </span>
+                <span className={`fishLetter ${words ? "stFishWord" : ""}`}>{f.label}</span>
+              </span>
             </span>
-            <span className="stFishTail" style={{ borderLeftColor: f.color, borderRightColor: f.color }} />
           </button>
         ))}
       </div>
@@ -153,7 +254,7 @@ export function LetterFish({ rule, learn, onDone }: GameProps) {
     return ids.map((id) => ({
       target: getLetter(id).char,
       others: distractors(id, 5).map((d) => getLetter(d).char),
-      prompt: (onEnd) => (learn ? letterWordAudio(id, onEnd) : sayLetter(id, getLetter(id).char, onEnd)),
+      prompt: (onEnd) => letterWordAudio(id, onEnd),
       showId: id,
     }));
   }, [rule.items, learn]);
@@ -172,7 +273,7 @@ export function WordFish({ rule, onDone }: GameProps) {
       };
     });
   }, [rule.items]);
-  return <FishTank items={items} perItem={3} itemMs={rule.itemMs} learn={false} onFinish={(r) => onDone(scoreItems(r, rule))} />;
+  return <FishTank items={items} perItem={3} itemMs={rule.itemMs} learn={false} words onFinish={(r) => onDone(scoreItems(r, rule))} />;
 }
 
 // ===========================================================================
@@ -191,8 +292,8 @@ export function Frog({ rule, learn, onDone }: GameProps) {
   const hop = hops[i];
 
   const prompt = useCallback(
-    (onEnd?: () => void) => (learn ? letterWordAudio(hop.id, onEnd) : sayLetter(hop.id, getLetter(hop.id).char, onEnd)),
-    [hop, learn]
+    (onEnd?: () => void) => letterWordAudio(hop.id, onEnd),
+    [hop]
   );
 
   useEffect(() => {
@@ -237,7 +338,7 @@ export function Frog({ rule, learn, onDone }: GameProps) {
   if (!hop) return null;
   return (
     <div className="stRiver">
-      <LetterTarget id={hop.id} show={learn} onReplay={() => prompt()} />
+      <LetterTarget id={hop.id} onReplay={() => prompt()} />
       <TimerBar key={`t${i}${ready}`} ms={learn ? 0 : rule.itemMs} paused={!ready} />
       <div className="stRiverBody">
         <div className="stBank stBankTop">🏁</div>
@@ -327,7 +428,7 @@ export function Balloons({ rule, onDone }: GameProps) {
 
   return (
     <div className="stSky">
-      <LetterTarget id={target} show onReplay={() => letterWordAudio(target)} />
+      <LetterTarget id={target} onReplay={() => letterWordAudio(target)} />
       <div className="stPopCount">{"🎈".repeat(Math.min(popped, need))}<span className="dim">{"🎈".repeat(Math.max(0, need - popped))}</span></div>
       <div className="stSkyBody">
         {balloons.map((b) => (

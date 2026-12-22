@@ -30,11 +30,10 @@ Each child gets their own link: `/start?id=<child id>` (also `?u=`, `?uid=`,
    round at the same band in a different game. A band is PASS after 2 passed
    rounds (or 1 clean pass plus a pass higher up) and FAIL after 2 failed
    rounds. The level settles at L when band L is PASS and band L+1 is FAIL.
-3. **Play**: the rest of the time is games at the child's level (beginners
-   get letter-learning games with the letter shown). Two failed play rounds in
-   a row nudge the level down one.
-4. **End**: no new round starts after 9:00 of active time. Then the end
-   video and a big button back to the bot.
+3. **End**: as soon as the level is settled (or, if it never settles, when no
+   new round can start after 9:00 of active time), the end video plays, then
+   a big button back to the bot. Set `END_WHEN_SETTLED = false` in the config to
+   instead fill the time with games at the child's level.
 
 All time limits and pass marks are first guesses in
 `lib/starter/config.ts`; tune them from the pilot. `npx tsx

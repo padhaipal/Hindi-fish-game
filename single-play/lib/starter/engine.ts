@@ -15,10 +15,13 @@
 // 3. PLAY: the rest of the 10 minutes is spent on games at the child's level
 //    (beginners: letter-learning games). Two failed play rounds in a row at a
 //    test game of that band nudge the level down one.
-// 4. DONE when the clock passes LAST_ROUND_START_MS (the current round always
-//    finishes first).
+//    With END_WHEN_SETTLED (the default) there is no play phase: the session
+//    ends as soon as the level is settled.
+// 4. DONE when the level is settled, or when the clock passes
+//    LAST_ROUND_START_MS (the current round always finishes first).
 // ---------------------------------------------------------------------------
 import {
+  END_WHEN_SETTLED,
   LONG_GAMES,
   LONG_GAME_CUTOFF_MS,
   Band,
@@ -171,7 +174,9 @@ export function nextRound(
       return { state: s, spec: { game, band, role: "test", index } };
     }
     s = { ...s, settled: p.level, playBand: p.level };
+    if (END_WHEN_SETTLED) return { state: s, spec: null };
   }
+  if (END_WHEN_SETTLED) return { state: s, spec: null };
 
   const band = s.playBand ?? 0;
   // Near the end, prefer short games so the session doesn't overrun.

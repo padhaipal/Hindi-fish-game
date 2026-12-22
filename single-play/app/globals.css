@@ -1647,17 +1647,12 @@ body > div {
 /* fish */
 .stPond { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .stWater { position: relative; flex: 1; overflow: hidden; margin: 6px 0 0; background: linear-gradient(#5fd0f3, #1e9ed6); border-radius: 26px 26px 0 0; }
-.stFish { position: absolute; left: 0; border: none; background: none; padding: 0; display: flex; align-items: center; cursor: pointer; animation-iteration-count: infinite; animation-timing-function: linear; }
-.stFishBody { min-width: 72px; height: 52px; padding: 0 14px; border-radius: 30px 40px 40px 30px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: #0a3d57; box-shadow: inset -6px -6px 0 #00000014; white-space: nowrap; }
-.stFishTail { width: 0; height: 0; border-top: 18px solid transparent; border-bottom: 18px solid transparent; border-left: 22px solid; margin-left: -4px; }
-.stSwimR { flex-direction: row-reverse; animation-name: stSwimR; }
-.stSwimR .stFishTail { border-left: none; border-right: 22px solid; margin-left: 0; margin-right: -4px; }
-.stSwimL { animation-name: stSwimL; }
-@keyframes stSwimR { from { transform: translateX(-140px); } to { transform: translateX(110vw); } }
-@keyframes stSwimL { from { transform: translateX(110vw); } to { transform: translateX(-140px); } }
-.stCaught { visibility: hidden; }
-.stShake { animation: shake 0.4s ease !important; }
-.stFish.stShake .stFishBody { outline: 4px solid #ff5f5f; }
+/* starter fish reuse the main game's .fish art; word fish are scaled up */
+.stWater .fish { z-index: 1; }
+.stBigFish { width: 118px; height: 118px; }
+.stFishScale { position: absolute; left: 0; top: 0; width: 88px; height: 88px; }
+.stBigFish .stFishScale { transform: scale(1.34); transform-origin: 0 0; }
+.fishLetter.stFishWord { font-size: 21px; white-space: nowrap; }
 
 /* frog */
 .stRiver { flex: 1; display: flex; flex-direction: column; min-height: 0; }
