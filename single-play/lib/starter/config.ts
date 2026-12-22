@@ -30,6 +30,11 @@ export type GameKind =
 export const SESSION_MS = 10 * 60 * 1000;
 // No new round starts after this; the current one always finishes.
 export const LAST_ROUND_START_MS = 9 * 60 * 1000;
+// Letter games always show the target's picture at the top. In SCORED letter
+// test rounds the letter itself is hidden unless this is true, so a child can't
+// pass by matching shapes. (Warm-up and play rounds always show the letter.)
+export const SHOW_LETTER_IN_TESTS = false;
+
 // End the session as soon as the level is settled (true), or keep playing
 // games at the child's level until the clock runs out (false).
 export const END_WHEN_SETTLED = true;

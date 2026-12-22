@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------------------
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { getLetter, LETTERS } from "@/lib/letters";
+import { SHOW_LETTER_IN_TESTS } from "@/lib/starter/config";
 import { LOOK_ALIKES, TEST_LETTERS, WORDFISH_GROUPS } from "@/lib/starter/content";
 import { buzzTone, dingTone, say, sayLetter, sayWord } from "@/lib/starter/voice";
 import LetterPicture from "@/components/shared/LetterPicture";
@@ -26,11 +27,11 @@ function letterWordAudio(id: string, onEnd?: () => void) {
 }
 
 // ---- shared "target" header: the letter + its picture, always shown --------
-function LetterTarget({ id, onReplay }: { id: string; onReplay: () => void }) {
+function LetterTarget({ id, onReplay, hideLetter }: { id: string; onReplay: () => void; hideLetter?: boolean }) {
   const l = getLetter(id);
   return (
     <div className="stTarget">
-      <span className="stTargetChar">{l.char}</span>
+      {!hideLetter && <span className="stTargetChar">{l.char}</span>}
       <LetterPicture letter={l} size={54} style={{ fontSize: 46, lineHeight: 1 }} />
       <Speaker onClick={onReplay} />
     </div>
@@ -66,7 +67,7 @@ interface Motion {
 
 const FISH_COLORS = ["#ff8a3d", "#ffb020", "#ff5f8f", "#3fbf6a", "#9b6bff", "#2fa8e0", "#ff6f4f"];
 
-function FishTank({ items, perItem, itemMs, learn, words, onFinish }: { items: TankItem[]; perItem: number; itemMs: number; learn: boolean; words?: boolean; onFinish: (r: ItemResult[]) => void }) {
+function FishTank({ items, perItem, itemMs, learn, words, hideLetter, onFinish }: { items: TankItem[]; perItem: number; itemMs: number; learn: boolean; words?: boolean; hideLetter?: boolean; onFinish: (r: ItemResult[]) => void }) {
   const [i, setI] = useState(0);
   const [ready, setReady] = useState(false);
   const [caught, setCaught] = useState<Set<number>>(new Set());
@@ -215,7 +216,7 @@ function FishTank({ items, perItem, itemMs, learn, words, onFinish }: { items: T
   return (
     <div className="stPond">
       {item.showId ? (
-        <LetterTarget id={item.showId} onReplay={() => item.prompt()} />
+        <LetterTarget id={item.showId} hideLetter={hideLetter} onReplay={() => item.prompt()} />
       ) : (
         <div className="stTarget"><span className="stTargetHint">👂</span><Speaker onClick={() => item.prompt()} /></div>
       )}
@@ -248,7 +249,7 @@ function FishTank({ items, perItem, itemMs, learn, words, onFinish }: { items: T
   );
 }
 
-export function LetterFish({ rule, learn, onDone }: GameProps) {
+export function LetterFish({ spec, rule, learn, onDone }: GameProps) {
   const items = useMemo<TankItem[]>(() => {
     const ids = takeFresh("letters", TEST_LETTERS, rule.items);
     return ids.map((id) => ({
@@ -258,7 +259,7 @@ export function LetterFish({ rule, learn, onDone }: GameProps) {
       showId: id,
     }));
   }, [rule.items, learn]);
-  return <FishTank items={items} perItem={2} itemMs={rule.itemMs} learn={learn} onFinish={(r) => onDone(scoreItems(r, rule, !learn))} />;
+  return <FishTank items={items} perItem={2} itemMs={rule.itemMs} learn={learn} hideLetter={spec.role === "test" && !SHOW_LETTER_IN_TESTS} onFinish={(r) => onDone(scoreItems(r, rule, !learn))} />;
 }
 
 export function WordFish({ rule, onDone }: GameProps) {
@@ -279,7 +280,7 @@ export function WordFish({ rule, onDone }: GameProps) {
 // ===========================================================================
 // FROG HOP — 5 hops; each hop: hear a letter, tap its stone (of 3)
 // ===========================================================================
-export function Frog({ rule, learn, onDone }: GameProps) {
+export function Frog({ spec, rule, learn, onDone }: GameProps) {
   const hops = useMemo(() => {
     const ids = takeFresh("letters", TEST_LETTERS, rule.items);
     return ids.map((id) => ({ id, stones: shuffle([id, ...distractors(id, 2)]) }));
@@ -338,7 +339,7 @@ export function Frog({ rule, learn, onDone }: GameProps) {
   if (!hop) return null;
   return (
     <div className="stRiver">
-      <LetterTarget id={hop.id} onReplay={() => prompt()} />
+      <LetterTarget id={hop.id} hideLetter={spec.role === "test" && !SHOW_LETTER_IN_TESTS} onReplay={() => prompt()} />
       <TimerBar key={`t${i}${ready}`} ms={learn ? 0 : rule.itemMs} paused={!ready} />
       <div className="stRiverBody">
         <div className="stBank stBankTop">🏁</div>
