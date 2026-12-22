@@ -1752,3 +1752,13 @@ body > div {
 .stDebug button { font: 12px monospace; }
 .stTargetBox { padding-top: 6px; }
 .stTargetBox .targetSound { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+/* story questions: story stays visible under the questions */
+.stStoryQs { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.stStoryQs > .stCardGame { flex: 0 0 auto; overflow: visible; }
+.stStoryRef { flex: 0 0 auto; font-size: 19px; line-height: 1.6; opacity: 0.95; }
+/* end screen: diagnosed level */
+.stLevelCard { background: #fff; border: 4px solid #ffd23f; border-radius: 20px; padding: 8px 16px; margin-bottom: 10px; text-align: center; color: #0a3d57; box-shadow: 0 4px 0 #00000018; }
+.stLevelLabel { font-size: 14px; font-weight: 700; color: #0d5a7a; }
+.stLevelName { font-size: 34px; font-weight: 800; line-height: 1.3; }
+.stLevelEn { font-size: 14px; font-weight: 600; color: #3b6b80; }

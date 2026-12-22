@@ -326,18 +326,26 @@ export function Story({ rule, onDone }: GameProps) {
       </div>
     );
   }
+  // The story stays on screen under the questions, so the child (and whoever
+  // is watching) can look back at it.
   return (
-    <ChoiceRound
-      items={items}
-      itemMs={rule.itemMs}
-      optClass="col"
-      onFinish={(r) => {
-        const o: RoundOutcome = scoreItems(r, rule);
-        const readOk = readMs.current < limit - 50;
-        const wpm = Math.round(words / (readMs.current / 60000));
-        onDone({ ...o, pass: !!o.pass && readOk, items: [...r, { ok: readOk, ms: readMs.current }], net: wpm });
-      }}
-    />
+    <div className="stStoryQs">
+      <ChoiceRound
+        items={items}
+        itemMs={rule.itemMs}
+        optClass="col"
+        onFinish={(r) => {
+          const o: RoundOutcome = scoreItems(r, rule);
+          const readOk = readMs.current < limit - 50;
+          const wpm = Math.round(words / (readMs.current / 60000));
+          onDone({ ...o, pass: !!o.pass && readOk, items: [...r, { ok: readOk, ms: readMs.current }], net: wpm });
+        }}
+      />
+      <div className="stStory stStoryRef">
+        <div className="stStoryTitle">{story.title}</div>
+        <p>{story.text}</p>
+      </div>
+    </div>
   );
 }
 

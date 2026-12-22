@@ -57,25 +57,27 @@ export const WORDPIC_SETS: PicWord[][] = [
   [{ w: "टमाटर", e: "🍅" }, { w: "टोपी", e: "🧢" }, { w: "टीवी", e: "📺" }, { w: "टोकरी", e: "🧺" }],
 ];
 
-// WORD FISH: hear a word, catch every fish carrying it. Each group is a set of
-// look-alike words; the others in the group are the wrong fish.
+// WORD FISH: hear a word (and see its picture), catch every fish carrying it.
+// Each group is a set of look-alike words. Only words with a picture (e) are
+// used as targets; the rest of the group are the wrong fish.
 export interface SoundWord {
   w: string;
   file: string; // /audio/words/<file>.mp3
+  e?: string; // picture shown at the top when this word is the target
 }
-const sw = (w: string, file: string): SoundWord => ({ w, file });
+const sw = (w: string, file: string, e?: string): SoundWord => ({ w, file, e });
 export const WORDFISH_GROUPS: SoundWord[][] = [
-  [sw("दाल", "daal"), sw("दल", "dal"), sw("दिल", "dil"), sw("डाल", "daal2")],
-  [sw("काम", "kaam"), sw("कम", "kam"), sw("कमरा", "kamra"), sw("कान", "kaan")],
-  [sw("पानी", "paani"), sw("पान", "paan"), sw("पीना", "peena"), sw("नानी", "naani")],
-  [sw("मामा", "maama"), sw("माला", "maala"), sw("मेला", "mela"), sw("माली", "maali")],
-  [sw("नाक", "naak"), sw("नाव", "naav"), sw("नाच", "naach"), sw("नाग", "naag")],
-  [sw("चाय", "chaay"), sw("गाय", "gaay"), sw("गया", "gaya"), sw("चाचा", "chaacha")],
-  [sw("मोर", "mor"), sw("मोटा", "mota"), sw("मोती", "moti"), sw("मीठा", "meetha")],
-  [sw("घड़ी", "ghadi"), sw("घास", "ghaas"), sw("घोड़ा", "ghoda"), sw("घी", "ghee")],
-  [sw("बाल", "baal"), sw("बेल", "bel"), sw("बिल", "bil"), sw("बैल", "bail")],
-  [sw("लड़का", "ladka"), sw("लड़की", "ladki"), sw("लकड़ी", "lakdi"), sw("लाल", "laal")],
-  [sw("सोना", "sona"), sw("सेब", "seb"), sw("सूत", "soot"), sw("सुई", "suee")],
+  [sw("दिल", "dil", "❤️"), sw("दाल", "daal"), sw("दल", "dal"), sw("डाल", "daal2")],
+  [sw("कान", "kaan", "👂"), sw("काम", "kaam"), sw("कम", "kam"), sw("कमरा", "kamra")],
+  [sw("पानी", "paani", "💧"), sw("नानी", "naani", "👵"), sw("पान", "paan"), sw("पीना", "peena")],
+  [sw("माला", "maala", "📿"), sw("मेला", "mela", "🎡"), sw("मामा", "maama"), sw("माली", "maali")],
+  [sw("नाक", "naak", "👃"), sw("नाव", "naav", "⛵"), sw("नाच", "naach", "💃"), sw("नाग", "naag", "🐍")],
+  [sw("चाय", "chaay", "☕"), sw("गाय", "gaay", "🐄"), sw("गया", "gaya"), sw("चाचा", "chaacha")],
+  [sw("मोर", "mor", "🦚"), sw("मोटा", "mota"), sw("मोती", "moti"), sw("मीठा", "meetha")],
+  [sw("घड़ी", "ghadi", "⌚"), sw("घास", "ghaas", "🌿"), sw("घोड़ा", "ghoda", "🐎"), sw("घी", "ghee")],
+  [sw("बैल", "bail", "🐂"), sw("बाल", "baal"), sw("बेल", "bel"), sw("बिल", "bil")],
+  [sw("लड़का", "ladka", "👦"), sw("लड़की", "ladki", "👧"), sw("लकड़ी", "lakdi", "🪵"), sw("लाल", "laal", "🔴")],
+  [sw("सेब", "seb", "🍎"), sw("सुई", "suee", "🪡"), sw("सोना", "sona"), sw("सूत", "soot")],
 ];
 
 // MATRA DETECTIVE: picture + word with one gap; pick what fills it.

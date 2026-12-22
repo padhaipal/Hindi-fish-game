@@ -66,6 +66,7 @@ interface TankItem {
   others: string[];
   prompt: (onEnd?: () => void) => void;
   showId?: string; // letter fish: the letter id shown at the top
+  pic?: string; // word fish: emoji picture of the target word
 }
 
 // Fish motion: the original fish art, moved with requestAnimationFrame. Fish
@@ -239,7 +240,14 @@ function FishTank({ items, perItem, itemMs, learn, words, hideLetter, onFinish }
         <LetterTarget id={item.showId} hideLetter={hideLetter} onReplay={() => item.prompt()} />
       ) : (
         <div className="target stTargetBox">
-          <div className="targetLabel">सुनो और पकड़ो</div>
+          <div className="targetLabel">यह पकड़ो</div>
+          {item.pic && (
+            <div className="targetRow">
+              <div className="wordPic" key={`wp-${i}`}>
+                <span className="wordEmoji">{item.pic}</span>
+              </div>
+            </div>
+          )}
           <ListenButton onClick={() => item.prompt()} />
         </div>
       )}
@@ -289,10 +297,12 @@ export function WordFish({ rule, onDone }: GameProps) {
   const items = useMemo<TankItem[]>(() => {
     const groups = takeFresh("wordfish", WORDFISH_GROUPS, rule.items);
     return groups.map((g) => {
-      const t = g[Math.floor(Math.random() * g.length)];
+      const pictured = g.filter((x) => x.e);
+      const t = pictured[Math.floor(Math.random() * pictured.length)];
       return {
         target: t.w,
         others: g.filter((x) => x !== t).map((x) => x.w),
+        pic: t.e,
         prompt: (onEnd) => sayWord(t.w, t.file, onEnd),
       };
     });
