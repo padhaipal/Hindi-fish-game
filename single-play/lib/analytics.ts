@@ -50,16 +50,25 @@ export function initAnalytics(): void {
 // (`/blocks-7` -> "blocks"). null on non-game pages.
 export function currentGame(): string | null {
   if (typeof window === "undefined") return null;
+  // The short starter host serves the starter game on every path.
+  if (window.location.hostname.startsWith("padhaipal-start")) return "start";
   const seg = window.location.pathname.split("/")[1] || "";
   const base = seg.replace(/-\d+$/, "");
   return GAMES.has(base) ? base : null;
+}
+
+// Properties added to every event from now on (e.g. the starter game's child
+// id), so link opens and time heartbeats can be counted per child.
+const superProps: Record<string, unknown> = {};
+export function setEventProps(props: Record<string, unknown>): void {
+  Object.assign(superProps, props);
 }
 
 // Capture an event, always tagged with the current game. Queued until PostHog
 // has finished loading.
 export function track(event: string, props: Record<string, unknown> = {}): void {
   if (typeof window === "undefined" || !process.env.NEXT_PUBLIC_POSTHOG_KEY) return;
-  const payload = { game: currentGame(), ...props };
+  const payload = { game: currentGame(), ...superProps, ...props };
   // Optional QA seam: only active if a page sets window.__ppDebug (never in
   // production). Lets tests observe events without PostHog's network.
   const w = window as unknown as { __ppDebug?: boolean };

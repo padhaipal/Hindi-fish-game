@@ -18,7 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Band, GameKind, ruleFor, SESSION_MS } from "@/lib/starter/config";
 import { EngineState, initialState, levelCode, nextRound, recordRound, result, RoundSpec, verdict } from "@/lib/starter/engine";
 import { primeVoice, sayInstruction, stopVoice, cheerTone } from "@/lib/starter/voice";
-import { identify, track } from "@/lib/analytics";
+import { identify, setEventProps, track } from "@/lib/analytics";
 import { Balloons, Frog, LetterFish, LetterPic, WordFish } from "./LetterGames";
 import { Builder, Detective, GapFill, SentPic, Story, TrueFalse, WordPic } from "./ReadingGames";
 import { GameProps, RoundOutcome } from "./shared";
@@ -85,7 +85,11 @@ export default function StarterGame({ childId: propId }: { childId?: string }) {
     setDebug(q.get("debug") === "1");
     const pg = q.get("game") as GameKind | null;
     if (pg && pg in META) preview.current = { game: pg, band: Number(q.get("band") ?? 1) as Band };
-    if (childId.current) identify(childId.current);
+    // Tag every event (link open, time heartbeats, rounds) with the child id.
+    // Shared test ids are not tied to one person, or every tester would merge.
+    const testId = !childId.current || /^(test|demo|preview)\d*$/i.test(childId.current);
+    setEventProps({ child: childId.current || null, test_link: testId || !!pg });
+    if (!testId && !pg) identify(childId.current);
     const prev = localStorage.getItem(`pp_start_done_${childId.current}`);
     if (prev && q.get("again") !== "1" && !preview.current) {
       setCode(prev);

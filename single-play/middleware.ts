@@ -38,7 +38,25 @@ function parse(seg: string): { game: string } | null {
   return { game: m[1] };
 }
 
+// SHORT STARTER LINK — on the short host (padhaipal-start.vercel.app) the
+// starter game is the whole site: "/" -> /start and "/<child id>" -> /start/<id>.
+// The browser keeps the short URL.
+const START_HOST_PREFIX = "padhaipal-start";
+const START_RESERVED = /^(start|_next|audio|images|videos|lekhan|api|used|favicon\.ico|robots\.txt)$/;
+
+function startRewrite(req: NextRequest): NextResponse | null {
+  const host = req.headers.get("host") || "";
+  if (!host.startsWith(START_HOST_PREFIX)) return null;
+  const seg = req.nextUrl.pathname.split("/")[1] || "";
+  if (START_RESERVED.test(seg) || seg.includes(".")) return null;
+  const url = req.nextUrl.clone();
+  url.pathname = seg ? `/start/${seg}` : "/start";
+  return NextResponse.rewrite(url);
+}
+
 export function middleware(req: NextRequest) {
+  const short = startRewrite(req);
+  if (short) return short;
   const seg = req.nextUrl.pathname.split("/")[1] || "";
   const parsed = parse(seg);
   if (!parsed || process.env.GATE_DISABLED === "1") return NextResponse.next();
@@ -77,5 +95,8 @@ export const config = {
   matcher: [
     "/:seg(fish|blocks|memory|wordtrain|pondhop|lekhan)",
     "/:seg(fish|blocks|memory|wordtrain|pondhop|lekhan)-:n(\\d{1,2})",
+    // short starter host: the root and one-segment paths (child ids)
+    "/",
+    "/:seg((?!_next|audio|images|videos|lekhan|start|api)[^/.]+)",
   ],
 };

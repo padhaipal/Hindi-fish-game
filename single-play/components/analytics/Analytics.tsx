@@ -24,7 +24,9 @@ export default function Analytics(): null {
     initAnalytics();
     if (!currentGame()) return; // not a game page — nothing to record
 
-    track("game_open");
+    // Next tick, so page components have set their event props first (the
+    // starter game tags events with the child id).
+    const openT = window.setTimeout(() => track("game_open"), 0);
 
     // ---- active-time heartbeats (paused while the tab is backgrounded) -----
     let activeMs = 0; // active time not yet emitted as a heartbeat
@@ -52,6 +54,7 @@ export default function Analytics(): null {
 
     document.addEventListener("visibilitychange", onVis);
     return () => {
+      window.clearTimeout(openT);
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVis);
     };
