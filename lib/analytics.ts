@@ -69,6 +69,7 @@ export function currentPage(pathname?: string): PageInfo | null {
   if (seg0 === "letter" && seg1) return { game: "letter", letter: decodeURIComponent(seg1) };
   if (seg0 === "matra" && seg1) return { game: "matra", matra: decodeURIComponent(seg1) };
   if (seg0 === "set" && seg1) return { game: "set", set: decodeURIComponent(seg1) };
+  if (seg0 === "race" && seg1) return { game: "race", set: decodeURIComponent(seg1) };
   const base = seg0.replace(/-\d+$/, ""); // fold any link-pool suffix (/blocks-7)
   return GAMES.has(base) ? { game: base } : null;
 }

@@ -3,7 +3,8 @@
 // (components/adventure/SetJourney plays them).
 // ---------------------------------------------------------------------------
 // The journey starts as: a frog TEST for each letter (A, B, C, D), then the
-// memory game (all letters), writing each letter, and the word train. In every
+// memory game (all letters), writing each letter, the word train, and a
+// letter race (all letters). In every
 // game the distractors are only the set's other letters.
 //
 // It adapts as the child plays (see nextQueue):
@@ -19,7 +20,7 @@
 // first time.
 // ---------------------------------------------------------------------------
 
-export type StopKind = "frog" | "fish" | "balloon" | "write" | "memory" | "train";
+export type StopKind = "frog" | "fish" | "balloon" | "write" | "memory" | "train" | "race";
 
 export interface SetStop {
   kind: StopKind;
@@ -49,6 +50,7 @@ export const STOP_ICON: Record<StopKind, string> = {
   write: "✏️",
   memory: "🧠",
   train: "🚂",
+  race: "🏎️",
 };
 
 export function buildSetStops(set: LetterSet): SetStop[] {
@@ -57,6 +59,7 @@ export function buildSetStops(set: LetterSet): SetStop[] {
     { kind: "memory" },
     ...set.letters.map((id): SetStop => ({ kind: "write", letterId: id })),
     { kind: "train" },
+    { kind: "race" },
   ];
 }
 
