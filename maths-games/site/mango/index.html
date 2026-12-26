@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mango Market</title>
+<script src="../config.js"></script>
+<script src="../analytics.js"></script>
+<meta name="claude:search" content="Aam Bazaar (Mango Market), a Hindi maths game for Grades 1 to 3. Children drag loose mangoes and baskets of ten on a tens-and-ones mat to build numbers, add with carrying, subtract by opening a basket, multiply and divide, find numbers on a 100 chart and compare on a balance scale. Badges unlock for achievements. Green market look with mango drawings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>
+:root{--ground:#123f33;--ground2:#1d5c46;--board:#f3faf5;--edge:#cfe4d6;--ink:#1d2b23;--muted:#56695e;--mango:#ffb020;--deep:#d9580f;--wood:#9a5f26;--good:#22804a;--bad:#c23b2b;
+  --ten:#1b7a34;--one:#c9242b;--tcol:#dcf0dc;--ocol:#fde3df;--i:min(6.3vw,36px);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:radial-gradient(1100px 480px at 50% -10%,var(--ground2),transparent 70%),var(--ground);color:var(--ink);font:500 16px/1.3 "Baloo 2","Nirmala UI",Mangal,system-ui,sans-serif;user-select:none;-webkit-user-select:none;overflow-x:hidden;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+#app{max-width:760px;margin:0 auto;padding:8px;display:flex;flex-direction:column;gap:8px}
+svg{display:block}
+.m,.b{display:block;width:var(--i);height:calc(var(--i)*1.1);flex:none}
+.m svg,.b svg{width:100%;height:100%;overflow:visible;pointer-events:none}
+
+/* menu */
+.hero{display:flex;align-items:center;gap:10px;color:#fff;padding:8px 4px}
+.hero svg{width:52px;height:58px}
+.hero h1{margin:0;font-size:36px;line-height:1;font-weight:800;color:var(--mango)}
+.hero p{margin:3px 0 0;color:#cfe6d8;font-size:16px}
+.hero button{margin-left:auto}
+.badgecard{display:flex;align-items:center;gap:12px;background:var(--mango);color:#3a2300;border-radius:18px;padding:10px 14px;font-weight:800;font-size:22px}
+.badgecard .row{display:flex;gap:3px;margin-left:auto;font-size:22px;flex-wrap:wrap;justify-content:flex-end}
+.badgecard small{display:block;font-size:15px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{background:var(--board);border-radius:18px;padding:10px 12px;display:flex;align-items:center;gap:10px;min-height:84px}
+.card .ic{width:56px;height:56px;border-radius:14px;background:#fff3cf;display:grid;place-items:center;font-size:34px;font-weight:800;color:var(--deep);flex:none;line-height:1}
+.card .ic svg{width:44px;height:42px}
+.card b{display:block;font-size:21px;line-height:1.1}
+.card small{font-size:15px;color:var(--muted);line-height:1.15;display:block}
+
+/* game shell */
+.bar{display:flex;align-items:center;gap:8px;color:#fff}
+.rnd{width:44px;height:44px;border-radius:50%;background:#0b2d24;color:#fff;display:grid;place-items:center;font-size:22px;flex:none}
+.rnd svg{width:24px;height:24px}
+.bar h2{margin:0;font-size:22px;font-weight:800;flex:1;line-height:1.1}
+.bmini{background:#0b2d24;color:var(--mango);border-radius:22px;height:44px;padding:0 14px;display:flex;align-items:center;font-weight:800;font-size:18px}
+.main.split~.foot{min-height:66px}.main.split~.msg{min-height:0}
+.stage{background:var(--board);border-radius:20px;padding:8px 6px 10px;display:flex;flex-direction:column;gap:8px;min-height:calc(100vh - 68px)}
+.q{text-align:center;font-weight:700;font-size:21px;line-height:1.2;margin:0}
+.q b{color:var(--deep);font-size:34px;line-height:1;font-weight:800}
+.msg{text-align:center;font-weight:700;font-size:18px;min-height:24px;margin:0;color:#8a5d00}
+.msg.bad{color:var(--bad)}.msg.good{color:var(--good)}
+.foot{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:104px}
+.lbl{font-weight:700;font-size:19px}
+.ch{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ch button{min-width:76px;height:58px;border:3px solid var(--edge);background:#fff;border-radius:16px;padding:0 14px;font-weight:800;font-size:32px;line-height:1}
+.btn{border-radius:16px;padding:8px 24px;font-weight:800;font-size:22px;background:var(--good);color:#fff;min-height:52px}
+.btn.pack{background:var(--mango);color:#3a2300;animation:glow 1.2s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 7px rgba(255,176,32,.35)}}
+.win{display:flex;align-items:center;justify-content:center;gap:14px;background:#dff3e5;border-radius:16px;padding:8px 14px;width:100%}
+.win>span{font-size:25px;font-weight:800;color:var(--ink)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.2)}to{transform:none}}
+
+/* the tens | ones mat: tens always left, ones always right */
+.mat{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);width:100%;max-width:560px;margin:0 auto}
+.mat>*{min-width:0}
+.t{background:var(--tcol)}.o{background:var(--ocol)}
+.hd{text-align:center;font-weight:700;font-size:16px;line-height:1.5}
+.hd.t{border-radius:14px 0 0 0;color:var(--ten)}.hd.o{border-radius:0 14px 0 0;color:var(--one)}
+.last.t{border-radius:0 0 0 14px}.last.o{border-radius:0 0 14px 0}
+.t{border-right:2px solid #fff}
+.sg{display:grid;place-items:center;font-size:30px;font-weight:800;line-height:1}
+.c{display:flex;align-items:center;gap:2px;padding:3px;min-height:58px;position:relative}
+.c .d{width:26px;text-align:center;font-size:36px;font-weight:800;line-height:1;flex:none}
+.t1,.ten{color:var(--ten)}.o1,.one{color:var(--one)}
+.d.x{color:#b9b09c}
+.d.old{font-size:22px;text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted);width:auto}
+.d.red{font-size:26px;width:auto;letter-spacing:-1px}
+.stk{display:flex;flex-direction:column;align-items:center;width:26px;flex:none}
+.its{display:grid;grid-template-columns:repeat(5,var(--i));flex:1;justify-content:center;align-content:center}
+.drag{touch-action:none;cursor:grab}
+.drag.live .its{animation:nudge 1.3s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(5px)}}
+.over{box-shadow:inset 0 0 0 4px var(--mango)}
+.lifting .its,.lifting.solo{opacity:.2}
+.ln{grid-column:1/-1;height:4px;background:var(--ink);border-radius:2px}
+.cr{min-height:34px;padding:0 3px;justify-content:center;color:var(--ten);font-weight:800;font-size:24px;line-height:1}
+.cr .b{--i:28px}
+.sl{width:var(--i);height:calc(var(--i)*1.1);border:2px dashed #b9a48f;border-radius:7px;display:grid;place-items:center}
+.sl.f{border-color:transparent}
+.sl.new>*{animation:pop .3s}
+.ghost{position:fixed;z-index:60;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.c.wrap{flex-wrap:wrap}.c.wrap .b:last-child{animation:nudge .8s infinite}.kh{margin:2px auto;flex:none;background:var(--deep);color:#fff;font-weight:800;font-size:18px;border-radius:22px;padding:0 16px;min-height:40px;animation:glow 1s infinite}
+
+/* operations: written sum | mango mat, sharing rows so each number lines up with its mangoes */
+.op{grid-template-columns:16px 29px 29px 8px minmax(0,1fr) minmax(0,1fr);max-width:620px;align-items:stretch}
+.op .ln{margin:2px 0}
+.w,.wh,.op .sg{background:#fff}
+.w{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.w .d{width:auto;font-size:38px;font-weight:800;line-height:1}.w .d.old{font-size:22px}.w .d.red{font-size:28px}.w .d.x{color:#b9b09c}
+.wh{text-align:center;font-weight:700;font-size:15px;line-height:24px}
+.op .sg{font-size:30px}
+.op .c{padding:3px 1px;justify-content:center}
+.wide{grid-column:5/-1;padding:4px 0;min-width:0}
+.wv{grid-column:1/4;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding-right:4px;font-size:40px;font-weight:800;line-height:1.15;white-space:nowrap}
+.top1{border-radius:14px 14px 0 0}.end1{border-radius:0 0 14px 14px}
+.lbl2{font-weight:700;font-size:17px;text-align:center;color:var(--muted)}
+
+/* first basket: show where to tap */
+.tap{position:relative;animation:glow 1.1s infinite;border:3px solid var(--mango)!important;background:#fff3cf!important;font-size:22px!important;font-weight:800!important;min-height:112px!important}
+.tap .p{--i:min(11vw,54px)}
+.hand{position:absolute;left:50%;top:62px;width:54px;height:54px;margin-left:4px;pointer-events:none;animation:tapit .9s ease-in-out infinite;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));z-index:3}
+@keyframes tapit{0%,100%{transform:translateY(12px)}45%,60%{transform:translateY(-2px) scale(.88)}}
+.sl.next{border:3px solid var(--mango);background:#fff3cf;animation:glow 1.1s infinite}
+.cnt{font-size:20px;font-weight:800;color:var(--one)}
+
+/* tokri banao */
+.big{font-size:min(24vw,104px);font-weight:800;line-height:.92;text-align:center;padding-top:8px}
+.big.t{color:var(--ten)}.big.o{color:var(--one)}
+.bay{min-height:calc(var(--i)*2.2 + 14px);justify-content:center}
+.src{margin-top:8px;border-radius:14px!important;flex-direction:column;justify-content:center;min-height:86px;font-weight:700;font-size:15px;text-align:center;border:2px solid #efb4ad;background:var(--ocol)}
+.src.t{background:var(--tcol);border-color:#a5d3a7}
+.src .p{display:flex;justify-content:center;--i:min(10vw,48px)}
+.src .p>*+*{margin-left:-8px}
+.src.lock{opacity:.6}
+
+/* multiply, divide */
+.eq{text-align:center;font-size:40px;font-weight:800;line-height:1;margin:0;font-variant-numeric:tabular-nums}
+.plates{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.plate{width:min(21.5vw,100px);min-height:70px;border-radius:50%/46%;background:#fff;border:4px solid #a9cfe0;box-shadow:inset 0 0 0 5px #e8f4fa;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;padding:6px 4px;--i:min(5vw,24px);touch-action:none}
+.plate.gone{opacity:.75}
+.pile{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;background:#fff3cf;border-radius:14px;padding:6px 4px;--i:min(6.4vw,32px);min-height:60px;align-content:center;width:100%}
+.bags{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.bag{width:min(21.5vw,100px);min-height:80px;border-radius:12px 12px 26px 26px;background:#cfe0f4;border:3px solid #5b86b8;border-top-width:9px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;padding:4px 2px;--i:min(5vw,24px)}
+
+
+/* chart + scale */
+.pv{display:flex;justify-content:center;align-items:flex-end;gap:12px;--i:min(7vw,34px)}
+.pv.s{--i:min(4.1vw,22px);gap:4px}
+.pv>div{display:grid;grid-template-columns:repeat(var(--k),var(--i));gap:1px}
+.chart{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;width:100%;max-width:460px;margin:0 auto}
+.chart button{height:clamp(27px,4.7vh,42px);border-radius:7px;background:#fff;font-weight:700;font-size:clamp(14px,4vw,19px);padding:0;line-height:1}
+.chart button:nth-child(10n){background:#fff3cf}
+.chart .hit{background:var(--mango)!important;transform:scale(1.25);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.scale{width:100%;max-width:460px;margin:6px auto 0}
+.beam{height:12px;background:var(--wood);border-radius:6px;margin:0 20%;transition:transform .7s}
+.sr{display:flex;justify-content:space-between;align-items:flex-start}
+.pan{width:47%;min-height:150px;background:#fff;border:4px solid var(--wood);border-radius:10px 10px 56px 56px;padding:4px 2px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .7s}
+.pan.ok{border-color:var(--good);background:#e4f5e9}
+.pan b{font-size:40px;line-height:1;font-weight:800}.pan b.x{font-size:66px}
+.post{width:12px;height:170px;background:var(--wood);flex:none;margin-top:-6px;border-radius:0 0 6px 6px}
+.eqb{align-self:center;border:3px solid var(--edge);background:#fff;border-radius:16px;font-weight:800;font-size:22px;padding:6px 26px;min-height:50px}
+.eqb.ok{background:var(--good);color:#fff}
+
+/* badges */
+.bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.bd{background:#fff;border-radius:18px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bd .md{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:36px;line-height:1;background:#e4e9e6;filter:grayscale(1);opacity:.55}
+.bd.on{background:#fff3cf}
+.bd.on .md{background:radial-gradient(circle at 35% 30%,#ffe89a,#ffb020 65%,#d98200);filter:none;opacity:1;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--mango)}
+.bd b{font-size:18px;line-height:1.1;margin-top:4px}.bd small{font-size:14px;color:var(--muted);line-height:1.2}
+.bag.open{border-color:var(--deep)}
+.pg{width:80%;height:8px;border-radius:4px;background:#dde7e1;overflow:hidden}.pg i{display:block;height:100%;background:var(--good)}
+.toast{position:fixed;inset:0;z-index:80;background:rgba(10,35,28,.72);display:grid;place-items:center;padding:20px}
+.toast .bd{width:min(300px,86vw);padding:22px 16px;font-size:20px}
+.toast .md{width:120px;height:120px;font-size:62px}.toast b{font-size:28px}.toast small{font-size:18px}
+
+/* phone turned sideways: mat on the left, buttons on the right */
+@media (orientation:landscape) and (max-height:520px){
+  :root{--i:min(3.7vw,30px)}
+  #app{max-width:none;padding:5px 8px;gap:5px}
+  .rnd,.bmini{height:38px}.rnd{width:38px}
+  .stage{min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:center;padding:6px}
+  .stage>.q,.stage>.eq,.stage>.msg,.stage>.foot{grid-column:2}.stage>.main{grid-column:1;grid-row:1/span 5}
+  .stage{align-content:center;min-height:calc(100vh - 53px)}.foot{min-height:92px}.ch{gap:6px;flex-wrap:nowrap}.ch button{min-width:60px;padding:0 10px;height:54px;font-size:28px}.pile{--i:20px;min-height:40px}.plate,.bag{width:92px;min-height:62px;--i:18px}.tap{min-height:74px!important}.tap .p{--i:34px}.hand{width:40px;height:40px;top:46px}.w .d{font-size:32px}.win{flex-direction:column;gap:4px}
+  .c{min-height:38px}.big{font-size:54px;padding-top:2px}.src{min-height:66px}.src .p{--i:32px}
+  .cr{min-height:26px}
+  .chart button{height:21px;font-size:14px}
+  .main.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px;align-items:center}.main.split .pv{--i:13px}.main.split .chart{margin-top:0!important}
+  .pan{min-height:118px}.post{height:130px}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:700px) and (min-height:521px){.big{font-size:120px}:root{--i:40px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="mg" cx="35%" cy="35%" r="75%"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#ffb020"/><stop offset="1" stop-color="#e5621a"/></radialGradient>
+    <linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a05a"/><stop offset="1" stop-color="#a4672a"/></linearGradient>
+    <symbol id="mango" viewBox="0 0 40 44">
+      <path d="M20 9C18.5 6.5 18.5 4.5 19.5 2" stroke="#6b4a2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M20.5 8c3-5 9-7 14-5-2 5-8 7-14 5z" fill="#3c9a4a"/>
+      <path d="M21 8c9 0 15 8 14 18-1 10-8 16-16 16C10 42 5 36 6 28c1-6 5-8 6-12 1-5 4-8 9-8z" fill="url(#mg)" stroke="#c2540f" stroke-width="1"/>
+      <ellipse cx="15" cy="19" rx="3.2" ry="6" fill="#fff" opacity=".38" transform="rotate(20 15 19)"/>
+    </symbol>
+    <symbol id="basket" viewBox="0 0 64 58">
+      <use href="#mango" x="5" y="3" width="17" height="19"/>
+      <use href="#mango" x="17" y="0" width="17" height="19"/>
+      <use href="#mango" x="30" y="2" width="17" height="19"/>
+      <use href="#mango" x="42" y="4" width="17" height="19"/>
+      <path d="M5 22h54l-6 33H11z" fill="url(#bk)" stroke="#7a4c1f" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M7.5 33h49M9.5 44h45" stroke="#7a4c1f" stroke-width="1.5" opacity=".55"/>
+      <path d="M19 22l2 33M45 22l-2 33" stroke="#7a4c1f" stroke-width="1.5" opacity=".55"/>
+      <rect x="2" y="18.5" width="60" height="6" rx="3" fill="#c48a44" stroke="#7a4c1f" stroke-width="2"/>
+      <circle cx="32" cy="39" r="9.5" fill="#fff8e6" stroke="#1b7a34" stroke-width="2"/>
+      <text x="32" y="43.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1b7a34" font-family="Baloo 2, sans-serif">10</text>
+    </symbol>
+</defs></svg>
+<main id="app"></main>
+<script>
+{
+const NAMES=['शून्य','एक','दो','तीन','चार','पाँच','छह','सात','आठ','नौ','दस','ग्यारह','बारह','तेरह','चौदह','पंद्रह','सोलह','सत्रह','अठारह','उन्नीस','बीस','इक्कीस','बाईस','तेईस','चौबीस','पच्चीस','छब्बीस','सत्ताईस','अट्ठाईस','उनतीस','तीस','इकतीस','बत्तीस','तैंतीस','चौंतीस','पैंतीस','छत्तीस','सैंतीस','अड़तीस','उनतालीस','चालीस','इकतालीस','बयालीस','तैंतालीस','चवालीस','पैंतालीस','छियालीस','सैंतालीस','अड़तालीस','उनचास','पचास','इक्यावन','बावन','तिरपन','चौवन','पचपन','छप्पन','सत्तावन','अट्ठावन','उनसठ','साठ','इकसठ','बासठ','तिरसठ','चौंसठ','पैंसठ','छियासठ','सड़सठ','अड़सठ','उनहत्तर','सत्तर','इकहत्तर','बहत्तर','तिहत्तर','चौहत्तर','पचहत्तर','छिहत्तर','सतहत्तर','अठहत्तर','उन्यासी','अस्सी','इक्यासी','बयासी','तिरासी','चौरासी','पचासी','छियासी','सत्तासी','अट्ठासी','नवासी','नब्बे','इक्यानवे','बानवे','तिरानवे','चौरानवे','पचानवे','छियानवे','सत्तानवे','अट्ठानवे','निन्यानवे','सौ'];
+const CLIPS={"n1": "एक", "n2": "दो", "n3": "तीन", "n4": "चार", "n5": "पाँच", "n6": "छह", "n7": "सात", "n8": "आठ", "n9": "नौ", "n10": "दस", "n11": "ग्यारह", "n12": "बारह", "n13": "तेरह", "n14": "चौदह", "n15": "पंद्रह", "n16": "सोलह", "n17": "सत्रह", "n18": "अठारह", "n19": "उन्नीस", "n20": "बीस", "n21": "इक्कीस", "n22": "बाईस", "n23": "तेईस", "n24": "चौबीस", "n25": "पच्चीस", "n26": "छब्बीस", "n27": "सत्ताईस", "n28": "अट्ठाईस", "n29": "उनतीस", "n30": "तीस", "n31": "इकतीस", "n32": "बत्तीस", "n33": "तैंतीस", "n34": "चौंतीस", "n35": "पैंतीस", "n36": "छत्तीस", "n37": "सैंतीस", "n38": "अड़तीस", "n39": "उनतालीस", "n40": "चालीस", "n41": "इकतालीस", "n42": "बयालीस", "n43": "तैंतालीस", "n44": "चवालीस", "n45": "पैंतालीस", "n46": "छियालीस", "n47": "सैंतालीस", "n48": "अड़तालीस", "n49": "उनचास", "n50": "पचास", "n51": "इक्यावन", "n52": "बावन", "n53": "तिरपन", "n54": "चौवन", "n55": "पचपन", "n56": "छप्पन", "n57": "सत्तावन", "n58": "अट्ठावन", "n59": "उनसठ", "n60": "साठ", "n61": "इकसठ", "n62": "बासठ", "n63": "तिरसठ", "n64": "चौंसठ", "n65": "पैंसठ", "n66": "छियासठ", "n67": "सड़सठ", "n68": "अड़सठ", "n69": "उनहत्तर", "n70": "सत्तर", "n71": "इकहत्तर", "n72": "बहत्तर", "n73": "तिहत्तर", "n74": "चौहत्तर", "n75": "पचहत्तर", "n76": "छिहत्तर", "n77": "सतहत्तर", "n78": "अठहत्तर", "n79": "उन्यासी", "n80": "अस्सी", "n81": "इक्यासी", "n82": "बयासी", "n83": "तिरासी", "n84": "चौरासी", "n85": "पचासी", "n86": "छियासी", "n87": "सत्तासी", "n88": "अट्ठासी", "n89": "नवासी", "n90": "नब्बे", "n91": "इक्यानवे", "n92": "बानवे", "n93": "तिरानवे", "n94": "चौरानवे", "n95": "पचानवे", "n96": "छियानवे", "n97": "सत्तानवे", "n98": "अट्ठानवे", "n99": "निन्यानवे", "n100": "सौ", "item_aam": "आम", "w_aur": "और", "w_bache": "बचे", "w_banao": "बनाओ", "w_chahiye": "चाहिए", "w_dhoondho": "ढूँढो", "w_gaye": "गए", "w_hai": "है", "w_hue": "हुए", "w_mein_se": "में से", "w_se_bada_hai": "से बड़ा है", "w_se_chhota_hai": "से छोटा है", "w_se_kam_hai": "से कम है", "w_se_zyada_hai": "से ज़्यादा है", "w_yah": "यह", "q_ab_kitne_bache": "अब कितने बचे?", "q_kitne_aam": "कितने आम हैं?", "q_kaunsa_bada": "कौन सा नंबर बड़ा है?", "q_kaunsa_chhota": "कौन सा नंबर छोटा है?", "q_kis_taraf_kam": "किस तरफ़ कम आम हैं?", "q_kis_taraf_zyada": "किस तरफ़ ज़्यादा आम हैं?", "h_dono_barabar": "दोनों बराबर हैं!", "h_phir_se_koshish": "फिर से कोशिश करो", "h_phir_se_dekho": "फिर से देखो", "p_shabash": "शाबाश!", "p_bahut_badhiya": "बहुत बढ़िया!", "p_wah": "वाह!", "p_sahi_jawab": "सही जवाब!"};
+const PRAISE=['शाबाश!','बहुत बढ़िया!','वाह!','सही जवाब!'];
+const $=(s,r=document)=>r.querySelector(s),app=$('#app');
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
+const T=n=>Math.floor(n/10),O=n=>n%10,rep=(n,f)=>Array.from({length:Math.max(0,n)},(_,i)=>typeof f==='function'?f(i):f).join('');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const M='<span class="m"><svg viewBox="0 0 40 44"><use href="#mango"/></svg></span>',B='<span class="b"><svg viewBox="0 0 64 58"><use href="#basket"/></svg></span>';
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+const track=(e,p)=>window.ppTrack&&window.ppTrack(e,p);
+
+/* ---------- saved on this device ---------- */
+const KEY='mango-market';
+const S={muted:false,won:{},streak:0,best:0,secs:0,carry:0,borrow:0,scale:0,badges:[]};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in S)if(v[k]!==undefined)S[k]=v[k]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const won=id=>S.won[id]||0;
+
+/* ---------- sound: recorded clips where they exist, the phone's Hindi voice otherwise ---------- */
+let AC=null;const ctxA=()=>AC||(AC=new(window.AudioContext||window.webkitAudioContext)());
+const unlock=()=>{try{ctxA().state==='suspended'&&AC.resume()}catch(e){}};
+const tone=(f,d=.1,ty='sine',v=.13,w=0)=>{if(S.muted)return;try{const c=ctxA(),t=c.currentTime+w,o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(e){}};
+const sfx={pop:()=>tone(620+Math.random()*120,.08,'triangle'),pack:()=>[523,659,784].forEach((f,i)=>tone(f,.14,'sine',.14,i*.1)),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.15,i*.12)),no:()=>tone(170,.22,'sawtooth',.07)};
+const norm=t=>t.replace(/[!?।,.…\-]/g,' ').replace(/\s+/g,' ').trim();
+const BYTEXT=new Map(Object.entries(CLIPS).map(([k,v])=>[norm(v),k])),bufs={};
+const PACKS={"item_aam":["words",0,5685],"w_aur":["words",5685,5685],"w_bache":["words",11370,6521],"w_banao":["words",17891,7148],"w_chahiye":["words",25039,7566],"w_dhoondho":["words",32605,7148],"w_gaye":["words",39753,6103],"w_hai":["words",45856,5476],"w_hue":["words",51332,7566],"w_mein_se":["words",58898,6939],"w_se_bada_hai":["words",65837,9029],"w_se_chhota_hai":["words",74866,10283],"w_se_kam_hai":["words",85149,8820],"w_se_zyada_hai":["words",93969,9865],"w_yah":["words",103834,5476],"q_ab_kitne_bache":["words",109310,11327],"q_kitne_aam":["words",120637,11327],"q_kaunsa_bada":["words",131964,13208],"q_kaunsa_chhota":["words",145172,13626],"q_kis_taraf_kam":["words",158798,12790],"q_kis_taraf_zyada":["words",171588,15089],"h_dono_barabar":["words",186677,12163],"h_phir_se_koshish":["words",198840,11745],"h_phir_se_dekho":["words",210585,9029],"p_shabash":["words",219614,9029],"p_bahut_badhiya":["words",228643,8820],"p_wah":["words",237463,6103],"p_sahi_jawab":["words",243566,9865],"n1":["n1",0,5685],"n2":["n1",5685,5476],"n3":["n1",11161,7984],"n4":["n1",19145,6939],"n5":["n1",26084,7148],"n6":["n1",33232,6103],"n7":["n1",39335,7148],"n8":["n1",46483,6103],"n9":["n1",52586,6103],"n10":["n1",58689,6103],"n11":["n1",64792,7148],"n12":["n1",71940,6521],"n13":["n1",78461,6939],"n14":["n1",85400,7148],"n15":["n1",92548,7984],"n16":["n1",100532,6939],"n17":["n1",107471,7566],"n18":["n1",115037,7984],"n19":["n1",123021,7148],"n20":["n1",130169,6521],"n21":["n1",136690,7984],"n22":["n1",144674,7148],"n23":["n1",151822,7148],"n24":["n1",158970,6939],"n25":["n1",165909,7566],"n26":["n2",0,8402],"n27":["n2",8402,9029],"n28":["n2",17431,7566],"n29":["n2",24997,8402],"n30":["n2",33399,6939],"n31":["n2",40338,7984],"n32":["n2",48322,8820],"n33":["n2",57142,9447],"n34":["n2",66589,8402],"n35":["n2",74991,8402],"n36":["n2",83393,7984],"n37":["n2",91377,9447],"n38":["n2",100824,8402],"n39":["n2",109226,9029],"n40":["n2",118255,7566],"n41":["n2",125821,8820],"n42":["n2",134641,8820],"n43":["n2",143461,9865],"n44":["n2",153326,8820],"n45":["n2",162146,9865],"n46":["n2",172011,9865],"n47":["n2",181876,9447],"n48":["n2",191323,9029],"n49":["n2",200352,8402],"n50":["n2",208754,7984],"n51":["n3",0,8402],"n52":["n3",8402,6521],"n53":["n3",14923,7984],"n54":["n3",22907,7148],"n55":["n3",30055,7566],"n56":["n3",37621,7148],"n57":["n3",44769,8820],"n58":["n3",53589,8402],"n59":["n3",61991,7148],"n60":["n3",69139,6103],"n61":["n3",75242,7566],"n62":["n3",82808,7566],"n63":["n3",90374,7984],"n64":["n3",98358,7148],"n65":["n3",105506,8402],"n66":["n3",113908,8820],"n67":["n3",122728,7566],"n68":["n3",130294,7148],"n69":["n3",137442,7984],"n70":["n3",145426,7566],"n71":["n3",152992,9447],"n72":["n3",162439,7984],"n73":["n3",170423,8402],"n74":["n3",178825,7984],"n75":["n3",186809,8402],"n76":["n4",0,8402],"n77":["n4",8402,9029],"n78":["n4",17431,8402],"n79":["n4",25833,8402],"n80":["n4",34235,7148],"n81":["n4",41383,7984],"n82":["n4",49367,7984],"n83":["n4",57351,8820],"n84":["n4",66171,7984],"n85":["n4",74155,8402],"n86":["n4",82557,9029],"n87":["n4",91586,8402],"n88":["n4",99988,7984],"n89":["n4",107972,8402],"n90":["n4",116374,7148],"n91":["n4",123522,8402],"n92":["n4",131924,7566],"n93":["n4",139490,8402],"n94":["n4",147892,8402],"n95":["n4",156294,8820],"n96":["n4",165114,7984],"n97":["n4",173098,8820],"n98":["n4",181918,8402],"n99":["n4",190320,8820],"n100":["n4",199140,5685]},packs={}; // clip id → [pack file, byte offset, length]
+const getPack=id=>{const[f,o,n]=PACKS[id];return(packs[f]||(packs[f]=fetch('audio/'+f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete packs[f];throw e}))).then(b=>b.slice(o,o+n))};
+const getBuf=id=>bufs[id]||(bufs[id]=getPack(id).then(a=>new Promise((y,n)=>ctxA().decodeAudioData(a,y,n))).then(b=>{const d=b.getChannelData(0);let s=0,e=d.length-1;while(s<e&&Math.abs(d[s])<.015)s++;while(e>s&&Math.abs(d[e])<.015)e--;const p=b.sampleRate*.03,a=Math.max(0,s-p),z=Math.min(d.length,e+p);return{b,off:a/b.sampleRate,dur:Math.max(.05,(z-a)/b.sampleRate)}}).catch(e=>{delete bufs[id];throw e}));
+function plan(text){const raw=text.replace(/-/g,' ').split(/\s+/),w=[],p=[];raw.forEach(r=>{const c=norm(r);if(c){w.push(c);p.push(/[,।!?.]$/.test(r))}});
+  const ids=[],gap=[];let i=0;while(i<w.length){let hit=0;for(let n=Math.min(8,w.length-i);n>0;n--){const id=BYTEXT.get(w.slice(i,i+n).join(' '));if(id){ids.push(id);gap.push(p[i+n-1]);hit=n;break}}if(!hit)return null;i+=hit}return{ids,gap}}
+let tok=0,live=[];
+const hush=()=>{tok++;live.forEach(s=>{try{s.stop()}catch(e){}});live=[];try{speechSynthesis.cancel()}catch(e){}};
+function tts(t){try{const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices().find(v=>/^hi/i.test(v.lang));u.lang='hi-IN';if(v)u.voice=v;u.rate=.88;speechSynthesis.speak(u)}catch(e){}}
+async function say(text){hush();if(S.muted)return;const k=tok,pl=plan(text);if(!pl)return tts(text);
+  try{const it=await Promise.all(pl.ids.map(getBuf));if(k!==tok)return;const c=ctxA();let t=c.currentTime+.03;it.forEach((b,i)=>{const s=c.createBufferSource();s.buffer=b.b;s.connect(c.destination);s.start(t,b.off,b.dur);live.push(s);t+=b.dur+(pl.gap[i]?.2:.05)})}catch(e){if(k===tok)tts(text)}}
+
+/* ---------- badges ---------- */
+const OPS=['jodo','ghatao','guna','bhaag'],ALL=['tokri','taraju','chart','jodo','ghatao','guna','bhaag'];
+const total=()=>ALL.reduce((s,k)=>s+won(k),0);
+const BADGES=[ // id, icon, name, how, goal, progress
+['first','🌱','पहला आम','1 सवाल सही करो',1,total],
+['ops','🎓','चारों का उस्ताद','जोड़, घटाव, गुणा और भाग, सब में 1 सही',4,()=>OPS.filter(k=>won(k)).length],
+['row5','🔥','पाँच लगातार','लगातार 5 सवाल पहली बार में सही',5,()=>S.best],
+['row10','🚀','दस लगातार','लगातार 10 सवाल पहली बार में सही',10,()=>S.best],
+['min5','⏰','पाँच मिनट','5 मिनट खेलो',5,()=>Math.floor(S.secs/60)],
+['min20','🏆','बीस मिनट','20 मिनट खेलो',20,()=>Math.floor(S.secs/60)],
+['basket','🧺','टोकरी वाला','टोकरी बनाओ में 5 सही',5,()=>won('tokri')],
+['carry','🎒','हासिल हीरो','हासिल वाले 5 जोड़ सही',5,()=>S.carry],
+['borrow','🔓','खोलो खिलाड़ी','टोकरी खोलकर 5 घटाव सही',5,()=>S.borrow],
+['chart','🔎','नंबर जासूस','सौ के चार्ट में 10 नंबर ढूँढो',10,()=>won('chart')],
+['scale','⚖️','तराजू मास्टर','तराजू में 10 सही',10,()=>won('taraju')],
+['all','🌟','पूरा बाज़ार','सातों खेलों में 1-1 सही',7,()=>ALL.filter(k=>won(k)).length]];
+const badge=(b,on,pg)=>`<div class="bd${on?' on':''}"><span class="md">${b[1]}</span><b>${b[2]}</b><small>${b[3]}</small>${pg&&!on?`<div class="pg"><i style="width:${Math.min(100,b[5]()/b[4]*100)}%"></i></div><small>${Math.min(b[4],b[5]())} / ${b[4]}</small>`:''}</div>`;
+let queue=[];
+function checkBadges(){BADGES.forEach(b=>{if(!S.badges.includes(b[0])&&b[5]()>=b[4]){S.badges.push(b[0]);queue.push(b);track('badge_unlocked',{badge:b[0]})}});save();
+  const m=$('.bmini');if(m)m.textContent='🏅 '+S.badges.length}
+function showBadge(then){const b=queue.shift();if(!b)return then&&then();const t=document.createElement('div');t.className='toast';t.innerHTML=`<div class="pop" style="display:grid;justify-items:center;gap:14px">${badge(b,true)}<button class="btn" type="button">वाह! ✓</button></div>`;
+  document.body.append(t);sfx.win();say('नया बैज मिला! '+b[2]);t.onclick=()=>{t.remove();showBadge(then)}}
+let lastTouch=Date.now();addEventListener('pointerdown',()=>{lastTouch=Date.now();unlock()},true);
+setInterval(()=>{if(cur&&!document.hidden&&Date.now()-lastTouch<45000){S.secs+=5;checkBadges()}},5000);
+
+/* ---------- round plumbing ---------- */
+let cur=null,G=null,gen=0,busy=false;                      // cur = this round's state, G = the game
+const later=(f,ms)=>{const g=gen;setTimeout(()=>{if(g===gen)f()},ms)};
+const recent={};
+const uniq=(id,f)=>{const r=recent[id]=recent[id]||[];let v,k,n=0;do{v=f();k=JSON.stringify(v)}while(r.includes(k)&&n++<40);r.push(k);if(r.length>8)r.shift();return v};
+function options(c,lo,hi,near){const s=new Set([c]);for(const x of shuffle(near.slice())){if(s.size>=3)break;if(x>=lo&&x<=hi)s.add(x)}let n=0;while(s.size<3&&n++<200){const x=c+rnd(-4,4);if(x>=lo&&x<=hi)s.add(x)}return[...s].sort((a,b)=>a-b)}
+const digits=d=>options(d,0,9,[d-1,d+1,d+2,d-2]);
+const msg=(t,k='')=>{const m=$('.msg');if(m){m.textContent=t;m.className='msg '+k}};
+function wrong(el,text,spoken){cur.miss=true;sfx.no();if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}msg(text,'bad');say(spoken||text);track('answer_wrong',{game:G.id})}
+function nope(el,text){sfx.no();if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}msg(text,'bad');say(text)}
+function ask(label,opts,right,ok,hint,fmt=num){$('.foot').innerHTML=`<div class="lbl">${label}</div><div class="ch">${opts.map(o=>`<button type="button" data-v="${o}">${fmt(o)}</button>`).join('')}</div>`;
+  $('.foot').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(busy)return;+b.dataset.v===right?ok():wrong(b,hint||'फिर से देखो')})}
+function win(line,spoken){cur.done=true;const id=G.id;S.won[id]=won(id)+1;S.streak=cur.miss?0:S.streak+1;S.best=Math.max(S.best,S.streak);
+  track('round_complete',{game:id,first_try:!cur.miss});checkBadges();sfx.win();rain();msg('');
+  $('.foot').innerHTML=`<div class="win pop"><span>${line}</span><button class="btn" id="nx" type="button">अगला →</button></div>`;$('#nx').onclick=start;
+  later(()=>say(pick(PRAISE)+' '+spoken),250);if(queue.length)later(()=>showBadge(),2300)}
+function rain(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<14;i++){const g=document.createElement('div');g.className='ghost';g.style.cssText=`left:${innerWidth/2-18}px;top:${innerHeight*.42}px;--i:36px`;g.innerHTML=M;document.body.append(g);const a=Math.random()*6.28,d=90+Math.random()*150,x=Math.cos(a)*d,y=Math.sin(a)*d;
+  g.animate([{transform:'scale(.3)'},{transform:`translate(${x}px,${y-50}px) rotate(${rnd(-180,180)}deg)`,offset:.5},{transform:`translate(${x}px,${y+240}px)`,opacity:0}],{duration:1300,easing:'ease-out'}).onfinish=()=>g.remove()}}
+// fly a copy of `el` to the middle of `to`, then run f
+function fly(el,to,f){if(!el||!to)return f();busy=true;const a=el.getBoundingClientRect(),z=to.getBoundingClientRect(),g=ghost(el,a);const an=g.animate([{transform:'none'},{transform:`translate(${z.left+z.width/2-a.left-a.width/2}px,${z.top+z.height/2-a.top-a.height/2}px)`}],{duration:280,easing:'ease-in-out',fill:'forwards'});
+  const k=gen;setTimeout(()=>{g.remove();busy=false;if(k===gen)f()},290)}
+function ghost(el,r){const g=document.createElement('div');g.className='ghost';const c=el.cloneNode(true);c.style.animation='none';c.style.margin='0';c.style.width='100%';g.append(c);const cs=getComputedStyle(el);g.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--i:${cs.getPropertyValue('--i')}`;document.body.append(g);return g}
+function start(){hush();gen++;busy=false;cur={miss:false,done:false};G.make(cur);G.draw();G.speak()}
+
+/* ---------- drag or tap: [data-drag] is picked up, [data-zone] receives ---------- */
+let dr=null;const zoneAt=(x,y)=>document.elementFromPoint(x,y)?.closest('[data-zone]');
+const body=el=>$('.its',el)||$('.p',el)||el;
+app.addEventListener('pointerdown',e=>{if(e.target.closest('.kh'))return;const el=e.target.closest('[data-drag]');if(!el||busy||!cur||cur.done||e.button>0)return;e.preventDefault();dr={el,id:e.pointerId,x:e.clientX,y:e.clientY,g:null}});
+addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;
+  if(!dr.g){if(Math.hypot(dx,dy)<8)return;if(G.can&&!G.can(dr.el.dataset.drag,dr.el)){dr=null;return}
+    const one=G.single&&G.single(dr.el);const src=one||body(dr.el);dr.g=ghost(src,src.getBoundingClientRect());if(one)one.style.opacity=.2;else dr.el.classList.add('lifting');if(src===dr.el)dr.el.classList.add('solo')}
+  dr.g.style.transform=`translate(${dx}px,${dy}px) scale(1.12)`;document.querySelectorAll('.over').forEach(z=>z.classList.remove('over'));zoneAt(e.clientX,e.clientY)?.classList.add('over')});
+addEventListener('pointerup',e=>{if(!dr||e.pointerId!==dr.id)return;const d=dr;dr=null;document.querySelectorAll('.over').forEach(z=>z.classList.remove('over'));const key=d.el.dataset.drag;
+  if(!d.g){if(!G.can||G.can(key,d.el)){msg('');G.move(key,null,d.el)}return}
+  const z=zoneAt(e.clientX,e.clientY);d.g.remove();d.el.classList.remove('lifting','solo');const one=G.single&&G.single(d.el);if(one)one.style.opacity='';
+  if(z)msg('')||G.move(key,z.dataset.zone,d.el)});
+addEventListener('pointercancel',()=>{if(!dr)return;dr.g&&dr.g.remove();dr.el.classList.remove('lifting','solo');const one=G&&G.single&&G.single(dr.el);if(one)one.style.opacity='';dr=null});
+app.addEventListener('keydown',e=>{const el=e.target.closest('[data-drag]');if(el&&(e.key==='Enter'||e.key===' ')&&!busy&&!cur.done){e.preventDefault();if(!G.can||G.can(el.dataset.drag,el))G.move(el.dataset.drag,null,el)}});
+
+const dg=(v,c='')=>`<span class="d ${c}">${v}</span>`;
+const its=(n,x)=>`<div class="its">${rep(n,x)}</div>`;
+const HAND='<svg class="hand" viewBox="0 0 48 48"><path d="M19 44c-5-4-10-11-13-16-2-4 3-7 6-4l5 5V8c0-5 7-5 7 0v13c1-3 6-3 7 1 2-3 6-1 6 2 3-2 6 0 6 4 0 8-1 12-5 16z" fill="#ffe0bd" stroke="#5a3416" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+const slots=(n,k,x,nx)=>`<div class="its">${rep(n,i=>`<span class="sl${i<k?' f':''}${i===k-1?' new':''}${nx&&i===k?' next':''}">${i<k?x:''}</span>`)}</div>`;
+const src=(k,n,on)=>n?` data-drag="${k}" tabindex="0" role="button"`:'';
+const HD='<i></i><div class="wh t1">द</div><div class="wh o1">इ</div><i></i><div class="hd t">दहाई</div><div class="hd o">इकाई</div>';
+const W=(sign,t,o)=>`<div class="sg">${sign}</div><div class="w t1">${t}</div><div class="w o1">${o}</div><i></i>`; // one line of the written sum
+const num=n=>n<10?`<span class="one">${n}</span>`:`<span class="ten">${T(n)}</span><span class="one">${O(n)}</span>`;
+const red=n=>`<span class="one">${n}</span>`,green=n=>`<span class="ten">${n}</span>`,q=(v,c)=>v===undefined?dg('?','x'):dg(v);
+function pv(n,s=''){const t=T(n),o=O(n);return`<div class="pv ${s}">${t?`<div style="--k:${Math.min(t,s?3:5)}">${rep(t,B)}</div>`:''}${o?`<div style="--k:${Math.min(o,s?3:5)}">${rep(o,M)}</div>`:''}</div>`}
+const paint=(q,main,foot='')=>{const old=$('.msg')?.textContent,oc=$('.msg')?.className,f=$('.foot');const keep=cur.drawn&&f;$('.stage').innerHTML=`${q}<div class="main">${main}</div><p class="msg" role="status"></p><div class="foot">${foot}</div>`;if(cur.drawn){$('.msg').textContent=old;$('.msg').className=oc}cur.drawn=true};
+
+/* ================= GAMES ================= */
+let madeOne=false; // ready-made baskets unlock after the child has filled one
+const GAMES={
+tokri:{ic:B,t:'टोकरी बनाओ',s:'10 आम = 1 टोकरी',
+  make(c){const w=won('tokri'),mx=w<2?19:w<5?49:99;c.n=uniq('tokri',()=>rnd(11,mx));c.b=0;c.m=0},
+  speak(){say(madeOne?`${NAMES[cur.n]} आम बनाओ`:'आम को छुओ। दस आम से एक टोकरी भरो');if(!madeOne)this.remind()},
+  remind(){const c=cur,k=c.m;later(()=>{if(cur===c&&!madeOne&&c.m===k&&!c.done){say('आम को छुओ');this.remind()}},8000)}, // repeat while nothing happens
+  draw(){const c=cur;paint('',`<div class="mat">
+    <i></i><div class="big t">${T(c.n)}</div><div class="big o">${O(c.n)}</div>
+    <i></i><div class="hd t" style="border-radius:0">दहाई</div><div class="hd o" style="border-radius:0">इकाई</div>
+    <i></i><div class="c bay t last" data-zone="t"${src('back-t',c.b)}>${slots(10,c.b,B)}</div><div class="c bay o last" data-zone="o"${src('back-o',c.m)}>${slots(10,c.m,M,!madeOne)}</div>
+    <i></i>${madeOne?`<div class="c src t" data-drag="new-t" tabindex="0" role="button"><div class="p">${rep(3,B)}</div>तैयार टोकरी</div>`:`<div class="c src t lock"><div class="p">${B}</div>पहले 10 आम भरो</div>`}
+    <div class="c src o${madeOne?'':' tap'}" data-drag="new-o" data-zone="tree" tabindex="0" role="button">${madeOne?'':'आम को छुओ!'}<div class="p">${rep(madeOne?4:3,M)}</div>${madeOne?'आम लो':`<span class="cnt">${c.m} / 10</span>${HAND}`}</div></div>`,
+    madeOne?`<button class="btn" type="button" id="ok">हो गया ✓</button>`:'');
+    if(madeOne)$('#ok').onclick=()=>{if(busy)return;const v=c.b*10+c.m;if(v===c.n){win(`${green(c.b)} टोकरी + ${red(c.m)} आम = ${num(c.n)}`,`${NAMES[c.n]}!`)}else wrong($('#ok'),v<c.n?'अभी कम हैं, और आम रखो':'ज़्यादा हो गए, कुछ वापस रखो')}},
+  single:el=>{const d=el.dataset.drag;if(d.startsWith('back')){const f=el.querySelectorAll('.sl.f>*');return f[f.length-1]}return $('.p>*:last-child',el)},
+  move(k,z,el){const c=cur;
+    if(k==='new-o'){if(z&&z!=='o')return z==='t'?nope($('[data-zone="t"]'),'आम इकाई के नीचे रखो'):0;if(c.b>=9&&c.m>=9)return nope(el,'अब और जगह नहीं है');
+      const add=()=>{c.m++;sfx.pop();this.draw();if(c.m===10){busy=true;later(()=>{const its=$('[data-zone="o"] .its');busy=false;fly(its,$('[data-zone="t"]'),()=>{c.m=0;c.b++;madeOne=true;sfx.pack();this.draw();msg('10 आम = 1 टोकरी!','good');say('दस आम, एक टोकरी!')})},420)}};
+      return z?add():fly($('.p>*',el),$('[data-zone="o"]'),add)}
+    if(k==='new-t'){if(z&&z!=='t')return z==='o'?nope($('[data-zone="o"]'),'टोकरी दहाई के नीचे रखो'):0;if(c.b>=9)return nope(el,'अब और जगह नहीं है');const add=()=>{c.b++;sfx.pop();this.draw()};return z?add():fly($('.p>*',el),$('[data-zone="t"]'),add)}
+    if(k==='back-o'&&z!=='o'){c.m--;sfx.pop();this.draw()}else if(k==='back-t'&&z!=='t'){c.b--;sfx.pop();this.draw()}}},
+
+// Laid out exactly as the written sum. Ones first, then tens.
+jodo:{ic:'+',t:'जोड़ो',s:'पहले इकाई, फिर दहाई',
+  make(c){const w=won('jodo'),carry=w<1?false:Math.random()<.7;[c.a,c.b]=uniq('jodo',()=>{for(;;){const a=rnd(11,w<4?49:79),b=rnd(11,Math.min(w<4?39:69,99-a));if((O(a)+O(b)>=10)===carry&&O(a)&&O(b))return[a,b]}});
+    c.at=T(c.a);c.ao=O(c.a);c.bt=T(c.b);c.bo=O(c.b);c.ct=0;c.co=0;c.cr=0;c.crUsed=false;c.step='ones'},
+  speak(){const c=cur;say({ones:`${NAMES[c.a]} और ${NAMES[c.b]}। पहले इकाई जोड़ो`,pack:'दस आम हो गए। टोकरी बनाओ',od:'इकाई में कितने आम हैं?',tens:'अब दहाई जोड़ो',td:'दहाई में कितनी टोकरियाँ हैं?'}[c.step]||`${NAMES[c.a]} और ${NAMES[c.b]}, ${NAMES[c.a+c.b]}`)},
+  draw(){const c=cur,s=c.step,lo=s==='ones',lt=s==='tens',cell=(k,n,x)=>`<div class="c ${k[1]}${n?' drag':''}${n&&(k[1]==='o'?lo:lt)?' live':''}"${src(k,n)} data-zone="${k}">${its(n,x)}</div>`;
+    paint('',`<div class="mat op" data-q="${c.a} ${c.b}">${HD}
+      ${W('',c.cr?dg(1,'red'):'','')}<div class="c cr t${c.cr&&!c.crUsed?' drag live':''}"${c.cr&&!c.crUsed?src('ct',1):''} data-zone="ct">${c.cr&&!c.crUsed?`<div class="its" style="flex:none;display:block">${B}</div>`:''}</div><div class="c cr o"></div>
+      ${W('',dg(T(c.a)),dg(O(c.a)))}${cell('at',c.at,B)}${cell('ao',c.ao,M)}
+      ${W('+',dg(T(c.b)),dg(O(c.b)))}${cell('bt',c.bt,B)}${cell('bo',c.bo,M)}
+      <div class="ln"></div>
+      ${W('',q(c.ansT),q(c.ansO))}<div class="c t last" data-zone="rt">${its(c.ct,B)}</div><div class="c o last" data-zone="ro">${its(c.co,M)}</div></div>`);
+    if(s==='pack'){$('.foot').innerHTML='<button class="btn pack" type="button">10 आम → 1 टोकरी</button>';$('.pack').onclick=()=>{if(busy)return;fly($('[data-zone="ro"] .its'),$('[data-zone="ct"]'),()=>{c.co-=10;c.cr=1;c.step='od';sfx.pack();msg('10 आम = 1 टोकरी, हासिल 1','good');this.draw();say('दस आम, एक टोकरी। इकाई में कितने आम हैं?')})}}
+    if(s==='od')ask('इकाई में कितने?',digits(c.co),c.co,()=>{c.ansO=c.co;c.step='tens';sfx.pack();msg('अब दहाई को नीचे लाओ','');this.draw();say('अब दहाई जोड़ो')},'फिर से गिनो',red);
+    if(s==='td')ask('दहाई में कितने?',digits(c.ct),c.ct,()=>{c.ansT=c.ct;c.step='done';this.draw();if(c.cr)S.carry++;win(`${num(c.a)} + ${num(c.b)} = ${num(c.a+c.b)}`,`${NAMES[c.a]} और ${NAMES[c.b]}, ${NAMES[c.a+c.b]}`)},'फिर से गिनो',green);
+    if(s==='ones'&&!$('.msg').textContent)msg('इकाई के आम नीचे लाओ')},
+  can(k,el){if(k[1]==='t'&&cur.step!=='tens'){nope(el,'पहले इकाई जोड़ो');return false}return cur.step==='ones'||cur.step==='tens'},
+  move(k,z,el){const c=cur,col=k[1];if(z===k)return;if(z&&z[1]!==col)return nope(el,col==='o'?'इकाई को इकाई के नीचे रखो':'दहाई को दहाई के नीचे रखो');if(z&&z[0]!=='r')return;
+    const go=()=>{sfx.pop();if(k==='ct'){c.crUsed=true;c.ct++}else{c['c'+col]+=c[k];c[k]=0}
+      if(col==='o'&&!c.ao&&!c.bo){c.step=c.co>=10?'pack':'od';msg('');this.draw();this.speak()}
+      else if(col==='t'&&!c.at&&!c.bt&&(!c.cr||c.crUsed)){c.step='td';msg('');this.draw();this.speak()}else this.draw()};
+    z?go():fly($('.its',el),$(`[data-zone="r${col}"]`),go)}},
+
+ghatao:{ic:'−',t:'घटाओ',s:'आम कम पड़ें तो टोकरी खोलो',
+  make(c){const w=won('ghatao'),bor=w<1?false:Math.random()<.7;[c.a,c.w]=uniq('ghatao',()=>{for(;;){const a=rnd(21,w<4?59:98),b=rnd(w<2?11:4,a-10);if((O(b)>O(a))===bor&&O(b))return[a,b]}});
+    c.st=T(c.a);c.so=O(c.a);c.gt=0;c.go=0;c.op=0;c.step='ones'},
+  speak(){const c=cur;say(c.step==='ones'?(this.stuck()?'खुले आम खत्म। एक टोकरी खोलो':`${NAMES[c.a]} में से ${NAMES[c.w]}। पहले इकाई घटाओ`):c.step==='od'?'अब कितने इकाई बचे?':c.step==='tens'?'अब दहाई घटाओ':c.step==='td'?'अब कितने दहाई बचे?':`${NAMES[c.a-c.w]} बचे`)},
+  stuck:()=>cur.step==='ones'&&cur.so===0&&cur.go<O(cur.w),
+  draw(){const c=cur,s=c.step,downO=c.ansO!==undefined,downT=c.ansT!==undefined,stuck=this.stuck(),was=(d,n)=>c.op?dg(d,'old')+dg(n,'red'):dg(d);
+    paint('',`<div class="mat op" data-q="${c.a} ${c.w}">${HD}
+      ${W('',was(T(c.a),T(c.a)-1),was(O(c.a),O(c.a)+10))}<div class="c t${s==='tens'||s==='ones'?' drag':''}${s==='tens'?' live':''}${stuck?' wrap':''}"${s==='tens'||s==='ones'?src('st',c.st):''} data-zone="st">${its(downT?0:c.st,B)}${stuck?'<button class="kh" type="button">खोलो</button>':''}</div>
+      <div class="c o${s==='ones'&&c.so?' drag live':''}"${s==='ones'?src('so',c.so):''} data-zone="so">${its(downO?0:c.so,M)}</div>
+      ${W('−',dg(T(c.w)||''),dg(O(c.w)))}<div class="c t" data-zone="gt">${slots(T(c.w),c.gt,B)}</div><div class="c o" data-zone="go">${slots(O(c.w),c.go,M)}</div>
+      <div class="ln"></div>
+      ${W('',q(c.ansT),q(c.ansO))}<div class="c t last" data-zone="rt">${its(downT?c.st:0,B)}</div><div class="c o last" data-zone="ro">${its(downO?c.so:0,M)}</div></div>`);
+    const kh=$('.kh');if(kh)kh.onclick=()=>{if(busy)return;const bs=document.querySelectorAll('[data-zone="st"] .b');fly(bs[bs.length-1],$('[data-zone="so"]'),()=>{c.st--;c.so+=10;c.op=1;sfx.pack();msg('1 टोकरी खुली = 10 आम!','good');this.draw();say('एक टोकरी, दस आम!')})};
+    const down=(k,n,f)=>{$('.foot').innerHTML='';sfx.pack();n?fly($(`[data-zone="s${k}"] .its`),$(`[data-zone="r${k}"]`),f):f()};
+    if(s==='od')ask('अब कितने इकाई बचे?',digits(c.so),c.so,()=>down('o',c.so,()=>{c.ansO=c.so;c.step=T(c.w)?'tens':'td';msg(T(c.w)?'अब दहाई घटाओ':'');this.draw();this.speak()}),'ऊपर के आम फिर से गिनो',red);
+    if(s==='td')ask('अब कितने दहाई बचे?',digits(c.st),c.st,()=>down('t',c.st,()=>{c.ansT=c.st;c.step='done';this.draw();if(c.op)S.borrow++;win(`${num(c.a)} − ${num(c.w)} = ${num(c.a-c.w)}`,`${NAMES[c.a]} में से ${NAMES[c.w]} गए, ${NAMES[c.a-c.w]} बचे`)}),'ऊपर की टोकरियाँ फिर से गिनो',green);
+    if(s==='ones'&&!c.go&&!$('.msg').textContent)msg(stuck?'खुले आम नहीं हैं! एक टोकरी खोलो':'इकाई के आम नीचे रखो')},
+  single:el=>{const x=el.querySelectorAll('.its>*');return x[x.length-1]},
+  can(k,el){if(k==='st'&&cur.step!=='tens'){this.stuck()?nope(el,'एक टोकरी खोलो'):nope(el,'पहले इकाई घटाओ');return false}return(k==='so'&&cur.step==='ones')||(k==='st'&&cur.step==='tens')},
+  move(k,z,el){const c=cur,o=k==='so';if(z===k)return;if(z&&z[1]!==k[1])return nope(el,o?'इकाई को इकाई के नीचे रखो':'दहाई को दहाई के नीचे रखो');
+    const go=()=>{sfx.pop();if(o){c.so--;c.go++;if(c.go===O(c.w))c.step='od'}else{c.st--;c.gt++;if(c.gt===T(c.w))c.step='td'}
+      msg('');this.draw();if(c.step==='od'||c.step==='td')this.speak();else if(this.stuck()){msg('खुले आम खत्म! एक टोकरी खोलो');say('खुले आम खत्म। एक टोकरी खोलो')}};
+    z?go():fly(this.single(el),$(`[data-zone="g${k[1]}"] .sl:not(.f)`),go)}},
+
+guna:{ic:'×',t:'गुणा',s:'बराबर थालियाँ मिलाओ',
+  make(c){const w=won('guna');[c.k,c.e]=uniq('guna',()=>w<2?[rnd(2,3),rnd(2,4)]:w<6?[rnd(2,5),rnd(2,5)]:[rnd(2,6),rnd(3,9)]);c.gone=[];c.b=0;c.m=0},
+  speak(){const c=cur;say(c.gone.length<c.k?`${NAMES[c.k]} थालियाँ, हर थाली में ${NAMES[c.e]} आम। सब नीचे लाओ`:`${NAMES[c.k]} गुणा ${NAMES[c.e]}, कुल कितने आम?`)},
+  draw(){const c=cur,all=c.gone.length===c.k,n=c.k*c.e;
+    paint('',`<div class="mat op" data-q="${c.k} ${c.e}">
+      <div class="wv" style="border-radius:14px 0 0 0"><div>${red(c.k)}</div><div>× ${red(c.e)}</div></div><i></i>
+      <div class="wide"><div class="lbl2">${c.k} थालियाँ, हर थाली में ${c.e} आम</div><div class="plates">${rep(c.k,i=>c.gone.includes(i)?'<div class="plate gone"></div>':`<div class="plate drag" data-drag="${i}" tabindex="0" role="button">${rep(c.e,M)}</div>`)}</div><div class="lbl2" style="min-height:24px;color:var(--ink)">${c.gone.map(()=>c.e).join(' + ')}</div></div>
+      <div class="ln"></div>${HD}
+      ${W('',c.done?dg(T(n)||''):dg('?','x'),c.done?dg(O(n)):dg('?','x'))}<div class="c bay t last" data-zone="m">${its(c.b,B)}</div><div class="c bay o last" data-zone="m">${its(c.m,M)}</div></div>`);
+    if(all&&!busy&&c.m<10&&!c.done)ask('कुल कितने आम?',options(c.k*c.e,1,99,[c.k*c.e+c.e,c.k*c.e-c.e,c.k+c.e,c.k*c.e+1]),c.k*c.e,()=>{c.done=true;this.draw();win(`${num(c.k)} × ${num(c.e)} = ${num(c.k*c.e)}`,`${NAMES[c.k]} गुणा ${NAMES[c.e]}, ${NAMES[c.k*c.e]}`)},'टोकरियाँ और आम फिर से गिनो')},
+  move(k,z,el){const c=cur;if(z===undefined)return;const go=()=>{c.gone.push(+k);c.m+=c.e;sfx.pop();const last=()=>{if(c.gone.length===c.k)this.speak()};
+      if(c.m>=10){busy=true;this.draw();later(()=>{busy=false;fly($('.mat .c.o.last .its'),$('.mat .c.t.last'),()=>{c.m-=10;c.b++;sfx.pack();this.draw();last()})},450)}else{this.draw();last()}};
+    z?go():fly(el,$('.mat .c.o.last'),go)}},
+
+bhaag:{ic:'÷',t:'भाग',s:'थैलों में बराबर बाँटो',
+  make(c){const w=won('bhaag');[c.k,c.e]=uniq('bhaag',()=>w<2?[rnd(2,3),rnd(2,3)]:w<6?[rnd(2,4),rnd(2,4)]:pick([[2,rnd(4,9)],[3,rnd(3,6)],[4,rnd(3,5)],[5,rnd(2,4)],[6,rnd(2,3)]]));c.n=c.k*c.e;c.left=c.n;c.in=Array(c.k).fill(0)},
+  speak(){const c=cur;say(c.left?`${NAMES[c.n]} आम ${NAMES[c.k]} थैलों में बराबर बाँटो`:'हर थैले में कितने आम हैं?')},
+  draw(){const c=cur,min=Math.min(...c.in);
+    paint('',`<div class="mat op" data-q="${c.n} ${c.k}">
+      <div class="wv" style="border-radius:14px 0 0 0"><div>${num(c.n)}</div></div><i></i>
+      <div class="wide"><div class="pile"${c.left?' data-drag="pile" tabindex="0" role="button"':''}>${c.left?rep(c.left,M):'<span class="lbl">सब बँट गए!</span>'}</div></div>
+      <div class="wv"><div>÷ ${red(c.k)}</div></div><i></i>
+      <div class="wide"><div class="bags">${c.in.map((v,i)=>`<div class="bag${c.left&&v===min?' open':''}" data-zone="b${i}" data-bag="${i}" role="button" aria-label="थैला ${i+1}">${rep(v,M)}</div>`).join('')}</div></div>
+      <div class="ln"></div>
+      <div class="wv" style="border-radius:0 0 0 14px;min-height:58px"><div>${c.done?red(c.e):'<span style="color:#b9b09c">?</span>'}</div></div><i></i>
+      <div class="wide" style="display:flex;align-items:center;justify-content:center;--i:min(6.3vw,30px)">${c.done?`<div class="its" style="flex:none">${rep(c.e,M)}</div>`:`<span class="lbl2">${c.left?'आम उठाओ, थैलों में बराबर डालो':'हर थैले में कितने?'}</span>`}</div></div>`);
+    document.querySelectorAll('.bag').forEach(b=>b.onclick=()=>{if(!busy&&c.left)this.put(+b.dataset.bag,false)});
+    if(!c.left&&!c.done)ask('हर थैले में कितने आम?',options(c.e,1,12,[c.e+1,c.e-1,c.k]),c.e,()=>{c.done=true;this.draw();win(`${num(c.n)} ÷ ${num(c.k)} = ${num(c.e)}`,`${NAMES[c.n]} भाग ${NAMES[c.k]}, ${NAMES[c.e]}`)},'एक थैले के आम गिनो')},
+  single:()=>{const x=document.querySelectorAll('.pile .m');return x[x.length-1]},
+  put(i,dropped){const c=cur,b=$(`[data-bag="${i}"]`);if(c.in[i]>Math.min(...c.in))return nope(b,'सब थैलों में बराबर डालो');
+    msg('');const go=()=>{c.in[i]++;c.left--;sfx.pop();this.draw();if(!c.left)this.speak()};dropped?go():fly(this.single(),b,go)},
+  move(k,z){const c=cur;if(z&&z[0]!=='b')return;this.put(z?+z.slice(1):c.in.indexOf(Math.min(...c.in)),!!z)}},
+
+chart:{ic:'100',t:'सौ का चार्ट',s:'सुनो, देखो, ढूँढो',
+  make(c){const w=won('chart');c.n=uniq('chart',()=>w<2?rnd(1,20):w<5?rnd(11,50):rnd(11,100))},
+  speak(){say(NAMES[cur.n]+' ढूँढो')},
+  draw(){const c=cur;paint('<p class="q">सुनो और ढूँढो</p>',`${pv(c.n)}<div class="chart" style="margin-top:8px">${rep(100,i=>`<button type="button">${num(i+1)}</button>`)}</div>`);$('.main').classList.add('split');
+    document.querySelectorAll('.chart button').forEach((b,i)=>b.onclick=()=>{if(c.done)return;if(i+1===c.n){b.classList.add('hit');win(num(c.n),NAMES[c.n])}else wrong(b,`यह ${i+1} है`,`यह ${NAMES[i+1]} है`)})},
+  move(){}},
+
+taraju:{ic:'⚖️',t:'तराजू',s:'ज़्यादा और कम',
+  make(c){const m=c.mode=Math.floor(S.scale/5)%4,r=S.scale%5,eq=r>0&&Math.random()<.2;S.scale++; // 5 rounds each: more, fewer, bigger, smaller
+    const ot=(a,l,h)=>{let b;do b=rnd(l,h);while(b===a);return b},st=a=>{let b;do b=T(a)*10+rnd(0,9);while(b===a||b<1);return b};
+    [c.a,c.b]=uniq('taraju',()=>{const small=r<(m<2?2:1),a=small?rnd(1,m<2?9:20):rnd(11,99);return[a,eq?a:small?ot(a,1,m<2?9:20):r===4||r===3?st(a):ot(a,11,99)]})},
+  qt:()=>['किस तरफ़ ज़्यादा आम हैं?','किस तरफ़ कम आम हैं?','कौन सा नंबर बड़ा है?','कौन सा नंबर छोटा है?'][cur.mode],
+  speak(){say(this.qt())},
+  draw(){const c=cur,plain=c.mode>1,less=c.mode%2,sh=v=>plain?`<b class="x">${num(v)}</b>`:`<b>${num(v)}</b>${pv(v,'s')}`;
+    paint(`<p class="q">${this.qt()}</p>`,`<div class="scale"><div class="beam"></div><div class="sr"><button class="pan" data-s="L" type="button">${sh(c.a)}</button><div class="post"></div><button class="pan" data-s="R" type="button">${sh(c.b)}</button></div></div><div style="text-align:center;margin-top:18px"><button class="eqb" data-s="E" type="button">= बराबर</button></div>`);
+    document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(c.done)return;const s=b.dataset.s,d=c.a-c.b,right=s==='E'?!d:less?(s==='L'?d<0:d>0):(s==='L'?d>0:d<0);
+      if(!right)return wrong(b,'फिर से देखो');b.classList.add('ok');const x=d>0?-1:d<0?1:0,P=document.querySelectorAll('.pan');$('.beam').style.transform=`rotate(${x*8}deg)`;P[0].style.transform=`translateY(${-x*16}px)`;P[1].style.transform=`translateY(${x*16}px)`;
+      const hi=Math.max(c.a,c.b),lo=Math.min(c.a,c.b),A=less?lo:hi,Z=less?hi:lo,w=plain?(less?'से छोटा है':'से बड़ा है'):(less?'से कम है':'से ज़्यादा है');
+      d?win(`${num(A)} ${less?'&lt;':'&gt;'} ${num(Z)}`,`${NAMES[A]}, ${NAMES[Z]} ${w}`):win(`${num(c.a)} = ${num(c.b)}`,'दोनों बराबर हैं!')})},
+  move(){}}
+};
+for(const k in GAMES)GAMES[k].id=k;
+
+/* ---------- screens ---------- */
+const mute=()=>`<button class="rnd" id="mu" type="button" aria-label="आवाज़ चालू या बंद">${S.muted?'🔇':'🔊'}</button>`;
+const bindMute=()=>{$('#mu').onclick=()=>{S.muted=!S.muted;if(S.muted)hush();save();$('#mu').textContent=S.muted?'🔇':'🔊'}};
+function menu(){app.innerHTML=`<div class="hero"><svg viewBox="0 0 40 44"><use href="#mango"/></svg><div><h1>आम बाज़ार</h1><p>टोकरी में दस, हिसाब में मस्त</p></div>${mute()}</div>
+  <a class="badgecard" href="#badges"><span>🏅 मेरे बैज<small>${S.badges.length} / ${BADGES.length} मिले</small></span><span class="row">${BADGES.filter(b=>S.badges.includes(b[0])).slice(-6).map(b=>b[1]).join('')}</span></a>
+  <div class="grid">${ALL.map(k=>{const g=GAMES[k];return`<a class="card" href="#${k}"><span class="ic"${g.ic==='100'?' style="font-size:25px"':g.ic.length<3?' style="font-size:44px"':''}>${k==='tokri'?'<svg viewBox="0 0 64 58"><use href="#basket"/></svg>':g.ic}</span><span><b>${g.t}</b><small>${g.s}</small></span></a>`}).join('')}</div>`;bindMute()}
+function badges(){app.innerHTML=`<div class="bar"><a class="rnd" href="#" aria-label="मेनू">←</a><h2>🏅 मेरे बैज</h2><span class="bmini">${S.badges.length} / ${BADGES.length}</span></div><div class="stage"><div class="bg" style="grid-column:1/-1">${BADGES.map(b=>badge(b,S.badges.includes(b[0]),true)).join('')}</div></div>`}
+function play(g){G=g;app.innerHTML=`<div class="bar"><a class="rnd" href="#" aria-label="मेनू">←</a><h2>${g.t}</h2><button class="rnd" id="sp" type="button" aria-label="सवाल फिर से सुनो">${SPK}</button><a class="bmini" href="#badges" aria-label="मेरे बैज">🏅 ${S.badges.length}</a></div><div class="stage"></div>`;
+  $('#sp').onclick=()=>{unlock();G.speak()};track('game_start',{game:g.id});start()}
+function route(){gen++;hush();cur=null;busy=false;$('.toast')?.remove();const id=location.hash.slice(1);if(GAMES[id])play(GAMES[id]);else if(id==='badges')badges();else menu();scrollTo(0,0);if(queue.length)showBadge()}
+addEventListener('hashchange',route);route();
+}
+</script></body></html>
