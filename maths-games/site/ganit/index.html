@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#34c6f4">
+<title>PadhaiPal गणित</title>
+<script src="../config.js"></script>
+<script src="../analytics.js"></script>
+<meta name="claude:search" content="PadhaiPal Ganit, Hindi maths mini-games for Grade 1 with a coin theme. A frog hops along a number line, a train and a monkey ladder put numbers in order, a piggy bank adds, balloons subtract, a car race mixes both, and coin bags and friends teach multiplication and division. First-try right answers earn rupees to spend in a shop. Bright blue and yellow look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#34c6f4;--blue-d:#1a9fd0;--mango:#ffb703;--mango-d:#e07b00;--leaf:#43a047;--ink:#1d3557;--bg:#eaf8fe;--red:#e63946;--wood:#8d6e63;--weave:#a0522d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:'Baloo 2',system-ui,sans-serif;background:var(--bg);color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+#app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+
+/* ---------- menu ---------- */
+.top{background:var(--blue);color:#fff;padding:16px 16px 20px;border-radius:0 0 26px 26px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.top h1{margin:0;font-size:32px;line-height:1.1}
+.top p{margin:0;font-size:18px;opacity:.95}
+.group{padding:4px 14px 0}
+.group h2{font-size:19px;margin:14px 4px 8px;color:var(--blue-d)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#fff;border-radius:18px;padding:12px 8px;text-align:center;box-shadow:0 4px 0 #cfe9f5;display:flex;flex-direction:column;align-items:center;color:var(--ink);text-decoration:none}
+.card .e{font-size:40px;line-height:1.25}
+.card b{font-size:20px;line-height:1.2}
+.card small{font-size:14px;opacity:.7;line-height:1.2}
+.card:active{transform:translateY(3px);box-shadow:0 1px 0 #cfe9f5}
+.card.shopc{background:#fff8e1;box-shadow:0 4px 0 #f3d9a4}
+
+/* ---------- shell ---------- */
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--blue);color:#fff;position:sticky;top:0;z-index:5}
+.bar .btn{background:rgba(255,255,255,.25);color:#fff;width:44px;height:44px;border-radius:50%;font-size:22px;display:grid;place-items:center;text-decoration:none;flex:none}
+.bar .t{flex:1;font-weight:800;font-size:19px;line-height:1.1}
+.wchip{display:flex;align-items:center;gap:5px;background:#fff;color:var(--ink);border-radius:22px;padding:3px 12px 3px 4px;font-weight:800;font-size:19px;text-decoration:none;flex:none}
+.wchip.big{font-size:24px;padding:4px 16px 4px 6px}
+.wchip.bump{animation:bump .45s}
+@keyframes bump{40%{transform:scale(1.3)}}
+.stage{flex:1;padding:10px 12px 28px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.gs{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
+.prog{display:flex;gap:7px}
+.prog i{width:13px;height:13px;border-radius:50%;background:#cfe3ec;transition:.3s}
+.prog i.on{background:var(--mango);transform:scale(1.2)}
+.q{font-size:23px;font-weight:700;text-align:center;line-height:1.25}
+.q small{font-size:17px;font-weight:600;opacity:.75}
+.q.sub{font-size:20px;color:var(--blue-d)}
+.q.eq{font-size:40px;font-weight:800;letter-spacing:1px}
+.hint{font-size:20px;font-weight:700;background:#fff;border-radius:14px;padding:4px 14px;display:flex;align-items:center;gap:8px}
+.sum{font-size:22px;min-height:32px}
+.sum b{font-size:28px}
+.ow{min-height:78px;display:flex;justify-content:center;width:100%}
+.opts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.opt{min-width:84px;height:72px;padding:0 14px;border-radius:18px;background:#fff;font-size:34px;font-weight:800;color:var(--ink);box-shadow:0 4px 0 #bcdbe8}
+a.opt{display:inline-grid;place-items:center;text-decoration:none}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 #bcdbe8}
+.opt.good{background:var(--leaf);color:#fff;box-shadow:0 4px 0 #2e7d32}
+.opt.wide{font-size:22px;height:58px;min-width:140px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pop-in{animation:popin .35s}
+@keyframes popin{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.start{text-align:center;margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.start .e{font-size:96px;line-height:1.1}
+.start p{margin:0;font-size:19px;opacity:.8}
+.start .earn{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:700;margin:6px 0 14px}
+.done{text-align:center;margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.done .big{font-size:64px;line-height:1.1}
+#toast{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%) scale(.5);background:var(--leaf);color:#fff;font-size:34px;font-weight:800;padding:8px 28px;border-radius:30px;opacity:0;pointer-events:none;transition:.25s;z-index:20;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* ---------- replay button, race, confetti ---------- */
+.topline{width:100%;max-width:460px;display:flex;align-items:center;gap:10px;min-height:44px}
+.slot{flex:1}
+.spk{background:var(--mango);color:var(--ink);font-size:19px;font-weight:800;border-radius:24px;padding:6px 16px;box-shadow:0 4px 0 var(--mango-d);flex:none}
+.spk:active{transform:translateY(3px);box-shadow:0 1px 0 var(--mango-d)}
+.spk.off{visibility:hidden}
+.content{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
+.track{width:100%;max-width:460px;display:flex;flex-direction:column;gap:6px;background:#7cb342;padding:8px;border-radius:16px}
+.lane{position:relative;height:56px;background:#4b5563 linear-gradient(#fff,#fff) 0 50%/100% 0;background-image:repeating-linear-gradient(90deg,#fff 0 18px,transparent 18px 38px);background-size:100% 3px;background-position:0 50%;background-repeat:no-repeat;border-radius:8px;overflow:hidden}
+.lane.me{background-color:#334155;box-shadow:inset 0 0 0 3px var(--mango-d)}
+.lane::after{content:'';position:absolute;right:6px;top:0;bottom:0;width:12px;background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/12px 12px}
+.lname{position:absolute;left:6px;top:1px;font-size:12px;font-weight:800;color:#fff}
+.runner{position:absolute;bottom:3px;width:50px;text-align:center;font-size:40px;line-height:1;transform:scaleX(-1)}
+.runner.run{animation:runbob .25s infinite alternate}
+@keyframes runbob{to{transform:scaleX(-1) translateY(-2px)}}
+.runner.trip{animation:spin .7s 2 linear}
+@keyframes spin{to{transform:scaleX(-1) rotate(-360deg)}}
+.runner.trip::after{content:'💫';position:absolute;left:4px;top:-10px;font-size:22px}
+.medal{position:absolute;right:24px;top:10px;font-size:30px}
+.rq{min-height:56px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:15}
+.confetti span{position:absolute;top:-40px;font-size:28px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.done .bag .b{box-shadow:none}
+
+/* ---------- money ---------- */
+.coin{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,#ffc107 60%,#d39e00);border:2px solid #b8860b;font-size:12px;font-weight:800;display:inline-grid;place-items:center;color:#6d4c00;padding:0;flex:none;transition:.4s}
+.coin.sm{width:26px;height:26px;font-size:13px}
+.coin.fly{position:fixed;z-index:30;transition:left .7s cubic-bezier(.4,-.3,.6,1),top .7s cubic-bezier(.4,-.3,.6,1),transform .7s}
+.coin.paid{opacity:.25;position:relative}
+.coin.paid::after{content:'✕';position:absolute;inset:0;display:grid;place-items:center;color:var(--red);font-size:24px}
+.note{width:62px;height:34px;background:linear-gradient(135deg,#c8e6c9,#81c784);border:2px solid #2e7d32;border-radius:5px;font-weight:800;font-size:15px;display:inline-grid;place-items:center;color:#1b5e20;padding:0;flex:none;box-shadow:0 3px 0 #2e7d32}
+.money{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.purse{background:#fff;border-radius:16px;padding:8px 12px 12px;width:100%;max-width:460px;text-align:center;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 0 #cfe9f5}
+.purse .lbl{font-size:18px;font-weight:700}
+
+/* ---------- number line ---------- */
+.stepb{display:flex;align-items:center;gap:10px}
+.stepb .n{background:var(--mango);font-size:40px;font-weight:800;line-height:1;width:80px;height:80px;border-radius:50%;display:grid;place-items:center;box-shadow:0 5px 0 var(--mango-d)}
+.stepb .l{font-size:22px;font-weight:700;line-height:1.2}
+.card:only-child{grid-column:1/-1}
+@media (max-height:420px){.stepb .n{width:52px;height:52px;font-size:26px}.content{gap:6px}.pig{font-size:96px}}
+.nlw{width:calc(100% + 24px);margin:0 -12px;overflow-x:auto;overflow-y:hidden;background:linear-gradient(#dff5ff 0 46%,#8adbf8 46%,#34c6f4);border-radius:18px;scrollbar-width:none;touch-action:pan-x}
+.nlw::-webkit-scrollbar{display:none}
+.nl{position:relative;height:200px}
+.nl::after{content:'';position:absolute;left:0;right:0;top:168px;height:4px;background:#0d6e94}
+.tk{position:absolute;top:104px;height:78px;padding:0;background:none;display:flex;flex-direction:column;align-items:center}
+.tk b{width:calc(100% - 3px);max-width:46px;height:50px;border-radius:12px;display:grid;place-items:center;font-size:var(--fs);font-weight:800;line-height:1;background:#b9c6cd;color:#5d6d76;border-bottom:4px solid #93a3ab}
+.tk::after{content:'';width:3px;height:14px;background:#0d6e94;margin-top:8px}
+.tk.past b{background:#e6f4fa;color:#7d98a5;border-color:#c5dde8}
+.tk.land b{background:#66bb6a;color:#fff;border-color:#2e7d32}
+.tk.bad b{background:var(--red);color:#fff;border-color:#9b1c28;transform:rotate(28deg) translateY(10px);transition:.3s}
+.arc{position:absolute;top:34px;height:44px;border:4px solid var(--mango-d);border-bottom:none;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none}
+.arc span{position:absolute;top:-28px;left:50%;transform:translateX(-50%);font-weight:800;font-size:19px;color:var(--mango-d)}
+.frg{position:absolute;top:66px;width:44px;margin-left:-22px;text-align:center;font-size:36px;line-height:1;pointer-events:none;z-index:3}
+.lv{display:flex;gap:5px;flex-wrap:wrap}.lv i{font-style:normal;min-width:24px;height:24px;border-radius:12px;background:#cfe3ec;font-size:14px;font-weight:800;display:grid;place-items:center;color:#6d8794}.lv i.on{background:var(--leaf);color:#fff}.lv i.now{background:var(--mango);color:var(--ink)}
+
+/* ---------- piggy bank ---------- */
+.pig{position:relative;font-size:min(42vw,170px);line-height:1;height:1.05em}
+.pig .in{position:absolute;left:46%;top:56%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;font-size:34px;font-weight:800;padding:2px 14px;line-height:1.1;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.pig.gulp{animation:bump .3s}
+.hand{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:58px}
+.hand .coin,.bagc .coin,.kid .coin{animation:popin .3s}
+.hand .coin{width:50px;height:50px;font-size:18px}
+/* ---------- coin bags, sharing ---------- */
+.bagr{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.bagc{width:98px;min-height:98px;border-radius:18px;background:#fff;box-shadow:0 4px 0 #cfe9f5;display:flex;flex-wrap:wrap;gap:3px;align-content:center;justify-content:center;padding:7px;font-size:62px;line-height:1}
+.bagc .coin{width:25px;height:25px;font-size:11px}
+.kids{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
+.kid{flex:1 1 86px;max-width:120px;background:#fff;border-radius:18px;box-shadow:0 4px 0 #cfe9f5;padding:6px 5px 8px;font-size:46px;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:128px}
+.kid:active{transform:translateY(3px)}
+.kid div{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}.kid .coin{width:26px;height:26px;font-size:11px}
+.heap{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;background:#fff8e1;border-radius:16px;padding:10px;width:100%;max-width:400px;min-height:54px}
+.prog i.half{background:#9fd3a5}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- train ---------- */
+.dir{font-size:28px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:0 16px}
+.dir small{font-size:18px}.dir big{font-size:38px}
+.train{width:100%;overflow:hidden;padding:6px 0 0}
+.cars{display:flex;align-items:flex-end;gap:4px;transition:transform 1.6s ease-in}
+.train.go .cars{transform:translateX(-140%)}
+.engine{font-size:54px;line-height:1;flex:none}
+.car{flex:1;max-width:66px;height:54px;border-radius:10px 10px 6px 6px;background:var(--mango);display:grid;place-items:center;font-size:clamp(18px,5.5vw,26px);font-weight:800;border-bottom:7px solid #5d4037}
+.car.empty{background:transparent;border:3px dashed #9fb3c2;border-bottom:7px solid #c9d6de}
+.rail{height:6px;background:var(--wood);border-radius:3px;margin-top:3px}
+.yard{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:380px}
+.carb{background:var(--mango);box-shadow:0 4px 0 var(--mango-d);min-width:76px;height:64px;font-size:30px}
+
+/* ---------- ladder ---------- */
+.ladder{display:flex;flex-direction:column;align-items:center}
+.lrow{display:flex;align-items:center;gap:6px}
+.mk{width:44px;height:46px;font-size:34px;line-height:46px;text-align:center}
+.lrow.slim .mk{height:40px;line-height:40px}
+.lend{width:140px;height:40px}
+.lyard .carb{min-width:62px;height:58px;font-size:26px}
+.rung{width:140px;height:46px}
+.rung{border-left:9px solid var(--wood);border-right:9px solid var(--wood);position:relative;display:grid;place-items:center}
+.rung::before{content:'';position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;background:#a1887f}
+.rung span{position:relative;background:var(--mango);border-radius:14px;padding:0 12px;font-size:25px;font-weight:800;min-width:50px;text-align:center}
+.ltop,.lground{display:grid;place-items:center;font-size:40px;line-height:1}
+.lground{border-top:6px solid #7cb342}
+
+/* ---------- balloons ---------- */
+.sky{display:flex;flex-wrap:wrap;gap:16px 12px;justify-content:center;padding:8px 0 34px;max-width:380px;min-height:120px}
+.bal{width:54px;height:66px;border-radius:50%;background:hsl(var(--h) 85% 60%);position:relative;box-shadow:inset -7px -9px 0 rgba(0,0,0,.13);animation:bob 2.4s ease-in-out infinite alternate;animation-delay:var(--d);padding:0}
+.bal::after{content:'';position:absolute;left:50%;top:100%;width:2px;height:28px;background:#9aa}
+.bal.popped{animation:burst .25s forwards;pointer-events:none}
+@keyframes bob{to{transform:translateY(-9px)}}
+@keyframes burst{to{transform:scale(1.7);opacity:0}}
+
+/* ---------- shop ---------- */
+.shopfront{width:100%;max-width:460px;background:#fff8e1;border:4px solid #6d4c41;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 #d7c3a5}
+.awning{height:34px;background:repeating-linear-gradient(90deg,var(--red) 0 32px,#fff 32px 64px);position:relative}
+.awning::after{content:'';position:absolute;left:0;right:0;bottom:-10px;height:12px;background:radial-gradient(circle at 16px 0,var(--red) 11px,transparent 12px) 0 0/64px 12px repeat-x,radial-gradient(circle at 48px 0,#fff 11px,transparent 12px) 0 0/64px 12px repeat-x}
+.sign{text-align:center;font-size:24px;font-weight:800;background:#6d4c41;color:#ffe082;margin:18px auto 8px;width:max-content;padding:0 22px;border-radius:10px;border:3px solid #4e342e}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);row-gap:12px;padding:6px 8px 14px}
+.it{background:none;display:flex;flex-direction:column;align-items:center;padding:2px 0 0;border-bottom:9px solid #a1887f}
+.it .e{font-size:clamp(34px,10vw,46px);line-height:1.1}
+.tag{background:var(--mango);border-radius:10px;padding:0 9px;font-weight:800;font-size:17px;margin-bottom:4px;border:2px solid var(--mango-d)}
+.it.cant{opacity:.45}
+.it.cant .tag{background:#ddd;border-color:#bbb}
+.bigitem{font-size:84px;line-height:1;display:flex;flex-direction:column;align-items:center}
+.bigitem .tag{font-size:26px}
+.bigitem.sm{font-size:60px}
+.tray{min-height:62px;border:3px dashed #b0bec5;border-radius:14px;width:100%;max-width:320px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;padding:6px;color:#78909c;font-size:18px;font-weight:700;background:#fff}
+.deal{display:flex;align-items:center;gap:18px}
+.frame{display:grid;grid-template-columns:repeat(5,32px);gap:5px;justify-content:center}
+.hintbox{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;min-height:10px}
+.bagfx{position:relative;font-size:100px;line-height:1;height:120px}
+.bagfx .e{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:50px;animation:drop 1s ease-in forwards}
+@keyframes drop{0%{top:-60px;opacity:1}70%{top:30px;opacity:1}100%{top:40px;opacity:0;transform:translateX(-50%) scale(.4)}}
+.bag{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:440px}
+.bag .b{background:#fff;border-radius:14px;padding:6px 2px;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;box-shadow:0 3px 0 #cfe9f5}
+.bag .b .e{font-size:42px;line-height:1.1}
+.bag .b small{font-size:14px;font-weight:700}
+.bag .b .n{position:absolute;top:-6px;right:-4px;background:var(--mango-d);color:#fff;border-radius:12px;padding:0 7px;font-weight:800;font-size:15px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<script>
+// ---------- Hindi number names 0–100 ----------
+const NAMES=['शून्य','एक','दो','तीन','चार','पाँच','छह','सात','आठ','नौ','दस',
+'ग्यारह','बारह','तेरह','चौदह','पंद्रह','सोलह','सत्रह','अठारह','उन्नीस','बीस',
+'इक्कीस','बाईस','तेईस','चौबीस','पच्चीस','छब्बीस','सत्ताईस','अट्ठाईस','उनतीस','तीस',
+'इकतीस','बत्तीस','तैंतीस','चौंतीस','पैंतीस','छत्तीस','सैंतीस','अड़तीस','उनतालीस','चालीस',
+'इकतालीस','बयालीस','तैंतालीस','चवालीस','पैंतालीस','छियालीस','सैंतालीस','अड़तालीस','उनचास','पचास',
+'इक्यावन','बावन','तिरपन','चौवन','पचपन','छप्पन','सत्तावन','अट्ठावन','उनसठ','साठ',
+'इकसठ','बासठ','तिरसठ','चौंसठ','पैंसठ','छियासठ','सड़सठ','अड़सठ','उनहत्तर','सत्तर',
+'इकहत्तर','बहत्तर','तिहत्तर','चौहत्तर','पचहत्तर','छिहत्तर','सतहत्तर','अठहत्तर','उन्यासी','अस्सी',
+'इक्यासी','बयासी','तिरासी','चौरासी','पचासी','छियासी','सत्तासी','अट्ठासी','नवासी','नब्बे',
+'इक्यानवे','बानवे','तिरानवे','चौरानवे','पचानवे','छियानवे','सत्तानवे','अट्ठानवे','निन्यानवे','सौ'];
+const PRAISE=['शाबाश!','बहुत बढ़िया!','वाह!','सही जवाब!','कमाल है!'];
+const ROUNDS=5;
+
+// ---------- saved progress (this device only) ----------
+const KEY='padhaipal_maths_v1';
+const S={coins:0,bag:{},hopLv:1};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+// ---------- helpers ----------
+const $=(s,r=document)=>r.querySelector(s);
+const h=html=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild};
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const distinct=(k,lo,hi)=>{const s=new Set();while(s.size<k)s.add(R(lo,hi));return[...s]};
+function choices(c,cands,lo,hi,n=3){const s=new Set([c]);for(const x of cands){if(s.size>=n)break;if(x>=lo&&x<=hi)s.add(x)}let g=0;while(s.size<n&&g++<300){const x=c+R(-6,6);if(x>=lo&&x<=hi)s.add(x)}return shuffle([...s])}
+const rup=n=>n===1?'रुपया':'रुपये';
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+let GEN=0; // bumps on every screen change so old timers do nothing
+function later(fn,ms){const g=GEN;setTimeout(()=>{if(g===GEN)fn()},ms)}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.tm);toast.tm=setTimeout(()=>el.classList.remove('show'),1100)}
+// Analytics hook: picks up PostHog automatically if the page loads it.
+function track(ev,props){window.ppTrack&&window.ppTrack(ev,props)}
+function askOpts(box,vals,correct,ok,bad,wrong){box.innerHTML='';const w=h('<div class="opts"></div>');let done=false;
+  vals.forEach(v=>{const b=h(`<button class="opt">${v}</button>`);
+    b.onclick=()=>{if(done)return;if(v===correct){done=true;b.classList.add('good');ok(b)}else{wrong(b);bad&&bad(v)}};w.append(b)});box.append(w)}
+
+// ---------- visuals ----------
+const coinsHTML=(n,cls='')=>`<button class="coin ${cls}">₹1</button>`.repeat(n);
+const money=(n,noteCls='',coinCls='')=>`<div class="money">${`<button class="note ${noteCls}">₹10</button>`.repeat(Math.floor(n/10))}${coinsHTML(n%10,coinCls)}</div>`;
+const walletChip=(cls='')=>`<a class="wchip ${cls}" href="#bag" aria-label="मेरे पैसे"><span class="coin sm">₹</span><b>${S.coins}</b></a>`;
+function refreshWallet(){document.querySelectorAll('.wchip b').forEach(e=>e.textContent=S.coins)}
+
+// ---------- audio: Hindi speech + little sound effects ----------
+let hiVoice=null,actx=null;
+function loadVoice(){try{const vs=speechSynthesis.getVoices();hiVoice=vs.find(v=>/^hi[-_]IN/i.test(v.lang))||vs.find(v=>/^hi/i.test(v.lang))||null}catch(e){}}
+if('speechSynthesis' in window){loadVoice();speechSynthesis.onvoiceschanged=loadVoice}
+function ttsSay(text){return new Promise(res=>{let d=false;const f=()=>{if(!d){d=true;res()}};try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';if(hiVoice)u.voice=hiVoice;u.rate=.85;u.onend=f;u.onerror=f;setTimeout(f,700+text.length*110);speechSynthesis.speak(u)}catch(e){f()}})}
+const ctxA=()=>{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();return actx};
+// Recorded clips (audio/<id>.mp3). A sentence is matched word-by-word against the clip texts,
+// longest phrase first, and the clips are played back-to-back. Anything not covered → phone voice.
+const CLIPS={"n1": "एक", "n2": "दो", "n3": "तीन", "n4": "चार", "n5": "पाँच", "n6": "छह", "n7": "सात", "n8": "आठ", "n9": "नौ", "n10": "दस", "n11": "ग्यारह", "n12": "बारह", "n13": "तेरह", "n14": "चौदह", "n15": "पंद्रह", "n16": "सोलह", "n17": "सत्रह", "n18": "अठारह", "n19": "उन्नीस", "n20": "बीस", "n21": "इक्कीस", "n22": "बाईस", "n23": "तेईस", "n24": "चौबीस", "n25": "पच्चीस", "n26": "छब्बीस", "n27": "सत्ताईस", "n28": "अट्ठाईस", "n29": "उनतीस", "n30": "तीस", "n31": "इकतीस", "n32": "बत्तीस", "n33": "तैंतीस", "n34": "चौंतीस", "n35": "पैंतीस", "n36": "छत्तीस", "n37": "सैंतीस", "n38": "अड़तीस", "n39": "उनतालीस", "n40": "चालीस", "n41": "इकतालीस", "n42": "बयालीस", "n43": "तैंतालीस", "n44": "चवालीस", "n45": "पैंतालीस", "n46": "छियालीस", "n47": "सैंतालीस", "n48": "अड़तालीस", "n49": "उनचास", "n50": "पचास", "n51": "इक्यावन", "n52": "बावन", "n53": "तिरपन", "n54": "चौवन", "n55": "पचपन", "n56": "छप्पन", "n57": "सत्तावन", "n58": "अट्ठावन", "n59": "उनसठ", "n60": "साठ", "n61": "इकसठ", "n62": "बासठ", "n63": "तिरसठ", "n64": "चौंसठ", "n65": "पैंसठ", "n66": "छियासठ", "n67": "सड़सठ", "n68": "अड़सठ", "n69": "उनहत्तर", "n70": "सत्तर", "n71": "इकहत्तर", "n72": "बहत्तर", "n73": "तिहत्तर", "n74": "चौहत्तर", "n75": "पचहत्तर", "n76": "छिहत्तर", "n77": "सतहत्तर", "n78": "अठहत्तर", "n79": "उन्यासी", "n80": "अस्सी", "n81": "इक्यासी", "n82": "बयासी", "n83": "तिरासी", "n84": "चौरासी", "n85": "पचासी", "n86": "छियासी", "n87": "सत्तासी", "n88": "अट्ठासी", "n89": "नवासी", "n90": "नब्बे", "n91": "इक्यानवे", "n92": "बानवे", "n93": "तिरानवे", "n94": "चौरानवे", "n95": "पचानवे", "n96": "छियानवे", "n97": "सत्तानवे", "n98": "अट्ठानवे", "n99": "निन्यानवे", "n100": "सौ", "item_aam": "आम", "item_kela": "केला", "item_toffee": "टॉफ़ी", "item_seb": "सेब", "item_biscuit": "बिस्कुट", "item_pencil": "पेंसिल", "item_gubbara": "गुब्बारा", "item_icecream": "आइसक्रीम", "item_gend": "गेंद", "item_patang": "पतंग", "item_gaadi": "गाड़ी", "item_kitaab": "किताब", "w_aur": "और", "w_mein_se": "में से", "w_gaye": "गए", "w_diye": "दिए", "w_bache": "बचे", "w_hai": "है", "w_ka": "का", "w_ki": "की", "w_rupaya": "रुपया", "w_rupaye": "रुपये", "w_gubbare_hain": "गुब्बारे हैं", "w_phodo": "फोड़ो", "w_banao": "बनाओ", "w_hue": "हुए", "w_chahiye": "चाहिए", "w_tumne": "तुमने", "w_wapas_mile": "वापस मिले", "w_thaile_mein": "तुम्हारे थैले में!", "w_ki_chhalang": "की छलांग", "w_cheezein_kharidin": "चीज़ें खरीदीं", "w_aage": "आगे?", "q_chhote_se_bada": "छोटे से बड़ा लगाओ", "q_bade_se_chhota": "बड़े से छोटा लगाओ", "q_ladder_up": "छोटे से बड़ा, बंदर को ऊपर चढ़ाओ", "q_ladder_down": "बड़े से छोटा, बंदर को नीचे उतारो", "q_ab_kitne_bache": "अब कितने बचे?", "q_kya_kharidoge": "क्या खरीदोगे?", "q_paise_do": "पैसे दो", "q_aur_paise_do": "और पैसे दो", "q_aur_paise_kamao": "और पैसे कमाओ!", "q_wapas_milenge": "कितने रुपये वापस मिलेंगे?", "h_phir_se_koshish": "फिर से कोशिश करो", "h_phir_se_dekho": "फिर से देखो", "h_phir_se_socho": "फिर से सोचो", "h_sabse_chhota": "सबसे छोटा कौन सा है?", "h_sabse_bada": "सबसे बड़ा कौन सा है?", "h_bas_gino": "बस! अब बचे हुए गिनो", "h_thaila_khali": "थैला खाली है", "h_ek_cheez": "तुमने एक चीज़ खरीदी", "p_shabash": "शाबाश!", "p_bahut_badhiya": "बहुत बढ़िया!", "p_wah": "वाह!", "p_sahi_jawab": "सही जवाब!", "p_kamaal": "कमाल है!", "p_game_done": "शाबाश! तुमने पाँच रुपये कमाए!", "blocks_sum_1_1": "एक और एक, दो हुए", "blocks_sum_1_2": "एक और दो, तीन हुए", "blocks_sum_1_3": "एक और तीन, चार हुए", "blocks_sum_1_4": "एक और चार, पाँच हुए", "blocks_sum_1_5": "एक और पाँच, छह हुए", "blocks_sum_1_6": "एक और छह, सात हुए", "blocks_sum_1_7": "एक और सात, आठ हुए", "blocks_sum_1_8": "एक और आठ, नौ हुए", "blocks_sum_1_9": "एक और नौ, दस हुए", "blocks_sum_2_1": "दो और एक, तीन हुए", "blocks_sum_2_2": "दो और दो, चार हुए", "blocks_sum_2_3": "दो और तीन, पाँच हुए", "blocks_sum_2_4": "दो और चार, छह हुए", "blocks_sum_2_5": "दो और पाँच, सात हुए", "blocks_sum_2_6": "दो और छह, आठ हुए", "blocks_sum_2_7": "दो और सात, नौ हुए", "blocks_sum_2_8": "दो और आठ, दस हुए", "blocks_sum_2_9": "दो और नौ, ग्यारह हुए", "blocks_sum_3_1": "तीन और एक, चार हुए", "blocks_sum_3_2": "तीन और दो, पाँच हुए", "blocks_sum_3_3": "तीन और तीन, छह हुए", "blocks_sum_3_4": "तीन और चार, सात हुए", "blocks_sum_3_5": "तीन और पाँच, आठ हुए", "blocks_sum_3_6": "तीन और छह, नौ हुए", "blocks_sum_3_7": "तीन और सात, दस हुए", "blocks_sum_3_8": "तीन और आठ, ग्यारह हुए", "blocks_sum_3_9": "तीन और नौ, बारह हुए", "blocks_sum_4_1": "चार और एक, पाँच हुए", "blocks_sum_4_2": "चार और दो, छह हुए", "blocks_sum_4_3": "चार और तीन, सात हुए", "blocks_sum_4_4": "चार और चार, आठ हुए", "blocks_sum_4_5": "चार और पाँच, नौ हुए", "blocks_sum_4_6": "चार और छह, दस हुए", "blocks_sum_4_7": "चार और सात, ग्यारह हुए", "blocks_sum_4_8": "चार और आठ, बारह हुए", "blocks_sum_4_9": "चार और नौ, तेरह हुए", "blocks_sum_5_1": "पाँच और एक, छह हुए", "blocks_sum_5_2": "पाँच और दो, सात हुए", "blocks_sum_5_3": "पाँच और तीन, आठ हुए", "blocks_sum_5_4": "पाँच और चार, नौ हुए", "blocks_sum_5_5": "पाँच और पाँच, दस हुए", "blocks_sum_5_6": "पाँच और छह, ग्यारह हुए", "blocks_sum_5_7": "पाँच और सात, बारह हुए", "blocks_sum_5_8": "पाँच और आठ, तेरह हुए", "blocks_sum_5_9": "पाँच और नौ, चौदह हुए", "blocks_sum_6_1": "छह और एक, सात हुए", "blocks_sum_6_2": "छह और दो, आठ हुए", "blocks_sum_6_3": "छह और तीन, नौ हुए", "blocks_sum_6_4": "छह और चार, दस हुए", "blocks_sum_6_5": "छह और पाँच, ग्यारह हुए", "blocks_sum_6_6": "छह और छह, बारह हुए", "blocks_sum_6_7": "छह और सात, तेरह हुए", "blocks_sum_6_8": "छह और आठ, चौदह हुए", "blocks_sum_6_9": "छह और नौ, पंद्रह हुए", "blocks_sum_7_1": "सात और एक, आठ हुए", "blocks_sum_7_2": "सात और दो, नौ हुए", "blocks_sum_7_3": "सात और तीन, दस हुए", "blocks_sum_7_4": "सात और चार, ग्यारह हुए", "blocks_sum_7_5": "सात और पाँच, बारह हुए", "blocks_sum_7_6": "सात और छह, तेरह हुए", "blocks_sum_7_7": "सात और सात, चौदह हुए", "blocks_sum_7_8": "सात और आठ, पंद्रह हुए", "blocks_sum_7_9": "सात और नौ, सोलह हुए", "blocks_sum_8_1": "आठ और एक, नौ हुए", "blocks_sum_8_2": "आठ और दो, दस हुए", "blocks_sum_8_3": "आठ और तीन, ग्यारह हुए", "blocks_sum_8_4": "आठ और चार, बारह हुए", "blocks_sum_8_5": "आठ और पाँच, तेरह हुए", "blocks_sum_8_6": "आठ और छह, चौदह हुए", "blocks_sum_8_7": "आठ और सात, पंद्रह हुए", "blocks_sum_8_8": "आठ और आठ, सोलह हुए", "blocks_sum_8_9": "आठ और नौ, सत्रह हुए", "blocks_sum_9_1": "नौ और एक, दस हुए", "blocks_sum_9_2": "नौ और दो, ग्यारह हुए", "blocks_sum_9_3": "नौ और तीन, बारह हुए", "blocks_sum_9_4": "नौ और चार, तेरह हुए", "blocks_sum_9_5": "नौ और पाँच, चौदह हुए", "blocks_sum_9_6": "नौ और छह, पंद्रह हुए", "blocks_sum_9_7": "नौ और सात, सोलह हुए", "blocks_sum_9_8": "नौ और आठ, सत्रह हुए", "blocks_sum_9_9": "नौ और नौ, अठारह हुए", "bal_have_3": "तीन गुब्बारे हैं", "bal_win_3_1": "तीन में से एक गए, बचे दो!", "bal_win_3_2": "तीन में से दो गए, बचे एक!", "bal_have_4": "चार गुब्बारे हैं", "bal_win_4_1": "चार में से एक गए, बचे तीन!", "bal_win_4_2": "चार में से दो गए, बचे दो!", "bal_win_4_3": "चार में से तीन गए, बचे एक!", "bal_have_5": "पाँच गुब्बारे हैं", "bal_win_5_1": "पाँच में से एक गए, बचे चार!", "bal_win_5_2": "पाँच में से दो गए, बचे तीन!", "bal_win_5_3": "पाँच में से तीन गए, बचे दो!", "bal_win_5_4": "पाँच में से चार गए, बचे एक!", "bal_have_6": "छह गुब्बारे हैं", "bal_win_6_1": "छह में से एक गए, बचे पाँच!", "bal_win_6_2": "छह में से दो गए, बचे चार!", "bal_win_6_3": "छह में से तीन गए, बचे तीन!", "bal_win_6_4": "छह में से चार गए, बचे दो!", "bal_win_6_5": "छह में से पाँच गए, बचे एक!", "bal_have_7": "सात गुब्बारे हैं", "bal_win_7_1": "सात में से एक गए, बचे छह!", "bal_win_7_2": "सात में से दो गए, बचे पाँच!", "bal_win_7_3": "सात में से तीन गए, बचे चार!", "bal_win_7_4": "सात में से चार गए, बचे तीन!", "bal_win_7_5": "सात में से पाँच गए, बचे दो!", "bal_win_7_6": "सात में से छह गए, बचे एक!", "bal_have_8": "आठ गुब्बारे हैं", "bal_win_8_1": "आठ में से एक गए, बचे सात!", "bal_win_8_2": "आठ में से दो गए, बचे छह!", "bal_win_8_3": "आठ में से तीन गए, बचे पाँच!", "bal_win_8_4": "आठ में से चार गए, बचे चार!", "bal_win_8_5": "आठ में से पाँच गए, बचे तीन!", "bal_win_8_6": "आठ में से छह गए, बचे दो!", "bal_win_8_7": "आठ में से सात गए, बचे एक!", "bal_have_9": "नौ गुब्बारे हैं", "bal_win_9_1": "नौ में से एक गए, बचे आठ!", "bal_win_9_2": "नौ में से दो गए, बचे सात!", "bal_win_9_3": "नौ में से तीन गए, बचे छह!", "bal_win_9_4": "नौ में से चार गए, बचे पाँच!", "bal_win_9_5": "नौ में से पाँच गए, बचे चार!", "bal_win_9_6": "नौ में से छह गए, बचे तीन!", "bal_win_9_7": "नौ में से सात गए, बचे दो!", "bal_win_9_8": "नौ में से आठ गए, बचे एक!", "bal_pop_1": "एक फोड़ो", "bal_pop_2": "दो फोड़ो", "bal_pop_3": "तीन फोड़ो", "bal_pop_4": "चार फोड़ो", "bal_pop_5": "पाँच फोड़ो", "bal_pop_6": "छह फोड़ो", "bal_pop_7": "सात फोड़ो", "bal_pop_8": "आठ फोड़ो", "race_add_1_1": "एक और एक?", "race_add_1_2": "एक और दो?", "race_add_1_3": "एक और तीन?", "race_add_1_4": "एक और चार?", "race_add_1_5": "एक और पाँच?", "race_add_1_6": "एक और छह?", "race_add_1_7": "एक और सात?", "race_add_1_8": "एक और आठ?", "race_add_2_1": "दो और एक?", "race_add_2_2": "दो और दो?", "race_add_2_3": "दो और तीन?", "race_add_2_4": "दो और चार?", "race_add_2_5": "दो और पाँच?", "race_add_2_6": "दो और छह?", "race_add_2_7": "दो और सात?", "race_add_3_1": "तीन और एक?", "race_add_3_2": "तीन और दो?", "race_add_3_3": "तीन और तीन?", "race_add_3_4": "तीन और चार?", "race_add_3_5": "तीन और पाँच?", "race_add_3_6": "तीन और छह?", "race_add_4_1": "चार और एक?", "race_add_4_2": "चार और दो?", "race_add_4_3": "चार और तीन?", "race_add_4_4": "चार और चार?", "race_add_4_5": "चार और पाँच?", "race_add_5_1": "पाँच और एक?", "race_add_5_2": "पाँच और दो?", "race_add_5_3": "पाँच और तीन?", "race_add_5_4": "पाँच और चार?", "race_add_6_1": "छह और एक?", "race_add_6_2": "छह और दो?", "race_add_6_3": "छह और तीन?", "race_add_7_1": "सात और एक?", "race_add_7_2": "सात और दो?", "race_add_8_1": "आठ और एक?", "race_sub_2_1": "दो में से एक?", "race_sub_3_1": "तीन में से एक?", "race_sub_3_2": "तीन में से दो?", "race_sub_4_1": "चार में से एक?", "race_sub_4_2": "चार में से दो?", "race_sub_4_3": "चार में से तीन?", "race_sub_5_1": "पाँच में से एक?", "race_sub_5_2": "पाँच में से दो?", "race_sub_5_3": "पाँच में से तीन?", "race_sub_5_4": "पाँच में से चार?", "race_sub_6_1": "छह में से एक?", "race_sub_6_2": "छह में से दो?", "race_sub_6_3": "छह में से तीन?", "race_sub_6_4": "छह में से चार?", "race_sub_6_5": "छह में से पाँच?", "race_sub_7_1": "सात में से एक?", "race_sub_7_2": "सात में से दो?", "race_sub_7_3": "सात में से तीन?", "race_sub_7_4": "सात में से चार?", "race_sub_7_5": "सात में से पाँच?", "race_sub_7_6": "सात में से छह?", "race_sub_8_1": "आठ में से एक?", "race_sub_8_2": "आठ में से दो?", "race_sub_8_3": "आठ में से तीन?", "race_sub_8_4": "आठ में से चार?", "race_sub_8_5": "आठ में से पाँच?", "race_sub_8_6": "आठ में से छह?", "race_sub_8_7": "आठ में से सात?", "race_sub_9_1": "नौ में से एक?", "race_sub_9_2": "नौ में से दो?", "race_sub_9_3": "नौ में से तीन?", "race_sub_9_4": "नौ में से चार?", "race_sub_9_5": "नौ में से पाँच?", "race_sub_9_6": "नौ में से छह?", "race_sub_9_7": "नौ में से सात?", "race_sub_9_8": "नौ में से आठ?", "race_place_1": "शाबाश! तुम पहले नंबर पर आए!", "race_place_2": "शाबाश! तुम दूसरे नंबर पर आए!", "race_place_3": "शाबाश! तुम तीसरे नंबर पर आए!", "shop_price_aam": "आम दो रुपये का है", "shop_bag_aam": "शाबाश! आम तुम्हारे थैले में!", "shop_price_kela": "केला एक रुपया का है", "shop_bag_kela": "शाबाश! केला तुम्हारे थैले में!", "shop_price_toffee": "टॉफ़ी एक रुपया की है", "shop_bag_toffee": "शाबाश! टॉफ़ी तुम्हारे थैले में!", "shop_price_seb": "सेब तीन रुपये का है", "shop_bag_seb": "शाबाश! सेब तुम्हारे थैले में!", "shop_price_biscuit": "बिस्कुट तीन रुपये का है", "shop_bag_biscuit": "शाबाश! बिस्कुट तुम्हारे थैले में!", "shop_price_pencil": "पेंसिल चार रुपये की है", "shop_bag_pencil": "शाबाश! पेंसिल तुम्हारे थैले में!", "shop_price_gubbara": "गुब्बारा पाँच रुपये का है", "shop_bag_gubbara": "शाबाश! गुब्बारा तुम्हारे थैले में!", "shop_price_icecream": "आइसक्रीम छह रुपये की है", "shop_bag_icecream": "शाबाश! आइसक्रीम तुम्हारे थैले में!", "shop_price_gend": "गेंद सात रुपये की है", "shop_bag_gend": "शाबाश! गेंद तुम्हारे थैले में!", "shop_price_patang": "पतंग आठ रुपये की है", "shop_bag_patang": "शाबाश! पतंग तुम्हारे थैले में!", "shop_price_gaadi": "गाड़ी नौ रुपये की है", "shop_bag_gaadi": "शाबाश! गाड़ी तुम्हारे थैले में!", "shop_price_kitaab": "किताब नौ रुपये की है", "shop_bag_kitaab": "शाबाश! किताब तुम्हारे थैले में!", "shop_need_1": "एक रुपया चाहिए", "shop_back_1": "एक रुपया वापस मिले", "shop_need_2": "दो रुपये चाहिए", "shop_back_2": "दो रुपये वापस मिले", "shop_need_3": "तीन रुपये चाहिए", "shop_back_3": "तीन रुपये वापस मिले", "shop_need_4": "चार रुपये चाहिए", "shop_back_4": "चार रुपये वापस मिले", "shop_need_5": "पाँच रुपये चाहिए", "shop_back_5": "पाँच रुपये वापस मिले", "shop_need_6": "छह रुपये चाहिए", "shop_back_6": "छह रुपये वापस मिले", "shop_need_7": "सात रुपये चाहिए", "shop_back_7": "सात रुपये वापस मिले", "shop_need_8": "आठ रुपये चाहिए", "shop_back_8": "आठ रुपये वापस मिले", "shop_need_9": "नौ रुपये चाहिए", "shop_back_9": "नौ रुपये वापस मिले", "shop_gave_2": "तुमने दो रुपये दिए", "shop_gave_3": "तुमने तीन रुपये दिए", "shop_gave_4": "तुमने चार रुपये दिए", "shop_gave_5": "तुमने पाँच रुपये दिए", "shop_gave_6": "तुमने छह रुपये दिए", "shop_gave_7": "तुमने सात रुपये दिए", "shop_gave_8": "तुमने आठ रुपये दिए", "shop_gave_9": "तुमने नौ रुपये दिए", "shop_gave_10": "तुमने दस रुपये दिए", "shop_all": "वाह! तुमने पूरी दुकान खरीद ली!", "bag_count_2": "तुमने दो चीज़ें खरीदीं", "bag_count_3": "तुमने तीन चीज़ें खरीदीं", "bag_count_4": "तुमने चार चीज़ें खरीदीं", "bag_count_5": "तुमने पाँच चीज़ें खरीदीं", "bag_count_6": "तुमने छह चीज़ें खरीदीं", "bag_count_7": "तुमने सात चीज़ें खरीदीं", "bag_count_8": "तुमने आठ चीज़ें खरीदीं", "bag_count_9": "तुमने नौ चीज़ें खरीदीं", "bag_count_10": "तुमने दस चीज़ें खरीदीं", "bag_count_11": "तुमने ग्यारह चीज़ें खरीदीं", "bag_count_12": "तुमने बारह चीज़ें खरीदीं"};
+const norm=t=>t.replace(/[!?।,.…\-]/g,' ').replace(/\s+/g,' ').trim();
+const BYTEXT=new Map(Object.entries(CLIPS).map(([k,v])=>[norm(v),k]));
+const MAXW=Math.max(...[...BYTEXT.keys()].map(k=>k.split(' ').length));
+function toClips(text){
+  const raw=text.replace(/-/g,' ').split(/\s+/).filter(Boolean),words=[],pause=[];
+  raw.forEach(r=>{const c=norm(r);if(c){words.push(c);pause.push(/[,।!?.…]$/.test(r))}else if(pause.length)pause[pause.length-1]=true});
+  const ids=[],gaps=[];let i=0;
+  while(i<words.length){let hit=0;
+    for(let n=Math.min(MAXW,words.length-i);n>0;n--){const id=BYTEXT.get(words.slice(i,i+n).join(' '));if(id){ids.push(id);gaps.push(pause[i+n-1]);hit=n;break}}
+    if(!hit)return null;i+=hit}
+  return{ids,gaps}}
+const bufs={};
+function trimBuf(b){const d=b.getChannelData(0),th=.015,pad=Math.floor(b.sampleRate*.03);let s=0,e=d.length-1;
+  while(s<e&&Math.abs(d[s])<th)s++;while(e>s&&Math.abs(d[e])<th)e--;
+  const a=Math.max(0,s-pad),z=Math.min(d.length,e+pad);return{b,off:a/b.sampleRate,dur:Math.max(.05,(z-a)/b.sampleRate)}}
+// Sentence clips are bundled 8 to a file (packs/pNNN.mp3); PACKS maps clip id → [pack, byte offset, length].
+const PACKS={"bag_count_2":["p000",0,14253],"bag_count_3":["p000",14253,15089],"bag_count_4":["p000",29342,14671],"bag_count_5":["p000",44013,15716],"bag_count_6":["p000",59729,15507],"bag_count_7":["p000",75236,15089],"bag_count_8":["p000",90325,15507],"bag_count_9":["p000",105832,15089],"bag_count_10":["p001",0,15089],"bag_count_11":["p001",15089,15716],"bag_count_12":["p001",30805,14671],"bal_have_3":["p001",45476,11745],"bal_have_4":["p001",57221,11745],"bal_have_5":["p001",68966,11745],"bal_have_6":["p001",80711,11745],"bal_have_7":["p001",92456,12163],"bal_have_8":["p002",0,11327],"bal_have_9":["p002",11327,12372],"bal_pop_1":["p002",23699,8402],"bal_pop_2":["p002",32101,8402],"bal_pop_3":["p002",40503,8820],"bal_pop_4":["p002",49323,9865],"bal_pop_5":["p002",59188,9029],"bal_pop_6":["p002",68217,9029],"bal_pop_7":["p003",0,8820],"bal_pop_8":["p003",8820,7984],"bal_win_3_1":["p003",16804,18433],"bal_win_3_2":["p003",35237,16970],"bal_win_4_1":["p003",52207,22821],"bal_win_4_2":["p003",75028,14671],"bal_win_4_3":["p003",89699,23657],"bal_win_5_1":["p003",113356,17597],"bal_win_5_2":["p004",0,19478],"bal_win_5_3":["p004",19478,16970],"bal_win_5_4":["p004",36448,21358],"bal_win_6_1":["p004",57806,19060],"bal_win_6_2":["p004",76866,20940],"bal_win_6_3":["p004",97806,22194],"bal_win_6_4":["p004",120000,19896],"bal_win_6_5":["p004",139896,16970],"bal_win_7_1":["p005",0,21776],"bal_win_7_2":["p005",21776,22194],"bal_win_7_3":["p005",43970,21776],"bal_win_7_4":["p005",65746,20523],"bal_win_7_5":["p005",86269,20314],"bal_win_7_6":["p005",106583,17597],"bal_win_8_1":["p005",124180,20940],"bal_win_8_2":["p005",145120,17597],"bal_win_8_3":["p006",0,21358],"bal_win_8_4":["p006",21358,16134],"bal_win_8_5":["p006",37492,20523],"bal_win_8_6":["p006",58015,16552],"bal_win_8_7":["p006",74567,19896],"bal_win_9_1":["p006",94463,21358],"bal_win_9_2":["p006",115821,19896],"bal_win_9_3":["p006",135717,17179],"bal_win_9_4":["p007",0,16552],"bal_win_9_5":["p007",16552,19896],"bal_win_9_6":["p007",36448,16552],"bal_win_9_7":["p007",53000,15089],"bal_win_9_8":["p007",68089,21776],"blocks_sum_1_1":["p009",35235,12372],"blocks_sum_1_2":["p009",47607,12790],"blocks_sum_1_3":["p009",60397,14253],"blocks_sum_1_4":["p009",74650,15089],"blocks_sum_1_5":["p009",89739,16552],"blocks_sum_1_6":["p010",0,14671],"blocks_sum_1_7":["p010",14671,15507],"blocks_sum_1_8":["p010",30178,15716],"blocks_sum_1_9":["p010",45894,13835],"blocks_sum_2_1":["p010",59729,13208],"blocks_sum_2_2":["p010",72937,14253],"blocks_sum_2_3":["p010",87190,15089],"blocks_sum_2_4":["p010",102279,14253],"blocks_sum_2_5":["p011",0,14253],"blocks_sum_2_6":["p011",14253,13626],"blocks_sum_2_7":["p011",27879,13835],"blocks_sum_2_8":["p011",41714,13208],"blocks_sum_2_9":["p011",54922,17179],"blocks_sum_3_1":["p011",72101,13626],"blocks_sum_3_2":["p011",85727,13626],"blocks_sum_3_3":["p011",99353,14253],"blocks_sum_3_4":["p012",0,14253],"blocks_sum_3_5":["p012",14253,15507],"blocks_sum_3_6":["p012",29760,16552],"blocks_sum_3_7":["p012",46312,14253],"blocks_sum_3_8":["p012",60565,15716],"blocks_sum_3_9":["p012",76281,15507],"blocks_sum_4_1":["p012",91788,16134],"blocks_sum_4_2":["p012",107922,18015],"blocks_sum_4_3":["p013",0,13626],"blocks_sum_4_4":["p013",13626,13835],"blocks_sum_4_5":["p013",27461,13208],"blocks_sum_4_6":["p013",40669,12163],"blocks_sum_4_7":["p013",52832,16970],"blocks_sum_4_8":["p013",69802,14253],"blocks_sum_4_9":["p013",84055,16552],"blocks_sum_5_1":["p013",100607,14253],"blocks_sum_5_2":["p014",0,17179],"blocks_sum_5_3":["p014",17179,15089],"blocks_sum_5_4":["p014",32268,13626],"blocks_sum_5_5":["p014",45894,14253],"blocks_sum_5_6":["p014",60147,16552],"blocks_sum_5_7":["p014",76699,15089],"blocks_sum_5_8":["p014",91788,16552],"blocks_sum_5_9":["p014",108340,15089],"blocks_sum_6_1":["p015",0,14671],"blocks_sum_6_2":["p015",14671,14671],"blocks_sum_6_3":["p015",29342,14671],"blocks_sum_6_4":["p015",44013,14253],"blocks_sum_6_5":["p015",58266,15507],"blocks_sum_6_6":["p015",73773,20940],"blocks_sum_6_7":["p015",94713,15716],"blocks_sum_6_8":["p015",110429,15716],"blocks_sum_6_9":["p016",0,15507],"blocks_sum_7_1":["p016",15507,14253],"blocks_sum_7_2":["p016",29760,12790],"blocks_sum_7_3":["p016",42550,14671],"blocks_sum_7_4":["p016",57221,17179],"blocks_sum_7_5":["p016",74400,15716],"blocks_sum_7_6":["p016",90116,16552],"blocks_sum_7_7":["p016",106668,15507],"blocks_sum_7_8":["p017",0,16552],"blocks_sum_7_9":["p017",16552,16134],"blocks_sum_8_1":["p017",32686,14671],"blocks_sum_8_2":["p017",47357,14671],"blocks_sum_8_3":["p017",62028,15507],"blocks_sum_8_4":["p017",77535,13835],"blocks_sum_8_5":["p017",91370,14671],"blocks_sum_8_6":["p017",106041,14671],"blocks_sum_8_7":["p018",0,14671],"blocks_sum_8_8":["p018",14671,15716],"blocks_sum_8_9":["p018",30387,14671],"blocks_sum_9_1":["p018",45058,13835],"blocks_sum_9_2":["p018",58893,16970],"blocks_sum_9_3":["p018",75863,14253],"blocks_sum_9_4":["p018",90116,16134],"blocks_sum_9_5":["p018",106250,14671],"blocks_sum_9_6":["p019",0,16970],"blocks_sum_9_7":["p019",16970,14671],"blocks_sum_9_8":["p019",31641,16134],"blocks_sum_9_9":["p019",47775,15089],"race_add_1_1":["p060",37534,9447],"race_add_1_2":["p060",46981,8820],"race_add_1_3":["p060",55801,9029],"race_add_1_4":["p060",64830,9447],"race_add_1_5":["p060",74277,9865],"race_add_1_6":["p061",0,9447],"race_add_1_7":["p061",9447,9447],"race_add_1_8":["p061",18894,9029],"race_add_2_1":["p061",27923,8820],"race_add_2_2":["p061",36743,8820],"race_add_2_3":["p061",45563,9865],"race_add_2_4":["p061",55428,8820],"race_add_2_5":["p061",64248,10283],"race_add_2_6":["p062",0,9865],"race_add_2_7":["p062",9865,9029],"race_add_3_1":["p062",18894,9029],"race_add_3_2":["p062",27923,9447],"race_add_3_3":["p062",37370,9865],"race_add_3_4":["p062",47235,10909],"race_add_3_5":["p062",58144,10492],"race_add_3_6":["p062",68636,9865],"race_add_4_1":["p063",0,9447],"race_add_4_2":["p063",9447,9029],"race_add_4_3":["p063",18476,10492],"race_add_4_4":["p063",28968,8820],"race_add_4_5":["p063",37788,10283],"race_add_5_1":["p063",48071,9865],"race_add_5_2":["p063",57936,9865],"race_add_5_3":["p063",67801,10283],"race_add_5_4":["p064",0,10492],"race_add_6_1":["p064",10492,9865],"race_add_6_2":["p064",20357,9447],"race_add_6_3":["p064",29804,10492],"race_add_7_1":["p064",40296,9447],"race_add_7_2":["p064",49743,9447],"race_add_8_1":["p064",59190,9447],"race_place_1":["p064",68637,21358],"race_place_2":["p065",0,20940],"race_place_3":["p065",20940,19060],"race_sub_2_1":["p065",40000,10492],"race_sub_3_1":["p065",50492,12163],"race_sub_3_2":["p065",62655,10492],"race_sub_4_1":["p065",73147,10909],"race_sub_4_2":["p065",84056,9865],"race_sub_4_3":["p065",93921,11745],"race_sub_5_1":["p066",0,11327],"race_sub_5_2":["p066",11327,10492],"race_sub_5_3":["p066",21819,11745],"race_sub_5_4":["p066",33564,10909],"race_sub_6_1":["p066",44473,10909],"race_sub_6_2":["p066",55382,10283],"race_sub_6_3":["p066",65665,11327],"race_sub_6_4":["p066",76992,12163],"race_sub_6_5":["p067",0,10909],"race_sub_7_1":["p067",10909,11745],"race_sub_7_2":["p067",22654,11745],"race_sub_7_3":["p067",34399,11327],"race_sub_7_4":["p067",45726,12163],"race_sub_7_5":["p067",57889,12163],"race_sub_7_6":["p067",70052,10909],"race_sub_8_1":["p067",80961,10492],"race_sub_8_2":["p068",0,9865],"race_sub_8_3":["p068",9865,10492],"race_sub_8_4":["p068",20357,10492],"race_sub_8_5":["p068",30849,10909],"race_sub_8_6":["p068",41758,10492],"race_sub_8_7":["p068",52250,10492],"race_sub_9_1":["p068",62742,12372],"race_sub_9_2":["p068",75114,9447],"race_sub_9_3":["p069",0,10492],"race_sub_9_4":["p069",10492,11327],"race_sub_9_5":["p069",21819,10909],"race_sub_9_6":["p069",32728,10283],"race_sub_9_7":["p069",43011,10283],"race_sub_9_8":["p069",53294,10909],"shop_all":["p119",24953,20940],"shop_back_1":["p119",45893,12790],"shop_back_2":["p119",58683,13626],"shop_back_3":["p119",72309,12372],"shop_back_4":["p119",84681,13835],"shop_back_5":["p119",98516,13835],"shop_back_6":["p120",0,13626],"shop_back_7":["p120",13626,13626],"shop_back_8":["p120",27252,13626],"shop_back_9":["p120",40878,13626],"shop_bag_aam":["p120",54504,20523],"shop_bag_biscuit":["p120",75027,23657],"shop_bag_gaadi":["p120",98684,22403],"shop_bag_gend":["p120",121087,22194],"shop_bag_gubbara":["p121",0,22821],"shop_bag_icecream":["p121",22821,23239],"shop_bag_kela":["p121",46060,20314],"shop_bag_kitaab":["p121",66374,22821],"shop_bag_patang":["p121",89195,22194],"shop_bag_pencil":["p121",111389,22194],"shop_bag_seb":["p121",133583,22821],"shop_bag_toffee":["p121",156404,22194],"shop_gave_2":["p122",0,13208],"shop_gave_3":["p122",13208,13835],"shop_gave_4":["p122",27043,13626],"shop_gave_5":["p122",40669,14253],"shop_gave_6":["p122",54922,13626],"shop_gave_7":["p122",68548,14253],"shop_gave_8":["p122",82801,13626],"shop_gave_9":["p122",96427,13626],"shop_gave_10":["p123",0,13835],"shop_need_1":["p123",13835,10909],"shop_need_2":["p123",24744,11327],"shop_need_3":["p123",36071,12163],"shop_need_4":["p123",48234,12163],"shop_need_5":["p123",60397,12163],"shop_need_6":["p123",72560,12163],"shop_need_7":["p123",84723,12163],"shop_need_8":["p124",0,11745],"shop_need_9":["p124",11745,10909],"shop_price_aam":["p124",22654,12372],"shop_price_biscuit":["p124",35026,13835],"shop_price_gaadi":["p124",48861,12372],"shop_price_gend":["p124",61233,14671],"shop_price_gubbara":["p124",75904,15716],"shop_price_icecream":["p124",91620,15507],"shop_price_kela":["p125",0,12790],"shop_price_kitaab":["p125",12790,13835],"shop_price_patang":["p125",26625,13626],"shop_price_pencil":["p125",40251,14253],"shop_price_seb":["p125",54504,13835],"shop_price_toffee":["p125",68339,13835]};const packs={};
+function getPack(n){if(!packs[n])packs[n]=fetch('packs/'+n+'.mp3').then(r=>{if(!r.ok)throw new Error(n);return r.arrayBuffer()}).catch(e=>{delete packs[n];throw e});return packs[n]}
+function getBytes(id){const pk=PACKS[id];if(pk)return getPack(pk[0]).then(b=>b.slice(pk[1],pk[1]+pk[2]));
+  return fetch('audio/'+id+'.mp3').then(r=>{if(!r.ok)throw new Error(id);return r.arrayBuffer()})}
+function getBuf(id){if(!bufs[id])bufs[id]=getBytes(id)
+  .then(a=>new Promise((res,rej)=>ctxA().decodeAudioData(a,res,rej))).then(trimBuf).catch(e=>{delete bufs[id];throw e});return bufs[id]}
+let sayTok=0,playing=[],prefetched=false;
+function stopSpeech(){sayTok++;playing.forEach(s=>{try{s.stop()}catch(e){}});playing=[];try{speechSynthesis.cancel()}catch(e){}}
+async function say(text){stopSpeech();const tok=sayTok,plan=toClips(text);
+  if(!plan)return ttsSay(text);
+  let items;try{items=await Promise.all(plan.ids.map(getBuf))}catch(e){if(tok===sayTok)return ttsSay(text);return}
+  if(tok!==sayTok)return;const ctx=ctxA();let t=ctx.currentTime+.03;
+  items.forEach((it,i)=>{const src=ctx.createBufferSource();src.buffer=it.b;src.connect(ctx.destination);src.start(t,it.off,it.dur);playing.push(src);t+=it.dur+(plan.gaps[i]?.22:.05)});
+  await new Promise(r=>setTimeout(r,Math.max(0,(t-ctx.currentTime)*1000)))}
+function unlock(){try{ctxA().resume()}catch(e){}
+  if(!prefetched){prefetched=true;Object.keys(CLIPS).filter(id=>/^(n\d|item_|q_|h_|p_)/.test(id)).forEach((id,i)=>setTimeout(()=>getBuf(id).catch(()=>{}),i*15))}}
+function preload(text){const pl=toClips(text);if(pl)pl.ids.forEach(id=>getBuf(id).catch(()=>{}))}
+function tone(freqs,dur=.12,type='sine'){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();let t=actx.currentTime;for(const f of freqs){const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur);t+=dur*.8}}catch(e){}}
+const sfx={good:()=>tone([660,880,1175]),bad:()=>tone([300,220],.18,'triangle'),pop:()=>tone([950],.07,'square'),tap:()=>tone([620],.06),coin:()=>tone([1320,1760],.09,'triangle')};
+function flyCoin(){const chip=$('.bar .wchip');if(!chip)return;const r=chip.getBoundingClientRect();
+  const el=h('<div class="coin fly">₹1</div>');el.style.left=(innerWidth/2-16)+'px';el.style.top=(innerHeight*.42)+'px';document.body.append(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.left=(r.left+2)+'px';el.style.top=(r.top+3)+'px';el.style.transform='scale(.8)'}));
+  setTimeout(()=>{el.remove();refreshWallet();sfx.coin();chip.classList.remove('bump');void chip.offsetWidth;chip.classList.add('bump')},750)}
+
+// ---------- shop: everything fits in a school bag. Six on show at a time; buying one brings out the next (dearer) one ----------
+// id, emoji, name, price, gender
+const SHOP=[['banana','🍌','केला',1,'m'],['toffee','🍬','टॉफ़ी',1,'f'],['mango','🥭','आम',2,'m'],['apple','🍎','सेब',3,'m'],['biscuit','🍪','बिस्कुट',3,'m'],['pencil','✏️','पेंसिल',4,'f'],
+['crayon','🖍️','मोम रंग',5,'m'],['ruler','📏','स्केल',6,'m'],['ball','🎾','गेंद',7,'f'],['notebook','📓','कॉपी',8,'f'],['book','📕','किताब',9,'f'],['scissors','✂️','कैंची',10,'f'],
+['cap','🧢','टोपी',12,'f'],['glasses','🕶️','चश्मा',14,'m'],['puzzle','🧩','पहेली',16,'f'],['torch','🔦','टॉर्च',18,'f'],['teddy','🧸','भालू',20,'m'],['purse','👛','बटुआ',23,'m'],['watch','⌚','घड़ी',26,'f'],['radio','📻','रेडियो',30,'m'],['headphones','🎧','हेडफ़ोन',35,'m'],['camera','📷','कैमरा',40,'m']];
+// sold earlier; children who own one keep it
+const OLD=[['balloon','🎈','गुब्बारा',5,'m'],['icecream','🍦','आइसक्रीम',6,'f'],['kite','🪁','पतंग',8,'f'],['car','🚗','गाड़ी',9,'f']];
+const owned=id=>S.bag[id]||0;
+function shelf(){const ok=id=>SHOP.some(x=>x[0]===id);let s=(S.shelf||[]).filter(ok);
+  for(const it of SHOP){if(s.length>=6)break;if(!owned(it[0])&&!s.includes(it[0]))s.push(it[0])}
+  while(s.length<6)s.push(restock(s));S.shelf=s;return s.map(id=>SHOP.find(x=>x[0]===id))}
+// once everything has been bought, bring back what the child has least of
+function restock(s){return SHOP.filter(x=>!s.includes(x[0])).sort((a,b)=>owned(a[0])-owned(b[0])||a[3]-b[3])[0][0]}
+function replaceItem(id){const s=S.shelf,i=s.indexOf(id),n=SHOP.find(x=>!owned(x[0])&&!s.includes(x[0]));if(i>=0)s[i]=n?n[0]:restock(s)}
+const ka=it=>it[4]==='f'?'की':'का';
+
+// ================= GAMES =================
+const GAMES=[
+// Frog Hop: a number line. The frog shows two hops of X, the child taps where it lands next. X = 1, 2, 3 … 10
+{id:'hop',g:0,e:'🐸',t:'मेंढक की छलांग',s:'अगला नंबर चुनो',screen:g=>hopScreen(g)},
+// 5 ─ Number Train: ascending / descending
+{id:'train',g:1,e:'🚂',t:'नंबर रेल',s:'क्रम से डिब्बे जोड़ो',
+round(st,r,c){
+  const asc=r%2===0,k=r<2?4:5,hi=[10,20,50,100,100][r];
+  const nums=c.uniq(()=>distinct(k,1,hi).sort((x,y)=>x-y)),order=[...nums].sort((x,y)=>asc?x-y:y-x);let p=0;
+  st.innerHTML=`<div class="q">${asc?'छोटे से बड़ा':'बड़े से छोटा'}</div><div class="dir">${asc?'<small>⚪</small>➜<big>⚪</big>':'<big>⚪</big>➜<small>⚪</small>'}</div><div class="train"><div class="cars"><span class="engine">🚂</span>${order.map(()=>'<div class="car empty"></div>').join('')}</div><div class="rail"></div></div><div class="yard"></div>`;
+  const cars=[...st.querySelectorAll('.car')],yard=$('.yard',st);
+  shuffle(nums.slice()).forEach(v=>{const b=h(`<button class="opt carb">${v}</button>`);
+    b.onclick=()=>{if(p>=k)return;
+      if(v===order[p]){cars[p].textContent=v;cars[p].classList.remove('empty');cars[p].classList.add('pop-in');b.remove();p++;sfx.tap();
+        if(p===k){later(()=>$('.train',st).classList.add('go'),500);c.win()}else say(NAMES[v])}
+      else c.wrong(b,asc?'सबसे छोटा कौन सा है?':'सबसे बड़ा कौन सा है?')};yard.append(b)});
+  c.replay=()=>say(asc?'छोटे से बड़ा लगाओ':'बड़े से छोटा लगाओ');c.replay();
+}},
+// 6 ─ Monkey Ladder: climb up (ascending), climb down (descending)
+{id:'ladder',g:1,e:'🐒',t:'बंदर की सीढ़ी',s:'चढ़ो और उतरो',
+round(st,r,c){
+  const up=r<3,k=[3,4,5,4,5][r],hi=[10,20,100,20,100][r];
+  const sorted=c.uniq(()=>distinct(k,1,hi).sort((x,y)=>x-y)),order=up?sorted:[...sorted].reverse();
+  const rung=Array(k).fill(null);let p=0,pos=up?-1:k,last=-9;
+  st.innerHTML=`<div class="q">${up?'बंदर को ऊपर चढ़ाओ!<br><small>छोटे से बड़ा</small>':'बंदर को नीचे उतारो!<br><small>बड़े से छोटा</small>'}</div><div class="ladder"></div><div class="yard lyard"></div>`;
+  const lad=$('.ladder',st),yard=$('.yard',st);
+  const draw=()=>{let s='';
+    if(!up)s+=`<div class="lrow slim"><div class="mk">${pos===k?'🐒':''}</div><div class="lend"></div></div>`;
+    for(let i=k-1;i>=0;i--)s+=`<div class="lrow"><div class="mk">${pos===i?'🐒':''}</div><div class="rung">${rung[i]!=null?`<span${i===last?' class="pop-in"':''}>${rung[i]}</span>`:''}</div></div>`;
+    if(up)s+=`<div class="lrow slim"><div class="mk">${pos===-1?'🐒':''}</div><div class="lend"></div></div>`;lad.innerHTML=s};
+  shuffle(sorted.slice()).forEach(v=>{const b=h(`<button class="opt carb">${v}</button>`);
+    b.onclick=()=>{if(p>=k)return;
+      if(v===order[p]){const idx=up?p:k-1-p;rung[idx]=v;last=idx;pos=idx;p++;b.remove();sfx.tap();draw();
+        if(p===k)c.win();else say(NAMES[v])}
+      else c.wrong(b,up?'सबसे छोटा कौन सा है?':'सबसे बड़ा कौन सा है?')};yard.append(b)});
+  draw();c.replay=()=>say(up?'छोटे से बड़ा, बंदर को ऊपर चढ़ाओ':'बड़े से छोटा, बंदर को नीचे उतारो');c.replay();
+}},
+// Piggy Bank: some coins are already inside, drop in the rest, then say how many (counting on)
+{id:'gullak',g:2,e:'🐷',t:'गुल्लक भरो',s:'जोड़ना',
+round(st,r,c){
+  const[a,b]=c.uniq(()=>[[R(1,4),R(1,3)],[R(3,6),R(1,3)],[R(4,7),R(2,5)],[R(6,9),R(2,6)],[R(7,9),R(4,9)]][r]),n=a+b;let put=0;
+  st.innerHTML=`<div class="q eq">${a} + ${b} = <span class="ans">?</span></div><div class="q sub">गुल्लक में ₹${a} हैं। ₹${b} और डालो!</div><div class="pig">🐷<span class="in">₹${a}</span></div><div class="hand">${coinsHTML(b)}</div><div class="ow"></div>`;
+  const pig=$('.pig',st),hand=$('.hand',st);
+  hand.querySelectorAll('.coin').forEach(el=>el.onclick=()=>{if(el.dataset.x)return;el.dataset.x=1;const f=el.getBoundingClientRect(),t=pig.getBoundingClientRect();
+    el.animate([{transform:'none'},{transform:`translate(${t.left+t.width/2-f.left-25}px,${t.top-f.top}px) scale(.7)`}],{duration:320,easing:'ease-in',fill:'forwards'});
+    later(()=>{el.style.visibility='hidden';sfx.coin();pig.classList.remove('gulp');void pig.offsetWidth;pig.classList.add('gulp');if(++put===b)question()},320)});
+  const question=()=>{$('.in',st).textContent='?';$('.sub',st).textContent='अब गुल्लक में कितने?';hand.remove();c.replay();
+    c.ask($('.ow',st),choices(n,shuffle([n+1,n-1,n+2,n-2]),1,20),n,()=>{$('.ans',st).textContent=n;$('.in',st).textContent='₹'+n;c.win(`${NAMES[a]} और ${NAMES[b]}, ${NAMES[n]} हुए`)},
+      ()=>{let x=$('.hintbox',st);if(!x){x=h('<div class="hintbox"></div>');$('.ow',st).before(x)}x.innerHTML=`<div class="money" style="gap:3px">${coinsHTML(a,'sm')}<b style="font-size:26px">+</b>${coinsHTML(b,'sm')}</div>`})};
+  c.replay=()=>say(put<b?`${NAMES[a]} और ${NAMES[b]}`:`${NAMES[a]} और ${NAMES[b]}?`);c.replay();
+}},
+// 8 ─ Balloon Pop: subtraction (no repeated question within a play)
+{id:'balloons',g:2,e:'🎈',t:'गुब्बारे फोड़ो',s:'घटाना',
+round(st,r,c){
+  const[a,b]=c.uniq(()=>{const a=[R(3,5),R(4,6),R(5,8),R(6,9),R(7,9)][r];return[a,R(1,a-1)]}),ans=a-b;let popped=0;
+  st.innerHTML=`<div class="q eq">${a} − ${b} = <span class="ans">?</span></div><div class="q sub">${b} गुब्बारे फोड़ो!</div><div class="sky"></div><div class="ow"></div>`;
+  const sky=$('.sky',st);preload(`${NAMES[a]} में से ${NAMES[b]} गए, बचे ${NAMES[ans]}!`);
+  for(let i=0;i<a;i++){const el=h(`<button class="bal" style="--h:${(i*47+10)%360};--d:-${(i*.37).toFixed(2)}s" aria-label="गुब्बारा"></button>`);
+    el.onclick=()=>{if(popped>=b){say('बस! अब बचे हुए गिनो');return}
+      el.classList.add('popped');popped++;sfx.pop();say(NAMES[popped]);
+      if(popped===b){$('.sub',st).textContent='अब कितने बचे?';
+        later(()=>{say('अब कितने बचे?');c.ask($('.ow',st),choices(ans,[ans+1,ans-1,ans+2,a],0,9),ans,()=>{$('.ans',st).textContent=ans;c.win(`${NAMES[a]} में से ${NAMES[b]} गए, बचे ${NAMES[ans]}!`)})},800)}};
+    sky.append(el)}
+  c.replay=()=>say(popped<b?`${NAMES[a]} गुब्बारे हैं। ${NAMES[b]} फोड़ो`:'अब कितने बचे?');c.replay();
+}},
+// 9 ─ Race: mixed single-digit + and −. Faster right answers = bigger strides; a wrong answer trips you up.
+{id:'race',g:2,e:'🏎️',t:'कार रेस',s:'जोड़ और घटाव, जल्दी!',screen:g=>raceScreen(g)},
+// Coin Bags: equal bags, open them all, then the total
+{id:'guna',g:3,e:'💰',t:'सिक्कों के थैले',s:'गुणा',
+round(st,r,c){
+  const[k,m]=c.uniq(()=>[[2,R(1,3)],[R(2,3),R(2,3)],[R(2,4),R(2,5)],[R(3,5),R(2,5)],[R(3,6),R(3,6)]][r]),n=k*m;let open=0;
+  st.innerHTML=`<div class="q eq">${k} × ${m} = <span class="ans">?</span></div><div class="q sub">${k} थैले, हर थैले में ₹${m}. खोलो!</div><div class="bagr">${'<button class="bagc" aria-label="थैला">💰</button>'.repeat(k)}</div><div class="q plus" style="min-height:30px"></div><div class="ow"></div>`;
+  st.querySelectorAll('.bagc').forEach(b=>b.onclick=()=>{if(b.dataset.o)return;b.dataset.o=1;b.innerHTML='<span class="coin">₹1</span>'.repeat(m);open++;sfx.coin();$('.plus',st).textContent=Array(open).fill(m).join(' + ');
+    if(open===k){$('.sub',st).textContent='कुल कितने रुपये?';c.replay();c.ask($('.ow',st),choices(n,shuffle([n+m,n-m,k+m,n+1]),1,50),n,()=>{$('.ans',st).textContent=n;c.win(`${NAMES[k]} गुणा ${NAMES[m]}, ${NAMES[n]}`)})}});
+  c.replay=()=>say(open<k?`${NAMES[k]} थैले हैं। हर थैले में ${NAMES[m]} रुपये। सब थैले खोलो`:'कुल कितने रुपये?');c.replay();
+}},
+// Fair Shares: hand the coins out one by one, equally
+{id:'bhaag',g:3,e:'🤝',t:'बराबर बाँटो',s:'भाग',
+round(st,r,c){
+  const[k,m]=c.uniq(()=>[[2,R(1,3)],[2,R(2,4)],[3,R(2,3)],[R(2,4),R(2,4)],[R(3,4),R(3,5)]][r]),n=k*m,got=Array(k).fill(0),F=['👧','👦','👧🏽','👦🏽'];let left=n;
+  st.innerHTML=`<div class="q eq">${n} ÷ ${k} = <span class="ans">?</span></div><div class="q sub">₹${n} को ${k} दोस्तों में बराबर बाँटो</div><div class="heap"></div><div class="kids">${got.map((_,i)=>`<button class="kid" data-i="${i}">${F[i]}<div></div></button>`).join('')}</div><div class="ow"></div>`;
+  const heap=$('.heap',st),draw=()=>{heap.innerHTML='<span class="coin">₹1</span>'.repeat(left)};draw();
+  st.querySelectorAll('.kid').forEach((b,i)=>b.onclick=()=>{if(!left)return;
+    if(got[i]>Math.min(...got)){shake(b);sfx.bad();say('पहले बाकी दोस्तों को दो');return}
+    got[i]++;left--;$('div',b).insertAdjacentHTML('beforeend','<span class="coin">₹1</span>');draw();sfx.coin();
+    if(!left){heap.style.display='none';$('.sub',st).textContent='हर दोस्त को कितने मिले?';c.replay();c.ask($('.ow',st),choices(m,shuffle([m+1,m-1,k,m+2]),1,20),m,()=>{$('.ans',st).textContent=m;c.win(`${NAMES[n]} भाग ${NAMES[k]}, ${NAMES[m]}`)})}});
+  c.replay=()=>say(left?`${NAMES[n]} रुपये ${NAMES[k]} दोस्तों में बराबर बाँटो। दोस्त को छूकर सिक्का दो`:'हर दोस्त को कितने मिले?');c.replay();
+}},
+];
+const GROUPS=['गिनती','क्रम लगाओ','जोड़ और घटाव','गुणा और भाग'];
+
+// ================= screens =================
+const app=$('#app');
+function shell(title){app.innerHTML='';
+  const bar=h(`<div class="bar"><a class="btn" href="#" aria-label="मेनू">←</a><div class="t">${title}</div>${walletChip()}</div>`);
+  const outer=h(`<div class="stage"><div class="topline"><div class="slot"></div><button class="spk off" aria-label="फिर से सुनो">🔊 फिर से सुनो</button></div><div class="content"></div></div>`);
+  app.append(bar,outer);const spk=$('.spk',outer);let rp=null;
+  const ctl={get replay(){return rp},set replay(f){rp=f;spk.classList.toggle('off',!f)}};
+  spk.onclick=()=>{unlock();rp&&rp()};
+  return{bar,stage:$('.content',outer),top:$('.slot',outer),ctl}}
+
+function menu(){
+  app.innerHTML=`<div class="top"><h1>पढ़ाईपाल गणित</h1><p>पहली बार में सही = ₹1</p>${walletChip('big')}</div>`+
+    GROUPS.map((gn,gi)=>`<div class="group"><h2>${gn}</h2><div class="cards">${GAMES.filter(x=>x.g===gi).map(x=>`<a class="card" href="#${x.id}"><span class="e">${x.e}</span><b>${x.t}</b><small>${x.s}</small></a>`).join('')}</div></div>`).join('')+
+    `<div class="group"><h2>दुकान</h2><div class="cards"><a class="card shopc" href="#shop"><span class="e">🏪</span><b>दुकान</b><small>अपने पैसे खर्च करो</small></a><a class="card shopc" href="#bag"><span class="e">🎒</span><b>मेरा थैला</b><small>जो खरीदा</small></a></div></div><div style="height:28px"></div>`;
+}
+
+function runGame(g,skipStart){
+  const{stage,top,ctl}=shell(`${g.e} ${g.t}`);
+  let round=0,solved=false,missed=false,earned=0,prog;const marks=[];const used=new Set();
+  const c={set replay(f){ctl.replay=f},get replay(){return ctl.replay},
+    ask:(box,vals,correct,ok,bad)=>askOpts(box,vals,correct,ok,bad,el=>c.wrong(el)),
+    wrong(el,t){missed=true;shake(el);sfx.bad();say(t||'फिर से कोशिश करो');track('answer_wrong',{game:g.id,round})},
+    uniq(gen){for(let i=0;i<80;i++){const v=gen(),k=JSON.stringify(v);if(!used.has(k)){used.add(k);return v}}return gen()},
+    win(t){if(solved)return;solved=true;const pr=pick(PRAISE),g0=GEN,t0=Date.now();sfx.good();toast(pr);
+      if(!missed){earned++;S.coins++;save();flyCoin()}marks[round]=missed?'half':'on';prog.children[round].classList.add(marks[round]);
+      track('round_complete',{game:g.id,round,first_try:!missed});round++;
+      setTimeout(async()=>{if(g0!==GEN)return;await say(t||pr);if(g0!==GEN)return;
+        setTimeout(()=>{if(g0===GEN)next()},Math.max(500,1600-(Date.now()-t0)))},250)}};
+  function next(){if(round>=ROUNDS)return finish();solved=false;missed=false;ctl.replay=null;
+    top.innerHTML=`<div class="prog">${[...Array(ROUNDS)].map((_,i)=>`<i class="${marks[i]||''}"></i>`).join('')}</div>`;
+    prog=$('.prog',top);stage.innerHTML='';window.scrollTo(0,0);g.round(stage,round,c)}
+  function finish(){g.finish&&g.finish();track('game_complete',{game:g.id});top.innerHTML='';
+    stage.innerHTML=`<div class="done pop-in"><div class="money">${coinsHTML(earned)}</div><div class="q">शाबाश!<br>${earned?`तुमने ₹${earned} कमाए!`:'पूरा खेल खेल लिया!'}</div><div class="q sub">तुम्हारे पास अब ₹${S.coins}</div><div class="opts"><button class="opt wide again">🔁 फिर से</button><a class="opt wide" href="#shop">🏪 दुकान</a><a class="opt wide" href="#">🏠 मेनू</a></div></div>`;
+    ctl.replay=()=>say(earned===5?'शाबाश! तुमने पाँच रुपये कमाए!':earned?`शाबाश! तुमने ${NAMES[earned]} ${rup(earned)} कमाए`:'शाबाश!');ctl.replay();$('.again',stage).onclick=()=>{GEN++;runGame(g,true)}}
+  function startNow(){unlock();track('game_start',{game:g.id});next()}
+  if(skipStart)return startNow();
+  stage.innerHTML=`<div class="start pop-in"><div class="e">${g.e}</div><div class="q">${g.t}</div><p>${g.note?g.note():g.s}</p><div class="earn">पहली बार में सही = <span class="coin">₹1</span></div><button class="opt wide go">▶ खेलो</button></div>`;
+  $('.go',stage).onclick=startNow;
+}
+
+// ---------- shop: pick an item → pay with a note or coins → work out the change ----------
+function shopScreen(){
+  const{stage,ctl}=shell('🏪 दुकान');let fresh=null;
+  const home=()=>{const list=shelf();save();
+    stage.innerHTML=`<div class="shopfront"><div class="awning"></div><div class="sign">दुकान</div><div class="shelf">${list.map((it,i)=>`<button class="it${it[3]>S.coins?' cant':''}${it[0]===fresh?' pop-in':''}" data-i="${i}"><span class="e">${it[1]}</span><span class="tag">₹${it[3]}</span></button>`).join('')}</div></div>
+      <div class="purse"><div class="lbl">तुम्हारे पैसे: ₹${S.coins}</div>${S.coins?money(S.coins):'<div>खेल खेलो और पैसे कमाओ!</div>'}</div>
+      <div class="opts"><a class="opt wide" href="#bag">🎒 मेरा थैला</a>${S.coins?'':'<a class="opt wide" href="#">🎮 खेलो</a>'}</div>`;
+    stage.querySelectorAll('.it').forEach(b=>b.onclick=()=>{unlock();const it=list[+b.dataset.i];
+      if(it[3]>S.coins){shake(b);sfx.bad();say(`${it[2]} ${NAMES[it[3]]} ${rup(it[3])} ${ka(it)} है। और पैसे कमाओ!`)}else{sfx.tap();pay(it)}});
+    ctl.replay=()=>say('क्या खरीदोगे?');window.scrollTo(0,0);
+  };
+  const pay=it=>{const p=it[3],N=Math.floor(S.coins/10),C=S.coins%10;let tn=0,tc=0;const sum=()=>tn*10+tc;
+    const draw=()=>{const s=sum(),chip=(n,cls)=>Array(n).fill(`<button class="note ${cls}">₹10</button>`).join('');
+      stage.innerHTML=`<div class="q">${it[2]} ₹${p} ${ka(it)} है<br><small>दुकानदार को पैसे दो</small></div><div class="bigitem pop-in">${it[1]}<span class="tag">₹${p}</span></div>
+        <div class="tray">${s?chip(tn,'tn')+coinsHTML(tc,'tc'):'👇 नोट या सिक्के दो'}</div>${s?`<div class="q sub">₹${s}</div>`:''}
+        <div class="purse"><div class="lbl">तुम्हारे पैसे</div><div class="money">${chip(N-tn,'pn')}${coinsHTML(C-tc,'pc')}</div></div>
+        <div class="opts"><button class="opt wide back">✕ वापस</button>${s?'<button class="opt wide good go2">✔ दे दो</button>':''}</div>`;
+      const on=(q,f)=>stage.querySelectorAll(q).forEach(e=>e.onclick=f),enough=()=>{if(sum()<p)return false;shake($('.go2',stage));sfx.bad();return true}; // never more than one note or coin too many
+      on('.pn',()=>{if(enough())return;tn++;sfx.tap();say(NAMES[sum()]);draw()});on('.pc',()=>{if(enough())return;tc++;sfx.coin();say(NAMES[sum()]);draw()});
+      on('.tn',()=>{tn--;sfx.tap();draw()});on('.tc',()=>{tc--;sfx.tap();draw()});
+      $('.back',stage).onclick=home;
+      on('.go2',()=>{if(sum()<p){shake($('.tray',stage));sfx.bad();say(`${NAMES[p]} ${rup(p)} चाहिए। और पैसे दो`)}else change(it,sum())})};
+    draw();ctl.replay=()=>say(`${it[2]} ${NAMES[p]} ${rup(p)} ${ka(it)} है। पैसे दो`);ctl.replay();
+  };
+  const change=(it,P)=>{const p=it[3],ch=P-p;if(ch===0)return done(it,0);let tries=0;
+    stage.innerHTML=`<div class="q">तुमने ₹${P} दिए<br><small>कितने रुपये वापस मिलेंगे?</small></div>
+      <div class="deal"><div class="bigitem sm">${it[1]}<span class="tag">₹${p}</span></div><div class="money">${money(P)}</div></div>
+      <div class="hintbox"></div><div class="ow"></div><div class="opts"><button class="opt wide back">✕ वापस</button></div>`;
+    $('.back',stage).onclick=home;
+    const hint=()=>{$('.hintbox',stage).innerHTML=P>10?`<div class="money"><span class="tag" style="font-size:22px">₹${p}</span><b style="font-size:24px">+</b>${coinsHTML(ch)}<b style="font-size:24px">= ₹${P}</b></div>`:`<div class="frame">${[...Array(P)].map((_,i)=>`<span class="coin${i<p?' paid':''}">₹1</span>`).join('')}</div><div>₹${P} में से ₹${p} दुकानदार के</div>`};
+    askOpts($('.ow',stage),choices(ch,shuffle([ch+1,ch-1,p,ch+2]),1,9),ch,()=>{hint();later(()=>done(it,ch),1200)},()=>{if(++tries===1)hint()},
+      el=>{shake(el);sfx.bad();say('फिर से सोचो')});
+    ctl.replay=()=>say(`तुमने ${NAMES[P]} ${rup(P)} दिए। ${it[2]} ${NAMES[p]} ${rup(p)} ${ka(it)} है। कितने रुपये वापस मिलेंगे?`);ctl.replay();
+  };
+  const celebrate=()=>{sfx.good();setTimeout(()=>tone([523,659,784,1047],.18),300);
+    const conf=[...Array(36)].map(()=>`<span style="left:${R(0,96)}%;animation-delay:${(Math.random()*2.5).toFixed(2)}s;animation-duration:${(2.5+Math.random()*2).toFixed(2)}s">${pick(['🎉','🥭','⭐','🎊','✨'])}</span>`).join('');
+    stage.innerHTML=`<div class="confetti">${conf}</div><div class="done pop-in"><div class="big">🎉🏪🎉</div><div class="q">वाह!<br>तुमने पूरी दुकान खरीद ली!</div><div class="bag">${SHOP.map(it=>`<div class="b"><span class="e">${it[1]}</span></div>`).join('')}</div><div class="opts"><button class="opt wide more">🛒 और खरीदो</button><a class="opt wide" href="#bag">🎒 मेरा थैला</a><a class="opt wide" href="#">🏠 मेनू</a></div></div>`;
+    $('.more',stage).onclick=home;track('shop_complete');ctl.replay=()=>say('वाह! तुमने पूरी दुकान खरीद ली!');ctl.replay()};
+  const done=(it,ch)=>{S.coins-=it[3];S.bag[it[0]]=owned(it[0])+1;const before=[...S.shelf];replaceItem(it[0]);fresh=S.shelf.find(x=>!before.includes(x));save();refreshWallet();sfx.good();track('shop_buy',{item:it[0],price:it[3]});
+    if(!S.allDone&&SHOP.every(x=>owned(x[0]))){S.allDone=1;save();return celebrate()}
+    stage.innerHTML=`<div class="done pop-in"><div class="bagfx"><span class="e">${it[1]}</span>🎒</div><div class="q">${it[2]} तुम्हारे थैले में!</div>${ch?`<div class="q sub">₹${ch} वापस मिले</div>`:''}<div class="purse"><div class="lbl">तुम्हारे पास अब ₹${S.coins}</div>${money(S.coins)}</div><div class="opts"><button class="opt wide more">🛒 और खरीदो</button><a class="opt wide" href="#bag">🎒 मेरा थैला</a></div></div>`;
+    $('.more',stage).onclick=home;
+    ctl.replay=()=>say(`शाबाश! ${it[2]} तुम्हारे थैले में!${ch?` ${NAMES[ch]} ${rup(ch)} वापस मिले।`:''}`);ctl.replay();
+  };
+  home();
+}
+
+// ---------- frog hop ----------
+function hopScreen(g){
+  const{stage,top,ctl}=shell(`${g.e} ${g.t}`),MAX=10,SHOW=2,NEED=3; // hops shown first, hops the child must find
+  const lv0=Math.min(MAX,S.hopLv||1);
+  stage.innerHTML=`<div class="start pop-in"><div class="e">🐸</div><div class="q">${g.t}</div><p>देखो मेंढक कितना कूदता है,<br>फिर अगला नंबर छुओ</p><div class="earn">पहली बार में सही = <span class="coin">₹1</span></div><div class="opts"><button class="opt wide go">▶ खेलो</button>${lv0>1?`<button class="opt wide go2">▶ +${lv0} से खेलो</button>`:''}</div></div>`;
+  $('.go',stage).onclick=()=>{unlock();track('game_start',{game:g.id});level(1,true)};if(lv0>1)$('.go2',stage).onclick=()=>{unlock();track('game_start',{game:g.id,level:lv0});level(lv0,true)};
+  let earned=0,lastStart=-1;
+  function level(X,first){GEN++;stopSpeech();const end=X*(SHOW+NEED);let start,n=0;
+    do{start=first&&X>1?X*R(0,2):R(1,X===1?30:Math.min(30,95-end))}while(start===lastStart&&n++<30);lastStart=start;
+    top.innerHTML=`<div class="lv">${[...Array(MAX)].map((_,i)=>`<i class="${i+1<X?'on':i+1===X?'now':''}">${i+1}</i>`).join('')}</div>`;
+    stage.innerHTML=`<div class="stepb"><div class="n">+${X}</div><div class="l"><span class="how">देखो! +${X} की छलांग</span></div></div><div class="nlw"><div class="nl"></div></div><div class="q sub ask" style="min-height:30px"></div>`;
+    const wrap=$('.nlw',stage),nl=$('.nl',stage),W=wrap.clientWidth,cw=Math.max(29,Math.min(54,W/(X+(X>7?1.6:3)))),from=Math.max(0,start-1),to=Math.min(100,start+end+X+2);
+    nl.style.width=Math.max(W,(to-from+1)*cw)+'px';nl.style.setProperty('--fs',Math.min(24,cw*.52)+'px');
+    const mid=v=>(v-from+.5)*cw,tk={};let pos=start,hops=0,ready=false,over=false;
+    for(let v=from;v<=to;v++){const b=h(`<button class="tk" style="left:${(v-from)*cw}px;width:${cw}px" aria-label="${v}"><b>${v}</b></button>`);b.onclick=()=>tap(v);nl.append(b);tk[v]=b}
+    const frog=h(`<div class="frg">🐸</div>`);nl.append(frog);frog.style.left=mid(start)+'px';
+    const paint=()=>{for(const v in tk)if(+v<pos&&!tk[v].classList.contains('land'))tk[v].classList.add('past')};
+    const look=sm=>wrap.scrollTo({left:Math.max(0,mid(pos)-(W-(X+1)*cw>cw*1.6?cw*1.6:cw*.5)),behavior:sm?'smooth':'auto'});
+    tk[start].classList.add('land');paint();look(false);
+    const leap=(to2,ok,then)=>{const dx=mid(to2)-mid(pos),up=Math.min(62,30+Math.abs(dx)*.2);sfx.tap();
+      frog.animate([{transform:'none'},{transform:`translate(${dx/2}px,${-up}px)`,easing:'ease-in'},{transform:`translate(${dx}px,0)`}],{duration:520,easing:'ease-out',fill:'forwards'}).onfinish=a=>{if(!frog.isConnected)return;a.target.cancel();frog.style.left=mid(to2)+'px';then()}};
+    const arc=(a,b)=>nl.append(h(`<div class="arc" style="left:${mid(a)}px;width:${mid(b)-mid(a)}px"><span>+${X}</span></div>`));
+    const landed=v=>{arc(pos,v);pos=v;hops++;tk[v].classList.add('land');paint();look(true)};
+    const show=()=>{if(hops<SHOW)return leap(pos+X,true,()=>{landed(pos+X);say(NAMES[pos]);later(show,750)});
+      ready=true;$('.how',stage).textContent=`+${X} की छलांग`;$('.ask',stage).textContent='अब कहाँ कूदेगा? नंबर छुओ';ctl.replay=()=>say([start,start+X,start+2*X].map(x=>NAMES[x]).join(', ')+'... आगे?');ctl.replay()};
+    const tap=v=>{if(!ready||over||v<=pos)return;ready=false;stopSpeech();const right=v===pos+X;
+      leap(v,right,()=>{if(right){landed(v);say(NAMES[v]);sfx.good();if(hops===SHOW+NEED)return clear();$('.ask',stage).textContent='आगे?';ready=true;return}
+        over=true;tk[v].classList.add('bad');sfx.bad();track('answer_wrong',{game:g.id,level:X});
+        frog.animate([{transform:'none',opacity:1},{transform:'translateY(120px) rotate(200deg)',opacity:0}],{duration:700,easing:'ease-in',fill:'forwards'});
+        $('.ask',stage).textContent='छपाक! 💦 फिर से कोशिश करो';say('फिर से कोशिश करो');later(()=>level(X,false),2100)})};
+    const clear=()=>{over=true;track('level_reached',{game:g.id,level:X});track('round_complete',{game:g.id,level:X,first_try:first});toast(pick(PRAISE));if(first){earned++;S.coins++;flyCoin()}S.hopLv=Math.max(S.hopLv||1,Math.min(MAX,X+1));save();
+      later(()=>X<MAX?level(X+1,true):finish(),1900)};
+    ctl.replay=null;later(()=>{say(NAMES[start]);later(show,900)},300)}
+  function finish(){track('game_complete',{game:g.id});top.innerHTML='';S.hopLv=1;save();
+    stage.innerHTML=`<div class="done pop-in"><div class="big">🐸🏆</div><div class="q">वाह! मेंढक +10 तक कूद गया!</div><div class="q sub">तुमने ₹${earned} कमाए · अब ₹${S.coins}</div><div class="opts"><button class="opt wide again">🔁 फिर से</button><a class="opt wide" href="#shop">🏪 दुकान</a><a class="opt wide" href="#">🏠 मेनू</a></div></div>`;
+    ctl.replay=()=>say('शाबाश!');ctl.replay();$('.again',stage).onclick=()=>route()}
+}
+
+// ---------- race ----------
+function raceScreen(g){
+  const{stage,top,ctl}=shell(`${g.e} ${g.t}`);
+  const PLACE=['पहले','दूसरे','तीसरे'],MEDAL=['🥇','🥈','🥉'];
+  stage.innerHTML=`<div class="start pop-in"><div class="e">🏎️</div><div class="q">${g.t}</div><p>सही जवाब = गाड़ी आगे 🏎️<br>जल्दी जवाब = और तेज़! ⚡<br>गलत जवाब = गाड़ी घूम गई! 💫</p><div class="earn">पहली बार में सही = <span class="coin">₹1</span></div><button class="opt wide go">▶ चलाओ</button></div>`;
+  $('.go',stage).onclick=()=>{unlock();run()};
+  function run(){
+    const g0=GEN;track('game_start',{game:g.id});
+    const P=[{n:'तुम',e:'🏎️',me:1,x:0,tx:0},{n:'मोनू',e:'🚙',x:0,v:100/40},{n:'पिंकी',e:'🚕',x:0,v:100/55}];
+    let finished=0,stunUntil=0,qStart=0,correct=0,earned=0,clean=true,over=false,started=false,last=performance.now();const used=new Set();
+    stage.innerHTML=`<div class="track">${P.map((r,i)=>`<div class="lane${r.me?' me':''}"><span class="lname">${r.n}</span><span class="runner">${r.e}</span><span class="medal"></span></div>`).join('')}</div><div class="q eq rq"></div><div class="ow"></div>`;
+    const lanes=[...stage.querySelectorAll('.lane')],els=lanes.map(l=>$('.runner',l)),rq=$('.rq',stage),ow=$('.ow',stage);
+    const medal=i=>{$('.medal',lanes[i]).textContent=MEDAL[finished]||'';finished++};
+    const trip=()=>{stunUntil=performance.now()+1400;els[0].classList.add('trip');ow.style.pointerEvents='none';sfx.bad();say('फिर से सोचो');
+      setTimeout(()=>{if(g0!==GEN)return;els[0].classList.remove('trip');ow.style.pointerEvents=''},1400)};
+    const newQ=()=>{let a,b,op,k,n=0;
+      do{if(Math.random()<.5){op='+';a=R(1,8);b=R(1,9-a)}else{op='−';a=R(2,9);b=R(1,a-1)}k=op+a+','+b}while(used.has(k)&&n++<60);used.add(k);
+      const ans=op==='+'?a+b:a-b,txt=op==='+'?`${NAMES[a]} और ${NAMES[b]}?`:`${NAMES[a]} में से ${NAMES[b]}?`;
+      rq.textContent=`${a} ${op} ${b} = ?`;clean=true;ctl.replay=()=>say(txt);say(txt);qStart=performance.now();
+      askOpts(ow,choices(ans,shuffle([ans+1,ans-1,op==='+'?Math.abs(a-b):a+b,ans+2]),0,18),ans,()=>{
+        if(over)return;correct++;if(clean){earned++;S.coins++;save();flyCoin()}sfx.good();
+        const secs=(performance.now()-qStart)/1000,boost=10+Math.max(0,Math.min(6,6*(1-(secs-1.5)/5)));
+        P[0].tx=Math.min(100,P[0].tx+boost);if(secs<3)toast('⚡ तेज़!');track('race_answer',{secs:+secs.toFixed(1),ok:1});
+        setTimeout(()=>{if(g0===GEN&&!over)newQ()},450)},
+        null,el=>{el.disabled=true;el.style.opacity=.35;clean=false;track('race_answer',{ok:0});trip()})};
+    const end=()=>{over=true;const pl=finished;medal(0);ctl.replay=null;track('game_complete',{game:g.id,place:pl+1,correct});
+      setTimeout(()=>{if(g0!==GEN)return;rq.remove();
+        ow.outerHTML=`<div class="done pop-in"><div class="big">${MEDAL[pl]}</div><div class="q">तुम ${PLACE[pl]} नंबर पर आए!</div><div class="q sub">तुमने ₹${earned} कमाए · अब ₹${S.coins}</div><div class="opts"><button class="opt wide again">🔁 फिर से</button><a class="opt wide" href="#shop">🏪 दुकान</a><a class="opt wide" href="#">🏠 मेनू</a></div></div>`;
+        $('.again',stage).onclick=()=>{GEN++;stopSpeech();run()};
+        ctl.replay=()=>say(`शाबाश! तुम ${PLACE[pl]} नंबर पर आए!`);ctl.replay()},700)};
+    const tick=now=>{if(g0!==GEN||over)return;const dt=Math.min(.1,(now-last)/1000);last=now;const me=P[0];
+      if(now>=stunUntil)me.x+=(me.tx-me.x)*Math.min(1,dt*3);
+      if(started)P.slice(1).forEach((r,i)=>{if(r.x>=100)return;const lead=r.x-me.x,f=lead>25?.3:lead>12?.65:lead<-15?1.35:1;
+        r.x=Math.min(100,r.x+r.v*f*dt);if(r.x>=100)medal(i+1)});
+      P.forEach((r,i)=>{els[i].style.left=`calc(${r.x}% - ${(r.x*.5).toFixed(1)}px)`;
+        els[i].classList.toggle('run',r.me?(me.tx-me.x>.3&&now>=stunUntil):(started&&r.x<100))});
+      if(me.x>=99.5)return end();requestAnimationFrame(tick)};
+    requestAnimationFrame(tick);
+    const count=[3,2,1];ctl.replay=null;
+    count.forEach((n,i)=>later(()=>{rq.textContent=n;say(NAMES[n]);tone([660],.15)},i*900));
+    later(()=>{rq.textContent='🏁';tone([990,1320],.2);started=true;last=performance.now();later(newQ,500)},2700);
+  }
+}
+
+function bagScreen(){
+  const{stage,ctl}=shell('🎒 मेरा थैला');
+  const items=[...SHOP,...OLD].filter(it=>owned(it[0])>0),total=items.reduce((s,it)=>s+S.bag[it[0]],0);
+  stage.innerHTML=(items.length?`<div class="q">${total===1?'तुमने 1 चीज़ खरीदी!':`तुमने ${total} चीज़ें खरीदीं!`}</div><div class="bag">${items.map(it=>`<button class="b pop-in" data-i="${it[0]}"><span class="e">${it[1]}</span><small>${it[2]}</small>${S.bag[it[0]]>1?`<span class="n">×${S.bag[it[0]]}</span>`:''}</button>`).join('')}</div>`
+    :`<div class="q">थैला खाली है</div><div style="font-size:96px;line-height:1">🎒</div>`)+
+    `<div class="purse"><div class="lbl">तुम्हारे पैसे: ₹${S.coins}</div>${S.coins?money(S.coins):''}</div><div class="opts"><a class="opt wide" href="#shop">🏪 दुकान</a><a class="opt wide" href="#">🏠 मेनू</a></div>`;
+  stage.querySelectorAll('.bag .b').forEach(b=>b.onclick=()=>{const it=items.find(x=>x[0]===b.dataset.i),n=S.bag[it[0]];shake(b);say(n>1?`${NAMES[Math.min(n,100)]} ${it[2]}`:it[2])});
+  ctl.replay=()=>say(items.length?(total===1?'तुमने एक चीज़ खरीदी':`तुमने ${NAMES[Math.min(total,100)]} चीज़ें खरीदीं`):'थैला खाली है');
+}
+
+function route(){GEN++;stopSpeech();
+  const id=location.hash.slice(1),g=GAMES.find(x=>x.id===id);
+  if(g)(g.screen?g.screen(g):runGame(g));else if(id==='shop')shopScreen();else if(id==='bag')bagScreen();else menu();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
