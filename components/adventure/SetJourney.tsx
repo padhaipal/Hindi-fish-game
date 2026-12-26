@@ -21,6 +21,7 @@ import BalloonPop from "@/components/balloon/BalloonPop";
 import FreeWriteStep from "@/components/adventure/FreeWriteStep";
 import MemoryGame from "@/components/memory/MemoryGame";
 import WordTrainGame from "@/components/wordtrain/WordTrainGame";
+import RaceGame from "@/components/race/RaceGame";
 import { getLetter } from "@/lib/letters";
 import { buildSetStops, getLetterSet, nextQueue, SetStop, STOP_ICON } from "@/lib/letterSets";
 import { playWinSound, stopWinLoseSounds, unlockAudio } from "@/lib/audio";
@@ -130,6 +131,8 @@ export default function SetJourney({ setId }: { setId: string }) {
         return <MemoryGame letterIds={pool} onFinish={() => finishStop()} />;
       case "train":
         return <WordTrainGame wordIds={set.words} letterIds={pool} onFinish={() => finishStop()} />;
+      case "race":
+        return <RaceGame letterIds={pool} embedded onFinish={finishStop} />;
     }
   };
 
