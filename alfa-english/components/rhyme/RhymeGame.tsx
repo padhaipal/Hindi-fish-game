@@ -13,7 +13,7 @@
 
 import { useCallback, useRef, useState, type CSSProperties } from "react";
 import SpeakerIcon from "@/components/shared/SpeakerIcon";
-import JugIcon from "@/components/shared/JugIcon";
+import WordPicture from "@/components/shared/WordPicture";
 import { primeSpeech } from "@/lib/speech";
 import { speakWord, stopAll } from "@/lib/sound";
 import { dingCorrect, buzzWrong, chimeWin, unlockSfx } from "@/lib/sfx";
@@ -494,8 +494,8 @@ function RhymeCardBtn({
       style={style}
       aria-label={card.word}
     >
-      <span aria-hidden="true" style={{ fontSize: Math.round(w * 0.5), lineHeight: 1 }}>
-        {card.word === "jug" ? <JugIcon size={Math.round(w * 0.54)} /> : card.emoji}
+      <span aria-hidden="true" style={{ fontSize: Math.round(w * 0.5), lineHeight: 1, height: Math.round(w * 0.5), display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <WordPicture word={card.word} emoji={card.emoji} size={Math.round(w * 0.58)} />
       </span>
       <span
         style={{
