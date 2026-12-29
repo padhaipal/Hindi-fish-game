@@ -28,9 +28,7 @@ import FreeWriteStep from "@/components/adventure/FreeWriteStep";
 import { getLetter } from "@/lib/letters";
 import { playWinSound, stopWinLoseSounds, unlockAudio } from "@/lib/audio";
 import { trackStepReached, trackAdventureComplete } from "@/lib/analytics";
-
-// Finishing the letter sends the child back to the PadhaiPal WhatsApp bot.
-const PADHAIPAL_URL = "https://wa.me/918528097842";
+import PadhaipalButton from "@/components/shared/PadhaipalButton";
 
 type StepResult = { slow: boolean } | undefined;
 type StepDef = { key: string; icon: string; render: (letterId: string, done: (r?: StepResult) => void) => React.ReactNode };
@@ -169,9 +167,9 @@ export default function LetterAdventure({ letterId }: { letterId: string }) {
             <p style={{ fontSize: 17, color: "#0a3d57", margin: "2px 0 16px" }}>
               तुमने “{letter.char}” की सैर पूरी कर ली!
             </p>
-            <a className="bigButton" href={PADHAIPAL_URL} onClick={() => stopWinLoseSounds()}>
+            <PadhaipalButton onClick={() => stopWinLoseSounds()}>
               वापस WhatsApp खोलें
-            </a>
+            </PadhaipalButton>
             <button type="button" className="bigButton blue" style={{ marginTop: 12 }} onClick={restart}>
               🔁 फिर से
             </button>

@@ -49,7 +49,6 @@
   "जल्दी सही = छक्का 6 · सही = चौका 4. पहले 40 रन = जीत": "Quick and right = 6 · right = 4. First to 40 runs wins",
   "पहले ${BSKIN[skin].to} ${bUnit(BSKIN[skin])} = जीत": "First to ${BSKIN[skin].to} ${bUnit(BSKIN[skin])} wins",
   "कौन सा मुकाबला?": "Which battle?",
-  "कौन से सवाल?": "Which questions?",
   "हर सही जवाब के पैसे": "Money for each right answer",
   "▶ शुरू करो": "▶ Start",
   "नीला": "Blue",
@@ -168,7 +167,8 @@
   "थैला खाली है": "Your bag is empty",
   "तुमने एक चीज़ खरीदी": "One thing",
   "तुमने ${NAMES[Math.min(total,100)]} चीज़ें खरीदीं": "Things",
-  "<small>तुम</small>": "<small>You</small>"
+  "<small>तुम</small>": "<small>You</small>",
+  "👆 ऊपर वाले पैसे दो": "👆 Use the money above"
  },
  "NAMES": {
   "banana": "Banana",

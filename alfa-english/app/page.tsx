@@ -8,6 +8,12 @@
 import Link from "next/link";
 import { READING_LESSONS } from "@/lib/lessons";
 
+// The races and battles live on the maths games site; the offline app has its own copy.
+const MATHS_URL = process.env.NEXT_PUBLIC_MATHS_URL || "https://padhaipal-maths.vercel.app";
+// Set only in the offline Android app (android/build-apk.sh), where these games
+// sit next to the Hindi games: a way back to the app's main menu.
+const MAIN_MENU_URL = process.env.NEXT_PUBLIC_MAIN_MENU_URL || "";
+
 interface GameLink {
   href: string;
   label: string;
@@ -32,6 +38,11 @@ export default function Home() {
   return (
     <main className="home">
       <div className="homeCard">
+        {MAIN_MENU_URL && (
+          <a className="gameButton gbMainMenu" href={MAIN_MENU_URL}>
+            <span className="gameEmoji">🏠</span> मुख्य मेनू
+          </a>
+        )}
         <div className="alfaBadge" aria-hidden="true">
           AL<span className="alfaF">f</span>A
         </div>
@@ -54,7 +65,7 @@ export default function Home() {
           <div className="homeGroupTitle">More Games</div>
           <div className="homeButtons">
             {/* Races, sports and two-player battles, with an avatar and a shop. Built from the maths games (maths-games/lang) */}
-            <a className="gameButton gbTrain" href="https://padhaipal-maths.vercel.app/english/">
+            <a className="gameButton gbTrain" href={`${MATHS_URL}/english/`}>
               <span className="gameEmoji">🏆</span> Races &amp; Battles
             </a>
             {MORE_GAMES.map((g) => (

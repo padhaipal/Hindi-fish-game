@@ -2804,3 +2804,27 @@ body > div {
   .raceKeys { padding: 4px 12px 8px; }
   .raceKey { width: 62px; height: 62px; font-size: 34px; border-radius: 16px; }
 }
+
+/* ---- Offline Android app only (lib/appMode.ts) ---- */
+.gameButton.gbEnglish {
+  background: linear-gradient(#6c8cff, #4a63e0);
+  box-shadow: 0 5px 0 #3346a8;
+}
+/* Home button on every game page. Bottom-left keeps it clear of the games'
+   score bars and target pictures at the top. */
+.appHomeButton {
+  position: fixed;
+  left: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  background: #ffffffe6;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 #00000026;
+  text-decoration: none;
+}
