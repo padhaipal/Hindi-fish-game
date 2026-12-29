@@ -98,9 +98,9 @@ a.opt{display:inline-grid;place-items:center;text-decoration:none}
 .kp{background:#fff;border-radius:16px;box-shadow:0 4px 0 #bcdbe8;padding:6px 2px;display:flex;flex-direction:column;align-items:center;font-weight:800}
 .kp span{font-size:34px;line-height:1.1;display:inline-block;transform:scaleX(-1)}.kp small{font-size:14px}
 .kp.on{background:var(--mango);box-shadow:0 4px 0 var(--mango-d)}
-.lane.run{background-color:#b5533c;background-image:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 46px)}
-.lane.run.me{background-color:#a0432e}
-.lane.cycle{background-color:#5d6b47}
+.lane.l-run{background-color:#b5533c;background-image:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 46px)}
+.lane.l-run.me{background-color:#a0432e}
+.lane.l-cycle{background-color:#5d6b47}
 .carpick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:360px}
 .cp{width:60px;height:60px;border-radius:16px;background:#fff;font-size:36px;line-height:1;box-shadow:0 4px 0 #bcdbe8;display:grid;place-items:center;padding:0}
 .cp.on{background:var(--mango);box-shadow:0 4px 0 var(--mango-d);transform:scale(1.08)}
@@ -615,7 +615,7 @@ function raceScreen(g){
     const me=mine(),KD=K(),rivals=KD.rivals.filter(c=>c!==me);
     const P=[{n:'तुम',e:me,me:1,x:0,tx:0},{n:'मोनू',e:rivals[0],x:0,v:100/40},{n:'पिंकी',e:rivals[1],x:0,v:100/55}];
     let finished=0,stunUntil=0,qStart=0,correct=0,earned=0,clean=true,over=false,started=false,last=performance.now(),perfect=true;const PAY=payOf(g.id),MIN=tierOf(g.id)?2:0;const used=new Set();
-    stage.innerHTML=`<div class="track">${P.map((r,i)=>`<div class="lane ${kind()}${r.me?' me':''}"><span class="lname">${r.n}</span><span class="runner">${r.e}</span><span class="medal"></span></div>`).join('')}</div><div class="q eq rq"></div><div class="ow"></div>`;
+    stage.innerHTML=`<div class="track">${P.map((r,i)=>`<div class="lane l-${kind()}${r.me?' me':''}"><span class="lname">${r.n}</span><span class="runner">${r.e}</span><span class="medal"></span></div>`).join('')}</div><div class="q eq rq"></div><div class="ow"></div>`;
     const lanes=[...stage.querySelectorAll('.lane')],els=lanes.map(l=>$('.runner',l)),rq=$('.rq',stage),ow=$('.ow',stage);
     const medal=i=>{$('.medal',lanes[i]).textContent=MEDAL[finished]||'';finished++};
     const trip=()=>{stunUntil=performance.now()+1400;perfect=false;P[0].tx=Math.max(0,P[0].tx-8);els[0].classList.add('trip');ow.style.pointerEvents='none';sfx.bad();say(KD.fall+' फिर से सोचो');
