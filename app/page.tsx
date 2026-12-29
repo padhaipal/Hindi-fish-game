@@ -59,6 +59,11 @@ export default function Home() {
         {/* Individual games */}
         <h2 className="homeSection">🎮 सभी खेल</h2>
         <nav className="homeButtons">
+          {/* Races, sports and two-player battles, with an avatar and a shop. Built from the maths games (maths-games/lang) */}
+          <a href="https://padhaipal-maths.vercel.app/hindi/" className="gameButton gbTrain">
+            <span className="gameEmoji">🏆</span>
+            <span>मुकाबला</span>
+          </a>
           <Link href="/pondhop" className="gameButton gbHop">
             <span className="gameEmoji">🐸</span>
             <span>छलांग खेल</span>

@@ -53,6 +53,10 @@ export default function Home() {
         <div className="homeGroup">
           <div className="homeGroupTitle">More Games</div>
           <div className="homeButtons">
+            {/* Races, sports and two-player battles, with an avatar and a shop. Built from the maths games (maths-games/lang) */}
+            <a className="gameButton gbTrain" href="https://padhaipal-maths.vercel.app/english/">
+              <span className="gameEmoji">🏆</span> Races &amp; Battles
+            </a>
             {MORE_GAMES.map((g) => (
               <Link key={g.href} className={`gameButton ${g.cls}`} href={g.href}>
                 <span className="gameEmoji">{g.emoji}</span> {g.label}
