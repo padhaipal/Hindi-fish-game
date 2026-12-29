@@ -4,7 +4,7 @@ Two static browser games, each one HTML file plus its audio:
 
 | Game | Link | Straight to one activity |
 |---|---|---|
-| पढ़ाईपाल गणित (coins) | `/ganit/?id=<student id>` | add `#hop` `#train` `#ladder` `#bus` `#balloons` `#race` `#sport` `#guna` `#bhaag` `#battle` `#shop` `#avatar` |
+| पढ़ाईपाल गणित (coins) | `/ganit/?id=<student id>` | add `#hop` `#train` `#ladder` `#bus` `#balloons` `#raaz` `#race` `#sport` `#guna` `#bhaag` `#battle` `#shop` `#avatar` |
 | आम बाज़ार (mangoes) | `/mango/?id=<student id>` | add `#tokri` `#jodo` `#ghatao` `#guna` `#bhaag` `#chart` `#taraju` |
 
 Links with no id, or `id=test`, count as test links. Challenge links (`#vs=...`, `#live=...`) carry no id either, and count as real use by `(friend link)`.
@@ -17,9 +17,13 @@ Every game has its own level: ₹1, 2, 5, 10, 20, 50, 100, 200, 500 per answer r
 
 The race and the sports set their rivals from the child's own recent speed, nudged after every result (one step up after a win, two down after a loss) so the child wins about 2 in 3.
 
-## Live battles
+When a child is well ahead in a race, match or battle, the next questions come from one or two levels higher and pay that level's rate.
 
-`api/room.js` is a small Vercel Function (Mumbai). Both phones poll it once a second; a room lives 15 minutes in Vercel's Runtime Cache. No names or student ids are sent. `#live=<room>` joins a room.
+## Battles with a friend
+
+Eight kinds (race, four sports, tug of war, rocket, jungle), with + −, × ÷ or both. The player is always blue and at the bottom, the friend red and at the top. The two never get the same questions: they use neighbouring seeds, with the same level and sign for question *n* but different numbers.
+
+`#live=<room>.<kind>.<level+signs>.<seed>.<time>` is a live invite. It is good for 10 minutes, and everything the friend's phone needs is in the link. While it is open the sender can play any other game in गणित; a bar at the bottom says when the friend is ready. `api/room.js` (a small Vercel Function in Mumbai) keeps one short-lived record per player in Vercel's Runtime Cache, rewritten every few seconds, so a lookup that fails is never treated as an expired link. No names or student ids are sent.
 
 ## Events (PostHog)
 
@@ -33,7 +37,7 @@ Most game events also have `level` (1–9, ₹1 to ₹500). Every event has `gam
 | `round_complete` | a question is solved (`first_try` true or false; `level` for frog hop) |
 | `answer_wrong` | a wrong answer |
 | `race_answer` | an answer in the race (`ok`, `secs`; `level` when wrong) |
-| `battle_start` / `battle_complete` | a battle with a friend (`kind`, `level`, `mode` = `same_phone`, `live`, `link_new`, `link_reply`; `won`, `secs`) |
+| `battle_start` / `battle_complete` | a battle with a friend (`kind`, `level`, `ops` = `as` + −, `md` × ÷, `mix`; `mode` = `same_phone`, `live`, `link_new`, `link_reply`; `won`, `secs`) |
 | `battle_share` | the WhatsApp challenge button is pressed |
 | `race_kind` / `race_car` | the child picks a kind of race (`kind`) / a racer (`car`) |
 | `game_tier_up` | a game moved up a level (`level` 1–9) |
