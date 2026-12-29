@@ -42,9 +42,7 @@ import {
   stopWinLoseSounds,
   unlockAudio,
 } from "@/lib/audio";
-
-// Sends the child back to PadhaiPal on WhatsApp (same as the fish game).
-const PADHAIPAL_URL = "https://wa.me/918528097842";
+import PadhaipalButton from "@/components/shared/PadhaipalButton";
 
 // Layout (keep in sync with .block sizing in globals.css).
 const CELL = 64; // block cell incl. gap
@@ -378,9 +376,9 @@ export default function BlocksGame() {
             {/* Back to PadhaiPal on WhatsApp (like the fish game's finish screen).
                 NB: we deliberately do NOT stop the applause here, so it keeps
                 playing through the redirect. */}
-            <a className="bigButton" href={PADHAIPAL_URL}>
+            <PadhaipalButton>
               पाठ पर जाएं
-            </a>
+            </PadhaipalButton>
           </div>
         </div>
       )}

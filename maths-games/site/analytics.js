@@ -34,3 +34,12 @@
     });
   }
 }
+
+// Offline Android app only (window.PP_HOME comes from config.js): a button on each menu back to the app's main menu
+if (window.PP_HOME) addEventListener('load', () => {
+  const a = document.createElement('a');
+  a.href = window.PP_HOME; a.textContent = '🏠'; a.setAttribute('aria-label', 'मुख्य मेनू');
+  a.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:60;width:50px;height:50px;display:grid;place-items:center;font-size:26px;background:#ffffffee;border-radius:50%;box-shadow:0 3px 0 #0003;text-decoration:none';
+  const show = () => { a.style.display = location.hash.length > 1 ? 'none' : 'grid'; };
+  addEventListener('hashchange', show); show(); document.body.append(a);
+});

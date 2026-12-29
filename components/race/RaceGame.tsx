@@ -20,8 +20,8 @@ import { getLetter, hasLetterRecording } from "@/lib/letters";
 import { playPictureSound, playLoseSound, playWinSound, playWrongSound, stopWinLoseSounds, unlockAudio } from "@/lib/audio";
 import { speakLetterName, speakLetterWord } from "@/lib/letterVoice";
 import { track } from "@/lib/analytics";
+import PadhaipalButton from "@/components/shared/PadhaipalButton";
 
-const PADHAIPAL_URL = "https://wa.me/918528097842";
 
 // Track positions run 0 (start) → 1 (finish line). Speeds are track-lengths/s.
 const RIVAL_SECONDS = 45; // the rival's time for the whole race…
@@ -323,9 +323,9 @@ export default function RaceGame({ letterIds, embedded = false, onFinish }: Prop
             <div className="overlayTitle">तुम जीत गए!</div>
             {!embedded && (
               <>
-                <a className="bigButton" href={PADHAIPAL_URL} onClick={() => stopWinLoseSounds()} style={{ marginTop: 14 }}>
-                  वापस WhatsApp खोलें
-                </a>
+                <div style={{ marginTop: 14 }}>
+                  <PadhaipalButton onClick={() => stopWinLoseSounds()}>वापस WhatsApp खोलें</PadhaipalButton>
+                </div>
                 <button type="button" className="bigButton blue" style={{ marginTop: 12 }} onClick={again}>
                   🔁 फिर से
                 </button>

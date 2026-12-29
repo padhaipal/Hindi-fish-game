@@ -4,6 +4,7 @@ import { MATRAS, matraChip } from "@/lib/matras";
 import { LETTER_SETS } from "@/lib/letterSets";
 import { getLetter } from "@/lib/letters";
 import LetterPic from "@/components/shared/LetterPic";
+import { ENGLISH_GAMES_URL, MATHS_GAMES_URL, OFFLINE_APP } from "@/lib/appMode";
 
 // ---------------------------------------------------------------------------
 // HOME — the PadhaiPal Hindi games collection.
@@ -60,7 +61,7 @@ export default function Home() {
         <h2 className="homeSection">🎮 सभी खेल</h2>
         <nav className="homeButtons">
           {/* Races, sports and two-player battles, with an avatar and a shop. Built from the maths games (maths-games/lang) */}
-          <a href="https://padhaipal-maths.vercel.app/hindi/" className="gameButton gbTrain">
+          <a href={`${MATHS_GAMES_URL}/hindi/`} className="gameButton gbTrain">
             <span className="gameEmoji">🏆</span>
             <span>मुकाबला</span>
           </a>
@@ -89,6 +90,36 @@ export default function Home() {
             <span>लेखन खेल</span>
           </Link>
         </nav>
+
+        {/* Offline app only: the maths games are bundled alongside. */}
+        {OFFLINE_APP && (
+          <>
+            <h2 className="homeSection">🔢 गणित</h2>
+            <nav className="homeButtons">
+              <a href={`${MATHS_GAMES_URL}/ganit/`} className="gameButton gbTrain">
+                <span className="gameEmoji">🪙</span>
+                <span>गणित के खेल</span>
+              </a>
+              <a href={`${MATHS_GAMES_URL}/mango/`} className="gameButton gbBlocks">
+                <span className="gameEmoji">🥭</span>
+                <span>आम बाज़ार</span>
+              </a>
+            </nav>
+          </>
+        )}
+
+        {/* Offline app only: the ALfA English games are bundled alongside. */}
+        {ENGLISH_GAMES_URL && (
+          <>
+            <h2 className="homeSection">🔤 English games</h2>
+            <nav className="homeButtons">
+              <a href={ENGLISH_GAMES_URL} className="gameButton gbEnglish">
+                <span className="gameEmoji">🔤</span>
+                <span>ALfA English</span>
+              </a>
+            </nav>
+          </>
+        )}
 
         <p className="homeGroupLabel">बड़ों के लिए</p>
         <nav className="homeButtons">

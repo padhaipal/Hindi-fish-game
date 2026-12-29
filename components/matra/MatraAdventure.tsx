@@ -24,9 +24,7 @@ import { getMatra, matraChip } from "@/lib/matras";
 import { playWinSound, stopWinLoseSounds, unlockAudio } from "@/lib/audio";
 import { trackStepReached, trackAdventureComplete } from "@/lib/analytics";
 import { stopTts } from "@/lib/tts";
-
-// Finishing the matra sends the child back to the PadhaiPal WhatsApp bot.
-const PADHAIPAL_URL = "https://wa.me/918528097842";
+import PadhaipalButton from "@/components/shared/PadhaipalButton";
 
 type StepDef = {
   key: string;
@@ -138,9 +136,9 @@ export default function MatraAdventure({ matraId }: { matraId: string }) {
             <p style={{ fontSize: 17, color: "#0a3d57", margin: "2px 0 16px" }}>
               तुमने “{matra.sign}” मात्रा की सैर पूरी कर ली!
             </p>
-            <a className="bigButton" href={PADHAIPAL_URL} onClick={() => { stopWinLoseSounds(); stopTts(); }}>
+            <PadhaipalButton onClick={() => { stopWinLoseSounds(); stopTts(); }}>
               वापस WhatsApp खोलें
-            </a>
+            </PadhaipalButton>
             <button type="button" className="bigButton blue" style={{ marginTop: 12 }} onClick={restart}>
               🔁 फिर से
             </button>

@@ -13,10 +13,10 @@ Vercel project: `padhaipal-maths`, root directory `maths-games`. Env vars `POSTH
 
 ## Hindi and English races and battles
 
-`/hindi/` and `/english/` (add `#race` `#sport` `#battle` `#shop` `#avatar`, and `?id=<student id>`) are the same race, sports, one-phone battle, avatar and shop with letters and words instead of sums. No question needs sound. Each has its own purse. The build makes them from `site/ganit/index.html` with `lang/make.mjs`, so a fix to those shared parts reaches all three; if ganit changes in a way the script does not expect, the build stops with a message.
+`/hindi/` and `/english/` (add `#race` `#sport` `#battle` `#shop` `#avatar`, and `?id=<student id>`) are the same race, sports, one-phone battle, avatar and shop with letters and words instead of sums. Every question can be answered by reading; the question and each tapped answer are also spoken, from a recording in `lang/audio/` if there is one, else by the phone's own voice. Each has its own purse. The build makes them from `site/ganit/index.html` with `lang/make.mjs`, so a fix to those shared parts reaches all three; if ganit changes in a way the script does not expect, the build stops with a message.
 
-- `lang/hindi.js`, `lang/english.js`: words, pictures, look-alike letters and the odd-one-out rules. Add words here.
-- `lang/questions.js`: the four kinds of question (first letter, word, missing letter, odd one out) and which appear at each level.
+- `lang/hindi.js`, `lang/english.js`: words, pictures, look-alike letters and words (the wrong answers), and the odd-one-out rules. Add words here.
+- `lang/questions.js`: the four kinds of question (first letter, word, missing letter, odd one out) and their order: every game mixes them, easier kinds first.
 - `lang/english-text.json`: the English for every Hindi label and shop item.
 
 ## Levels and coins
@@ -29,9 +29,9 @@ When a child is well ahead in a race, match or battle, the next questions come f
 
 ## Battles with a friend
 
-Eight kinds (race, four sports, tug of war, rocket, jungle), with + −, × ÷ or both. The player is always blue and at the bottom, the friend red and at the top. The two never get the same questions: they use neighbouring seeds, with the same level and sign for question *n* but different numbers.
+Eight kinds (race, four sports, tug of war, rocket, jungle), mixing + − × ÷ with the easier signs first. The player is always blue and at the bottom, the friend red and at the top. The two never get the same questions: they use neighbouring seeds, with the same level and sign for question *n* but different numbers.
 
-`#live=<room>.<kind>.<level+signs>.<seed>.<time>` is a live invite. It is good for 10 minutes, and everything the friend's phone needs is in the link. While it is open the sender can play any other game in गणित; a bar at the bottom says when the friend is ready. `api/room.js` (a small Vercel Function in Mumbai) keeps one short-lived record per player in Vercel's Runtime Cache, rewritten every few seconds, so a lookup that fails is never treated as an expired link. No names or student ids are sent.
+`#live=<room>.<kind>.<level>x.<seed>.<time>` is a live invite. It is good for 10 minutes, and everything the friend's phone needs is in the link. While it is open the sender can play any other game in गणित; a bar at the bottom says when the friend is ready. `api/room.js` (a small Vercel Function in Mumbai) keeps one short-lived record per player in Vercel's Runtime Cache, rewritten every few seconds, so a lookup that fails is never treated as an expired link. No names or student ids are sent.
 
 ## Events (PostHog)
 
@@ -45,7 +45,7 @@ Most game events also have `level` (1–9, ₹1 to ₹500). Every event has `gam
 | `round_complete` | a question is solved (`first_try` true or false; `level` for frog hop) |
 | `answer_wrong` | a wrong answer |
 | `race_answer` | an answer in the race (`ok`, `secs`; `level` when wrong) |
-| `battle_start` / `battle_complete` | a battle with a friend (`kind`, `level`, `ops` = `as` + −, `md` × ÷, `mix`; `mode` = `same_phone`, `live`, `link_new`, `link_reply`; `won`, `secs`) |
+| `battle_start` / `battle_complete` | a battle with a friend (`kind`, `level`, `type` = kind of question; `mode` = `same_phone`, `live`, `link_new`, `link_reply`; `won`, `secs`) |
 | `battle_share` | the WhatsApp challenge button is pressed |
 | `race_kind` / `race_car` | the child picks a kind of race (`kind`) / a racer (`car`) |
 | `game_tier_up` | a game moved up a level (`level` 1–9) |
