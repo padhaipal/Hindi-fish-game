@@ -1,6 +1,6 @@
 # PadhaiPal maths games
 
-Two static browser games, each one HTML file plus its audio:
+Static browser games, each one HTML file plus its audio:
 
 | Game | Link | Straight to one activity |
 |---|---|---|
@@ -10,6 +10,14 @@ Two static browser games, each one HTML file plus its audio:
 Links with no id, or `id=test`, count as test links. Challenge links (`#vs=...`, `#live=...`) carry no id either, and count as real use by `(friend link)`.
 
 Vercel project: `padhaipal-maths`, root directory `maths-games`. Env vars `POSTHOG_KEY` and `POSTHOG_HOST`; without both, analytics is off.
+
+## Hindi and English races and battles
+
+`/hindi/` and `/english/` (add `#race` `#sport` `#battle` `#shop` `#avatar`, and `?id=<student id>`) are the same race, sports, one-phone battle, avatar and shop with letters and words instead of sums. No question needs sound. Each has its own purse. The build makes them from `site/ganit/index.html` with `lang/make.mjs`, so a fix to those shared parts reaches all three; if ganit changes in a way the script does not expect, the build stops with a message.
+
+- `lang/hindi.js`, `lang/english.js`: words, pictures, look-alike letters and the odd-one-out rules. Add words here.
+- `lang/questions.js`: the four kinds of question (first letter, word, missing letter, odd one out) and which appear at each level.
+- `lang/english-text.json`: the English for every Hindi label and shop item.
 
 ## Levels and coins
 

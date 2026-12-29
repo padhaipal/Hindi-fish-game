@@ -331,6 +331,8 @@ a.opt{display:inline-grid;place-items:center;text-decoration:none}
 .mrow{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center}.mbag{text-align:center}.mbag b{font-size:22px}.mbag .bagc{width:92px;min-height:88px}.mrow.sm{gap:6px 8px}.mrow.sm .bagc{width:54px;min-height:56px;font-size:34px;padding:3px}.mrow.sm .note{width:44px;height:22px;font-size:11px}.mrow.sm .coin{width:18px;height:18px;font-size:8px}.mrow.sm .mbag b{font-size:17px}.meq.two{font-size:25px}.mbag .amt{font-size:24px}
 .mbag.hid .bagc{background:#fff3c4;outline:3px dashed var(--mango-d);outline-offset:-3px}.mbag.hid b{color:#b45309}
 .ride{display:block;width:50px;height:52px}.car-big .ride{width:120px;height:125px}.cp .ride{width:54px;height:56px}.runner:has(.ride){bottom:1px;font-size:0}.runner .ride,.car-big .ride,.cp .ride{transform:scaleX(-1)}
+/* the close button sits beside the red player's score, never over an answer */
+.duel .x{top:calc(50% - 13.5vh - 50px)!important;left:4px!important;bottom:auto!important}
 </style>
 </head>
 <body>
@@ -489,6 +491,7 @@ const nearBy=(n,t)=>shuffle(t<2?[n+1,n-1,n+2,n-2]:t<4?[n+10,n-10,n+1,n-1]:[n+10,
 const OPN={as:'➕ ➖',md:'✖️ ➗',mix:'सब मिलाकर'},opsOf=id=>OPN[(S.ops||{})[id]]?S.ops[id]:id==='race'?'as':'mix';
 const opsRow=id=>`<div class="seg ops" aria-label="कौन से सवाल">${Object.entries(OPN).map(([k,t])=>`<button data-o="${k}" class="${k===opsOf(id)?'on':''}">${t}</button>`).join('')}</div>`;
 function bindOps(root,id,redraw){root.querySelectorAll('.ops button').forEach(b=>b.onclick=()=>{S.ops=S.ops||{};S.ops[id]=b.dataset.o;save();sfx.tap();redraw()})}
+const qShow=q=>`${q.t} = ?`,qOpts=q=>choices(q.n,shuffle(q.near.slice()),0,9999),signs=ops=>SIGNS[ops];
 const SIGNS={as:['+','−'],md:['×','÷'],mix:['+','−','×','÷']};
 function sumQ(t,r=R,ops='as',op=SIGNS[ops][r(0,SIGNS[ops].length-1)]){let a,b,n,near;
   if(op==='×'||op==='÷'){const[k0,k1,m0,m1]=[[2,3,1,5],[2,5,2,5],[2,5,3,10],[3,6,4,10],[6,9,6,9],[4,9,11,15],[3,6,12,25],[4,9,23,49],[6,9,45,99]][t],k=r(k0,k1),m=r(m0,m1);
@@ -724,9 +727,9 @@ function bRnd(seed){let s=seed>>>0;const f=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=M
 // The two players never get the same questions, or they could copy: they use neighbouring seeds. Question i has the same level and the
 // same sign (+ − × ÷) for both, only the numbers differ, so it stays fair. bump 1 or 2 = the harder list
 const SEED=()=>R(1,3e7)*64;
-function bDeck(seed,lv,ops){const L=[],twin=seed%2?bDeck(seed-1,lv,ops):null;return(i,bump=0)=>{const t=Math.min(TOP,lv+bump),b=t-lv;if(!L[b]){const sg=bRnd(Math.floor(seed/64)+b*7919),r=bRnd(seed*16+b),S4=SIGNS[ops],out=[],seen=new Set();let n=0;
+function bDeck(seed,lv,ops){const L=[],twin=seed%2?bDeck(seed-1,lv,ops):null;return(i,bump=0)=>{const t=Math.min(TOP,lv+bump),b=t-lv;if(!L[b]){const sg=bRnd(Math.floor(seed/64)+b*7919),r=bRnd(seed*16+b),S4=signs(ops,t),out=[],seen=new Set();let n=0;
     while(out.length<12){const op=S4[sg(0,S4.length-1)];let q;do q=sumQ(t,r,ops,op);while((seen.has(q.t)||(twin&&twin(out.length,b).t===q.t))&&n++<400);seen.add(q.t);const o=[q.n],near=q.near.slice();
-      while(o.length<3){const v=near.length?near.splice(r(0,near.length-1),1)[0]:q.n+r(1,9);if(v>=0&&!o.includes(v))o.push(v)}
+      while(o.length<3){const v=near.length?near.splice(r(0,near.length-1),1)[0]:q.n+r(1,9);if(!(v<0)&&!o.includes(v))o.push(v)}
       for(let i=2;i>0;i--){const j=r(0,i);[o[i],o[j]]=[o[j],o[i]]}out.push({...q,o,lv:t,hot:b>0})}L[b]=out}
   return L[b][i%12]}}
 function bParse(h){const m=/^vs=([a-z]+)\.([0-8])([amx]?)\.(\d{1,10})\.([0-9a-z-]{1,80})$/.exec(h);if(!m||!Object.hasOwn(BSKIN,m[1]))return null;
@@ -767,10 +770,10 @@ function duel(skin,lv,ops){GEN++;stopSpeech();const g0=GEN,k=BSKIN[skin],sd=SEED
   const halves=[$('.p1',d),$('.p2',d)];halves[0].before(ar.el);app.append(d);
   const head=i=>`<div class="hd">${nm[i]} <b>${ar.sc[i]}</b>/${k.to} ${pips(ar.sc[i],k.to)}</div>`;
   const ask=i=>{const q=decks[i](nq[i],bumpFor((ar.sc[i]-ar.sc[1-i])/k.to)),el=halves[i],t0=performance.now();let lock=false;el.classList.remove('lock');
-    el.innerHTML=`${head(i)}${q.hot?'<div class="hot">🔥 कठिन सवाल</div>':''}<div class="q eq">${q.t} = ?</div><div class="opts">${q.o.map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('')}</div>`;
+    el.innerHTML=`${head(i)}${q.hot?'<div class="hot">🔥 कठिन सवाल</div>':''}<div class="q eq">${qShow(q)}</div><div class="opts">${q.o.map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('')}</div>`;
     // pointerdown, not click: both children can touch at the same moment
     el.querySelectorAll('.opt').forEach(b=>b.onpointerdown=()=>{if(over||lock)return;
-      if(+b.dataset.v===q.n){lock=true;b.classList.add('good');sfx.coin();nq[i]++;const g=gain(skin,(performance.now()-t0)/100,lv);ar.set(i,ar.sc[i]+g);$('.hd',el).outerHTML=head(i);
+      if(b.dataset.v===String(q.n)){lock=true;b.classList.add('good');sfx.coin();nq[i]++;const g=gain(skin,(performance.now()-t0)/100,lv);ar.set(i,ar.sc[i]+g);$('.hd',el).outerHTML=head(i);
         if(ar.sc[i]>=k.to||(skin==='tug'&&ar.sc[i]-ar.sc[1-i]>=TUG))return end(i);
         setTimeout(()=>{if(g0===GEN&&!over)ask(i)},300)}
       else{lock=true;sfx.bad();shake(b);el.classList.add('lock');setTimeout(()=>{if(g0===GEN&&!over){lock=false;el.classList.remove('lock')}},1500)}})};
@@ -790,7 +793,7 @@ function battleRun(c,L){GEN++;stopSpeech();const g0=GEN,k=BSKIN[c.skin],ghost=c.
   if(L)L.playing=true;track('battle_start',{game:'battle',kind:c.skin,level:c.lv+1,ops:c.ops,mode});
   stage.append(h(`<p class="rule need">${bRule(c.skin)}</p>`),ar.el);const hot=h('<div class="hotw"></div>'),rq=h('<div class="q eq rq"></div>'),ow=h('<div class="ow"></div>');stage.append(hot,rq,ow);
   const ms=()=>L?Date.now()+L.off-L.start:performance.now()-t0,now=()=>Math.max(1,Math.round(ms()/100)),fin=ghost?ghost[ghost.length-1]:0;
-  const next=()=>{if(over)return;const q=deck(mine.length,vs?bumpFor((ar.sc[0]-ar.sc[1])/k.to):0);let clean=true;hot.innerHTML=hotTag(q.hot,q.lv);rq.textContent=`${q.t} = ?`;ctl.replay=()=>say(q.s);say(q.s);
+  const next=()=>{if(over)return;const q=deck(mine.length,vs?bumpFor((ar.sc[0]-ar.sc[1])/k.to):0);let clean=true;hot.innerHTML=hotTag(q.hot,q.lv);rq.innerHTML=qShow(q);ctl.replay=()=>say(q.s);say(q.s);
     askOpts(ow,q.o,q.n,()=>{if(over)return;sfx.good();if(clean){right1++;earned+=PAYS[q.lv]}const t=now(),g=gain(c.skin,t-(mine[mine.length-1]||0),c.lv);mine.push(t);ar.set(0,ar.sc[0]+g);if(c.skin==='cricket')toast(g===6?'छक्का! 6':'चौका! 4');
       const done=ar.sc[0]>=k.to;if(L){L.n=ar.sc[0];if(done)L.d=Math.max(1,Math.round(ms()));livePost(L)}
       if(done)return L?settle():end(ghost?(t<fin?1:t===fin?0:-1):1);
@@ -1079,8 +1082,8 @@ function raceScreen(g){
       setTimeout(()=>{if(g0!==GEN)return;els[0].classList.remove('trip');ow.style.pointerEvents=''},1400)};
     const ops=opsOf(g.id),pot=qt=>{top.innerHTML=`<div class="pot">💰 ₹${earned}</div>${hotTag(qt>T,qt)}`};pot(T); // far ahead: harder questions
     const newQ=()=>{let q,n=0;const qt=Math.min(TOP,T+bumpFor((P[0].tx-Math.max(P[1].x,P[2].x))/100*1.4));do q=sumQ(qt,R,ops);while(used.has(q.t)&&n++<60);used.add(q.t);asked++;pot(qt);
-      rq.textContent=`${q.t} = ?`;clean=true;ctl.replay=()=>say(q.s);say(q.s);qStart=performance.now();
-      askOpts(ow,choices(q.n,shuffle(q.near.slice()),0,9999),q.n,()=>{
+      rq.innerHTML=qShow(q);clean=true;ctl.replay=()=>say(q.s);say(q.s);qStart=performance.now();
+      askOpts(ow,qOpts(q),q.n,()=>{
         if(over)return;correct++;if(clean){right1++;earned+=PAYS[qt];sfx.coin();pot(qt)}sfx.good();
         const secs=(performance.now()-qStart)/1000,boost=10+Math.max(0,Math.min(6,6*(1-(secs-1.5)/5)));
         if(clean){P[0].tx=Math.min(100,P[0].tx+boost);if(secs<3)toast('⚡ तेज़!')} // a right answer after a mistake gives no stride
@@ -1154,10 +1157,10 @@ function sportScreen(g){
     const point=mine=>{mine?me++:riv++};
     const finished=()=>cri?me>=target||wk>=WK||balls>=NB:me>=K.to||riv>=K.to;
     const next=()=>{if(finished())return end();let q,n=0;const qt=Math.min(TOP,T+bumpFor(cri?me/target-balls/NB:(me-riv)/K.to)),slack=1+.35*(qt-T);do q=sumQ(qt,R,ops);while(used.has(q.t)&&n++<60);used.add(q.t);asked++;pot(qt);if(cri)$('.stumps',stage).classList.remove('hit');
-      rq.textContent=`${q.t} = ?`;ctl.replay=()=>say(q.s);say(q.s);const t0=performance.now(),me0=asked;let clean=true,late=false;const w=W();
+      rq.innerHTML=qShow(q);ctl.replay=()=>say(q.s);say(q.s);const t0=performance.now(),me0=asked;let clean=true,late=false;const w=W();
       const y=kd==='football'?122:cri?96:84;move(cri?[at(w-78,40),at(w*.4,112),at(66,y)]:kd==='football'?[at(w-96,122,1,900),at(112,y)]:[at(w-78,60),at(w*.5,6),at(66,y)],lim*slack*1000); // a harder question gets a slower ball
       const tm=setTimeout(()=>{if(g0!==GEN||over||me0!==asked||!clean)return;late=true;if(!cri){point(false);sfx.bad();toast(kd==='football'?'उनका गोल!':'उनका पॉइंट!');lost();show();if(finished()){ow.style.pointerEvents='none';end()}}},lim*slack*1000);
-      askOpts(ow,choices(q.n,shuffle(q.near.slice()),0,9999),q.n,()=>{if(over)return;clearTimeout(tm);const secs=(performance.now()-t0)/1000;sumSecs+=Math.min(40,secs)/slack;if(cri)balls++;
+      askOpts(ow,qOpts(q),q.n,()=>{if(over)return;clearTimeout(tm);const secs=(performance.now()-t0)/1000;sumSecs+=Math.min(40,secs)/slack;if(cri)balls++;
           if(clean){right1++;earned+=PAYS[qt];pot(qt);if(cri){const r=late?1:secs<lim*slack*.5?6:4;me+=r;toast(r===6?'छक्का! 6️⃣':r===4?'चौका! 4️⃣':'1 रन');away(r);sfx.good()}
             else if(!late){away();setTimeout(()=>{},0);point(true);sfx.good();toast(kd==='football'?'गोल! ⚽':pick(['वाह!','पॉइंट!','शाबाश!']))}else sfx.coin()}
           show();track('sport_answer',{game:g.id,kind:kd,ok:clean?1:0,late:late?1:0,secs:+secs.toFixed(1),level:qt+1,ops});ow.style.pointerEvents='none';
