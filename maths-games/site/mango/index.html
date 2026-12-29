@@ -134,6 +134,18 @@ svg{display:block}
 .plate.gone{opacity:.75}
 .pile{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;background:#fff3cf;border-radius:14px;padding:6px 4px;--i:min(6.4vw,32px);min-height:60px;align-content:center;width:100%}
 .bags{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.pile2{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;background:#fff3cf;border-radius:14px;padding:6px 4px;width:100%;min-height:60px;--i:min(6.4vw,32px)}
+.pile2 .pb,.pile2 .pm{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;touch-action:none}
+.pile2 .kh{margin:2px 4px}
+/* quiz: nothing moves */
+.quiz,.quiz *{animation:none!important;transition:none!important}
+.stage.quiz{justify-content:center;align-items:center;gap:16px}
+.qhd{display:flex;gap:20px;font-weight:700;font-size:18px;color:var(--muted)}
+.qpg{width:min(420px,86%)}
+.qbig{font-size:min(16vw,84px);font-weight:800;line-height:1;text-align:center;white-space:nowrap}
+.qof{color:var(--muted);font-size:.5em}
+.ch button.right{border-color:var(--good);background:#e4f5e9}.ch button.no{border-color:var(--bad);background:#fde8e5}
+.btn.quiet{background:#e3efe7;color:var(--ink)}
 .bag{width:min(21.5vw,100px);min-height:80px;border-radius:12px 12px 26px 26px;background:#cfe0f4;border:3px solid #5b86b8;border-top-width:9px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;padding:4px 2px;--i:min(5vw,24px)}
 
 
@@ -224,7 +236,7 @@ const track=(e,p)=>window.ppTrack&&window.ppTrack(e,p);
 
 /* ---------- saved on this device ---------- */
 const KEY='mango-market';
-const S={muted:false,won:{},streak:0,best:0,secs:0,carry:0,borrow:0,scale:0,badges:[]};
+const S={muted:false,won:{},streak:0,best:0,secs:0,carry:0,borrow:0,scale:0,badges:[],lvl:{}};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in S)if(v[k]!==undefined)S[k]=v[k]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const won=id=>S.won[id]||0;
@@ -270,7 +282,7 @@ function checkBadges(){BADGES.forEach(b=>{if(!S.badges.includes(b[0])&&b[5]()>=b
 function showBadge(then){const b=queue.shift();if(!b)return then&&then();const t=document.createElement('div');t.className='toast';t.innerHTML=`<div class="pop" style="display:grid;justify-items:center;gap:14px">${badge(b,true)}<button class="btn" type="button">वाह! ✓</button></div>`;
   document.body.append(t);sfx.win();say('नया बैज मिला! '+b[2]);t.onclick=()=>{t.remove();showBadge(then)}}
 let lastTouch=Date.now();addEventListener('pointerdown',()=>{lastTouch=Date.now();unlock()},true);
-setInterval(()=>{if(cur&&!document.hidden&&Date.now()-lastTouch<45000){S.secs+=5;checkBadges()}},5000);
+setInterval(()=>{if((cur||Z)&&!document.hidden&&Date.now()-lastTouch<45000){S.secs+=5;checkBadges()}},5000);
 
 /* ---------- round plumbing ---------- */
 let cur=null,G=null,gen=0,busy=false;                      // cur = this round's state, G = the game
@@ -286,7 +298,11 @@ function ask(label,opts,right,ok,hint,fmt=num){$('.foot').innerHTML=`<div class=
   $('.foot').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(busy)return;+b.dataset.v===right?ok():wrong(b,hint||'फिर से देखो')})}
 function win(line,spoken){cur.done=true;const id=G.id;S.won[id]=won(id)+1;S.streak=cur.miss?0:S.streak+1;S.best=Math.max(S.best,S.streak);
   track('round_complete',{game:id,first_try:!cur.miss});checkBadges();sfx.win();rain();msg('');
-  $('.foot').innerHTML=`<div class="win pop"><span>${line}</span><button class="btn" id="nx" type="button">अगला →</button></div>`;$('#nx').onclick=start;
+  if(OPS.includes(id))opRun=cur.miss?0:opRun+1;            // clean answers in a row, any of + − × ÷
+  if(LMAX[id]){S.lvl[id]=cur.miss?Math.max(0,lv(id)-1):Math.min(LMAX[id],lv(id)+1);save()} // adaptive: right → harder, wrong → easier
+  const qz=OPS.includes(id)&&opRun>=QUIZ_AFTER;
+  $('.foot').innerHTML=qz?`<div class="win pop"><span>${line}</span><button class="btn pack" id="nx" type="button">क्विज़ मोड →</button></div><div class="lbl">लगातार ${QUIZ_AFTER} सही! अब बिना आम के क्विज़</div>`
+    :`<div class="win pop"><span>${line}</span><button class="btn" id="nx" type="button">अगला →</button></div>`;$('#nx').onclick=qz?()=>quiz(G):start;
   later(()=>say(pick(PRAISE)+' '+spoken),250);if(queue.length)later(()=>showBadge(),2300)}
 function rain(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<14;i++){const g=document.createElement('div');g.className='ghost';g.style.cssText=`left:${innerWidth/2-18}px;top:${innerHeight*.42}px;--i:36px`;g.innerHTML=M;document.body.append(g);const a=Math.random()*6.28,d=90+Math.random()*150,x=Math.cos(a)*d,y=Math.sin(a)*d;
   g.animate([{transform:'scale(.3)'},{transform:`translate(${x}px,${y-50}px) rotate(${rnd(-180,180)}deg)`,offset:.5},{transform:`translate(${x}px,${y+240}px)`,opacity:0}],{duration:1300,easing:'ease-out'}).onfinish=()=>g.remove()}}
@@ -324,10 +340,15 @@ function pv(n,s=''){const t=T(n),o=O(n);return`<div class="pv ${s}">${t?`<div st
 const paint=(q,main,foot='')=>{const old=$('.msg')?.textContent,oc=$('.msg')?.className,f=$('.foot');const keep=cur.drawn&&f;$('.stage').innerHTML=`${q}<div class="main">${main}</div><p class="msg" role="status"></p><div class="foot">${foot}</div>`;if(cur.drawn){$('.msg').textContent=old;$('.msg').className=oc}cur.drawn=true};
 
 /* ================= GAMES ================= */
+let opRun=0;
+// each game has a level: up one after a question with no mistakes, down one after a mistake
+const LMAX={tokri:3,jodo:3,ghatao:3,guna:2,bhaag:3,chart:3},lv=id=>(S.lvl&&S.lvl[id])||0;const QUIZ_AFTER=3,QN=10;
+// hard multiplication facts: 7×8-type, 11s and 12s (products stay under 100)
+const hardPair=()=>{const r=Math.random(),p=r<.6?[rnd(6,9),rnd(6,9)]:r<.85?[pick([11,12]),rnd(3,8)]:[rnd(3,5),rnd(6,9)];return Math.random()<.5?p:p.reverse()};
 let madeOne=false; // ready-made baskets unlock after the child has filled one
 const GAMES={
 tokri:{ic:B,t:'टोकरी बनाओ',s:'10 आम = 1 टोकरी',
-  make(c){const w=won('tokri'),mx=w<2?19:w<5?49:99;c.n=uniq('tokri',()=>rnd(11,mx));c.b=0;c.m=0},
+  make(c){const l=lv('tokri'),mx=l<1?19:l<2?29:l<3?49:99;c.n=uniq('tokri',()=>rnd(11,mx));c.b=0;c.m=0},
   speak(){say(madeOne?`${NAMES[cur.n]} आम बनाओ`:'आम को छुओ। दस आम से एक टोकरी भरो');if(!madeOne)this.remind()},
   remind(){const c=cur,k=c.m;later(()=>{if(cur===c&&!madeOne&&c.m===k&&!c.done){say('आम को छुओ');this.remind()}},8000)}, // repeat while nothing happens
   draw(){const c=cur;paint('',`<div class="mat">
@@ -348,9 +369,9 @@ tokri:{ic:B,t:'टोकरी बनाओ',s:'10 आम = 1 टोकरी',
 
 // Laid out exactly as the written sum. Ones first, then tens.
 jodo:{ic:'+',t:'जोड़ो',s:'पहले इकाई, फिर दहाई',
-  make(c){const w=won('jodo'),carry=w<1?false:Math.random()<.7;[c.a,c.b]=uniq('jodo',()=>{for(;;){const a=rnd(11,w<4?49:79),b=rnd(11,Math.min(w<4?39:69,99-a));if((O(a)+O(b)>=10)===carry&&O(a)&&O(b))return[a,b]}});
+  make(c){const l=lv('jodo'),carry=l<1?false:l<2?true:Math.random()<.7;[c.a,c.b]=uniq('jodo',()=>{for(;;){const a=rnd(11,l<3?49:79),b=rnd(11,Math.min(l<3?39:69,99-a));if((O(a)+O(b)>=10)===carry&&O(a)&&O(b))return[a,b]}});
     c.at=T(c.a);c.ao=O(c.a);c.bt=T(c.b);c.bo=O(c.b);c.ct=0;c.co=0;c.cr=0;c.crUsed=false;c.step='ones'},
-  speak(){const c=cur;say({ones:`${NAMES[c.a]} और ${NAMES[c.b]}। पहले इकाई जोड़ो`,pack:'दस आम हो गए। टोकरी बनाओ',od:'इकाई में कितने आम हैं?',tens:'अब दहाई जोड़ो',td:'दहाई में कितनी टोकरियाँ हैं?'}[c.step]||`${NAMES[c.a]} और ${NAMES[c.b]}, ${NAMES[c.a+c.b]}`)},
+  speak(){const c=cur;say({ones:`${NAMES[c.a]} और ${NAMES[c.b]}। पहले इकाई जोड़ो`,pack:'दस आम हो गए। टोकरी बनाओ',od:'इकाई में कितने आम हैं?',tens:'अब दहाई जोड़ो',td:'दहाई में कितनी टोकरियाँ हैं?',sum:`${NAMES[c.a]} और ${NAMES[c.b]}। कुल कितने आम हैं?`}[c.step]||`${NAMES[c.a]} और ${NAMES[c.b]}, ${NAMES[c.a+c.b]}`)},
   draw(){const c=cur,s=c.step,lo=s==='ones',lt=s==='tens',cell=(k,n,x)=>`<div class="c ${k[1]}${n?' drag':''}${n&&(k[1]==='o'?lo:lt)?' live':''}"${src(k,n)} data-zone="${k}">${its(n,x)}</div>`;
     paint('',`<div class="mat op" data-q="${c.a} ${c.b}">${HD}
       ${W('',c.cr?dg(1,'red'):'','')}<div class="c cr t${c.cr&&!c.crUsed?' drag live':''}"${c.cr&&!c.crUsed?src('ct',1):''} data-zone="ct">${c.cr&&!c.crUsed?`<div class="its" style="flex:none;display:block">${B}</div>`:''}</div><div class="c cr o"></div>
@@ -360,7 +381,8 @@ jodo:{ic:'+',t:'जोड़ो',s:'पहले इकाई, फिर दह�
       ${W('',q(c.ansT),q(c.ansO))}<div class="c t last" data-zone="rt">${its(c.ct,B)}</div><div class="c o last" data-zone="ro">${its(c.co,M)}</div></div>`);
     if(s==='pack'){$('.foot').innerHTML='<button class="btn pack" type="button">10 आम → 1 टोकरी</button>';$('.pack').onclick=()=>{if(busy)return;fly($('[data-zone="ro"] .its'),$('[data-zone="ct"]'),()=>{c.co-=10;c.cr=1;c.step='od';sfx.pack();msg('10 आम = 1 टोकरी, हासिल 1','good');this.draw();say('दस आम, एक टोकरी। इकाई में कितने आम हैं?')})}}
     if(s==='od')ask('इकाई में कितने?',digits(c.co),c.co,()=>{c.ansO=c.co;c.step='tens';sfx.pack();msg('अब दहाई को नीचे लाओ','');this.draw();say('अब दहाई जोड़ो')},'फिर से गिनो',red);
-    if(s==='td')ask('दहाई में कितने?',digits(c.ct),c.ct,()=>{c.ansT=c.ct;c.step='done';this.draw();if(c.cr)S.carry++;win(`${num(c.a)} + ${num(c.b)} = ${num(c.a+c.b)}`,`${NAMES[c.a]} और ${NAMES[c.b]}, ${NAMES[c.a+c.b]}`)},'फिर से गिनो',green);
+    if(s==='td')ask('दहाई में कितने?',digits(c.ct),c.ct,()=>{c.ansT=c.ct;c.step='sum';sfx.pack();this.draw();this.speak()},'फिर से गिनो',green);
+    if(s==='sum'){const n=c.a+c.b;ask(`उत्तर: ${num(c.a)} + ${num(c.b)} = ? कुल कितने आम?`,options(n,1,99,[n+10,n-10,n+1,n-1]),n,()=>{c.step='done';this.draw();if(c.cr)S.carry++;win(`${num(c.a)} + ${num(c.b)} = ${num(n)}`,`${NAMES[c.a]} और ${NAMES[c.b]}, ${NAMES[n]}`)},'दहाई और इकाई मिलाकर पढ़ो')}
     if(s==='ones'&&!$('.msg').textContent)msg('इकाई के आम नीचे लाओ')},
   can(k,el){if(k[1]==='t'&&cur.step!=='tens'){nope(el,'पहले इकाई जोड़ो');return false}return cur.step==='ones'||cur.step==='tens'},
   move(k,z,el){const c=cur,col=k[1];if(z===k)return;if(z&&z[1]!==col)return nope(el,col==='o'?'इकाई को इकाई के नीचे रखो':'दहाई को दहाई के नीचे रखो');if(z&&z[0]!=='r')return;
@@ -370,9 +392,10 @@ jodo:{ic:'+',t:'जोड़ो',s:'पहले इकाई, फिर दह�
     z?go():fly($('.its',el),$(`[data-zone="r${col}"]`),go)}},
 
 ghatao:{ic:'−',t:'घटाओ',s:'आम कम पड़ें तो टोकरी खोलो',
-  make(c){const w=won('ghatao'),bor=w<1?false:Math.random()<.7;[c.a,c.w]=uniq('ghatao',()=>{for(;;){const a=rnd(21,w<4?59:98),b=rnd(w<2?11:4,a-10);if((O(b)>O(a))===bor&&O(b))return[a,b]}});
+  // first round has no borrowing; a clean no-borrow round is always followed by a borrow round
+  make(c){const l=lv('ghatao'),bor=l<1?false:l<2?true:Math.random()<.7;[c.a,c.w]=uniq('ghatao',()=>{for(;;){const a=rnd(21,l<3?59:98),b=rnd(l<2?11:4,a-10);if((O(b)>O(a))===bor&&O(b))return[a,b]}});
     c.st=T(c.a);c.so=O(c.a);c.gt=0;c.go=0;c.op=0;c.step='ones'},
-  speak(){const c=cur;say(c.step==='ones'?(this.stuck()?'खुले आम खत्म। एक टोकरी खोलो':`${NAMES[c.a]} में से ${NAMES[c.w]}। पहले इकाई घटाओ`):c.step==='od'?'अब कितने इकाई बचे?':c.step==='tens'?'अब दहाई घटाओ':c.step==='td'?'अब कितने दहाई बचे?':`${NAMES[c.a-c.w]} बचे`)},
+  speak(){const c=cur;say(c.step==='ones'?(this.stuck()?'खुले आम खत्म। एक टोकरी खोलो':`${NAMES[c.a]} में से ${NAMES[c.w]}। पहले इकाई घटाओ`):c.step==='od'?'अब कितने इकाई बचे?':c.step==='tens'?'अब दहाई घटाओ':c.step==='td'?'अब कितने दहाई बचे?':c.step==='sum'?`${NAMES[c.a]} में से ${NAMES[c.w]} गए। अब कितने बचे?`:`${NAMES[c.a-c.w]} बचे`)},
   stuck:()=>cur.step==='ones'&&cur.so===0&&cur.go<O(cur.w),
   draw(){const c=cur,s=c.step,downO=c.ansO!==undefined,downT=c.ansT!==undefined,stuck=this.stuck(),was=(d,n)=>c.op?dg(d,'old')+dg(n,'red'):dg(d);
     paint('',`<div class="mat op" data-q="${c.a} ${c.w}">${HD}
@@ -381,20 +404,24 @@ ghatao:{ic:'−',t:'घटाओ',s:'आम कम पड़ें तो टो
       ${W('−',dg(T(c.w)||''),dg(O(c.w)))}<div class="c t" data-zone="gt">${slots(T(c.w),c.gt,B)}</div><div class="c o" data-zone="go">${slots(O(c.w),c.go,M)}</div>
       <div class="ln"></div>
       ${W('',q(c.ansT),q(c.ansO))}<div class="c t last" data-zone="rt">${its(downT?c.st:0,B)}</div><div class="c o last" data-zone="ro">${its(downO?c.so:0,M)}</div></div>`);
-    const kh=$('.kh');if(kh)kh.onclick=()=>{if(busy)return;const bs=document.querySelectorAll('[data-zone="st"] .b');fly(bs[bs.length-1],$('[data-zone="so"]'),()=>{c.st--;c.so+=10;c.op=1;sfx.pack();msg('1 टोकरी खुली = 10 आम!','good');this.draw();say('एक टोकरी, दस आम!')})};
+    const kh=$('.kh');if(kh)kh.onclick=()=>this.open();this.after()},
+  open(){const c=cur;if(busy)return;const bs=document.querySelectorAll('[data-zone="st"] .b');fly(bs[bs.length-1],$('[data-zone="so"]'),()=>{c.st--;c.so+=10;c.op=1;sfx.pack();msg('1 टोकरी खुली = 10 आम!','good');this.draw();say('एक टोकरी, दस आम!')})},
+  after(){const c=cur,s=c.step,stuck=this.stuck();
     const down=(k,n,f)=>{$('.foot').innerHTML='';sfx.pack();n?fly($(`[data-zone="s${k}"] .its`),$(`[data-zone="r${k}"]`),f):f()};
     if(s==='od')ask('अब कितने इकाई बचे?',digits(c.so),c.so,()=>down('o',c.so,()=>{c.ansO=c.so;c.step=T(c.w)?'tens':'td';msg(T(c.w)?'अब दहाई घटाओ':'');this.draw();this.speak()}),'ऊपर के आम फिर से गिनो',red);
-    if(s==='td')ask('अब कितने दहाई बचे?',digits(c.st),c.st,()=>down('t',c.st,()=>{c.ansT=c.st;c.step='done';this.draw();if(c.op)S.borrow++;win(`${num(c.a)} − ${num(c.w)} = ${num(c.a-c.w)}`,`${NAMES[c.a]} में से ${NAMES[c.w]} गए, ${NAMES[c.a-c.w]} बचे`)}),'ऊपर की टोकरियाँ फिर से गिनो',green);
-    if(s==='ones'&&!c.go&&!$('.msg').textContent)msg(stuck?'खुले आम नहीं हैं! एक टोकरी खोलो':'इकाई के आम नीचे रखो')},
+    if(s==='td')ask('अब कितने दहाई बचे?',digits(c.st),c.st,()=>down('t',c.st,()=>{c.ansT=c.st;c.step='sum';this.draw();this.speak()}),'ऊपर की टोकरियाँ फिर से गिनो',green);
+    if(s==='sum'){const n=c.a-c.w;ask(`उत्तर: ${num(c.a)} − ${num(c.w)} = ? कितने बचे?`,options(n,0,99,[n+10,n-10,n+1,n-1]),n,()=>{c.step='done';this.draw();if(c.op)S.borrow++;win(`${num(c.a)} − ${num(c.w)} = ${num(n)}`,`${NAMES[c.a]} में से ${NAMES[c.w]} गए, ${NAMES[n]} बचे`)},'दहाई और इकाई मिलाकर पढ़ो')}
+    if(s==='ones'&&!c.go&&!$('.msg').textContent)msg(stuck?'खुले आम नहीं हैं! टोकरी को छूकर खोलो':'इकाई के आम नीचे रखो')},
   single:el=>{const x=el.querySelectorAll('.its>*');return x[x.length-1]},
-  can(k,el){if(k==='st'&&cur.step!=='tens'){this.stuck()?nope(el,'एक टोकरी खोलो'):nope(el,'पहले इकाई घटाओ');return false}return(k==='so'&&cur.step==='ones')||(k==='st'&&cur.step==='tens')},
+  can(k,el){if(k==='st'&&cur.step!=='tens'){this.stuck()?this.open():nope(el,'पहले इकाई घटाओ');return false}return(k==='so'&&cur.step==='ones')||(k==='st'&&cur.step==='tens')},
   move(k,z,el){const c=cur,o=k==='so';if(z===k)return;if(z&&z[1]!==k[1])return nope(el,o?'इकाई को इकाई के नीचे रखो':'दहाई को दहाई के नीचे रखो');
     const go=()=>{sfx.pop();if(o){c.so--;c.go++;if(c.go===O(c.w))c.step='od'}else{c.st--;c.gt++;if(c.gt===T(c.w))c.step='td'}
-      msg('');this.draw();if(c.step==='od'||c.step==='td')this.speak();else if(this.stuck()){msg('खुले आम खत्म! एक टोकरी खोलो');say('खुले आम खत्म। एक टोकरी खोलो')}};
+      msg('');this.draw();if(c.step==='od'||c.step==='td')this.speak();else if(this.stuck()){msg('खुले आम खत्म! टोकरी को छूकर खोलो');say('खुले आम खत्म। एक टोकरी खोलो')}};
     z?go():fly(this.single(el),$(`[data-zone="g${k[1]}"] .sl:not(.f)`),go)}},
 
 guna:{ic:'×',t:'गुणा',s:'बराबर थालियाँ मिलाओ',
-  make(c){const w=won('guna');[c.k,c.e]=uniq('guna',()=>w<2?[rnd(2,3),rnd(2,4)]:w<6?[rnd(2,5),rnd(2,5)]:[rnd(2,6),rnd(3,9)]);c.gone=[];c.b=0;c.m=0},
+  // level 0 easy, 1 medium, 2 = 7×8-type facts and 11s/12s; two clean answers reach the hard facts
+  make(c){const l=lv('guna');[c.k,c.e]=uniq('guna',()=>l<1?[rnd(2,3),rnd(2,5)]:l<2?[rnd(2,5),rnd(3,9)]:hardPair());c.gone=[];c.b=0;c.m=0},
   speak(){const c=cur;say(c.gone.length<c.k?`${NAMES[c.k]} थालियाँ, हर थाली में ${NAMES[c.e]} आम। सब नीचे लाओ`:`${NAMES[c.k]} गुणा ${NAMES[c.e]}, कुल कितने आम?`)},
   draw(){const c=cur,all=c.gone.length===c.k,n=c.k*c.e;
     paint('',`<div class="mat op" data-q="${c.k} ${c.e}">
@@ -407,27 +434,59 @@ guna:{ic:'×',t:'गुणा',s:'बराबर थालियाँ मि�
       if(c.m>=10){busy=true;this.draw();later(()=>{busy=false;fly($('.mat .c.o.last .its'),$('.mat .c.t.last'),()=>{c.m-=10;c.b++;sfx.pack();this.draw();last()})},450)}else{this.draw();last()}};
     z?go():fly(el,$('.mat .c.o.last'),go)}},
 
-bhaag:{ic:'÷',t:'भाग',s:'थैलों में बराबर बाँटो',
-  make(c){const w=won('bhaag');[c.k,c.e]=uniq('bhaag',()=>w<2?[rnd(2,3),rnd(2,3)]:w<6?[rnd(2,4),rnd(2,4)]:pick([[2,rnd(4,9)],[3,rnd(3,6)],[4,rnd(3,5)],[5,rnd(2,4)],[6,rnd(2,3)]]));c.n=c.k*c.e;c.left=c.n;c.in=Array(c.k).fill(0)},
-  speak(){const c=cur;say(c.left?`${NAMES[c.n]} आम ${NAMES[c.k]} थैलों में बराबर बाँटो`:'हर थैले में कितने आम हैं?')},
-  draw(){const c=cur,min=Math.min(...c.in);
+// n shown as baskets + loose mangoes. Share the baskets first (tens); a basket that can't go round is opened into 10 loose mangoes; then share the mangoes; leftovers are the remainder.
+// Level goes up one step after every clean answer and down one after a mistake.
+bhaag:{ic:'÷',t:'भाग',s:'टोकरियाँ बाँटो, ज़रूरत हो तो खोलो',
+  gen(l){for(;;){let k,q,r=0;
+    if(l<1){k=rnd(2,3);q=rnd(3,5)}
+    else if(l<2){k=rnd(2,5);q=rnd(3,9);if(k*q<10||T(k*q)>=k)continue}                  // like 16 ÷ 4: the basket must be opened
+    else if(l<3){if(Math.random()<.6){k=rnd(2,4);q=rnd(11,Math.min(29,Math.floor(99/k)))}  // like 52 ÷ 4: tens can be shared
+      else{k=rnd(2,5);q=rnd(2,9);r=rnd(1,k-1)}}                                             // remainders
+    else{const x=Math.random();if(x<.35){k=rnd(2,6);q=rnd(11,Math.min(29,Math.floor(99/k)))}else if(x<.7){k=rnd(3,9);q=rnd(2,Math.floor(95/k));r=rnd(1,k-1)}else{k=rnd(6,9);q=rnd(6,11)}}
+    const n=k*q+r;if(n<=99&&q>=2)return[n,k,q,r]}},
+  make(c){[c.n,c.k,c.q,c.r]=uniq('bhaag',()=>this.gen(lv('bhaag')));c.tb=T(c.n);c.tm=O(c.n);c.bb=Array(c.k).fill(0);c.bm=Array(c.k).fill(0);c.op=0;c.step='share';c.told=false},
+  eq:a=>Math.min(...a)===Math.max(...a),
+  stuck(){const c=cur;return c.step==='share'&&c.tb>0&&c.tb<c.k&&this.eq(c.bb)},
+  cantSay(){const c=cur;return`${c.tb===1?'एक टोकरी':NAMES[c.tb]+' टोकरियाँ'} ${NAMES[c.k]} थैलों में नहीं बँट ${c.tb===1?'सकती':'सकतीं'}। इसको खोलना पड़ेगा`},
+  cantShow(){const c=cur,one=c.tb===1;return`${c.tb} ${one?'टोकरी':'टोकरियाँ'} ${c.k} थैलों में नहीं बँट ${one?'सकती':'सकतीं'}, इसको खोलना पड़ेगा`},
+  speak(){const c=cur,st=this.stuck();if(st)c.told=true;
+    say(c.step==='share'?(st?(c.op?'':`${NAMES[c.n]} आम, ${NAMES[c.k]} थैले। `)+this.cantSay():c.tb?`${NAMES[c.n]} आम ${NAMES[c.k]} थैलों में बराबर बाँटो। पहले टोकरियाँ बाँटो`:`अब खुले आम बराबर बाँटो`)
+      :c.step==='each'?'हर थैले में कितने आम हैं?':c.step==='rem'?'कितने आम बचे?':'')},
+  draw(){const c=cur,st=this.stuck(),done=c.step==='done',mb=Math.min(...c.bm),mt=Math.min(...c.bb),nextB=c.tb>0;
     paint('',`<div class="mat op" data-q="${c.n} ${c.k}">
       <div class="wv" style="border-radius:14px 0 0 0"><div>${num(c.n)}</div></div><i></i>
-      <div class="wide"><div class="pile"${c.left?' data-drag="pile" tabindex="0" role="button"':''}>${c.left?rep(c.left,M):'<span class="lbl">सब बँट गए!</span>'}</div></div>
+      <div class="wide"><div class="pile2">${c.tb?`<div class="pb${c.step==='share'&&!st?' drag':''}"${c.step==='share'?' data-drag="pb" tabindex="0" role="button" aria-label="टोकरी"':''}>${rep(c.tb,B)}</div>`:''}${st?'<button class="kh" type="button">खोलो</button>':''}${c.tm?`<div class="pm"${c.step==='share'&&!c.tb?' data-drag="pm" tabindex="0" role="button" aria-label="आम"':''}>${rep(c.tm,M)}</div>`:''}${!c.tb&&!c.tm?'<span class="lbl">सब बँट गए!</span>':''}</div>
+        ${c.step!=='share'&&c.tm?`<div class="lbl2">${c.tm} आम ${c.k} थैलों में बराबर नहीं बँट सकते: शेष</div>`:''}</div>
       <div class="wv"><div>÷ ${red(c.k)}</div></div><i></i>
-      <div class="wide"><div class="bags">${c.in.map((v,i)=>`<div class="bag${c.left&&v===min?' open':''}" data-zone="b${i}" data-bag="${i}" role="button" aria-label="थैला ${i+1}">${rep(v,M)}</div>`).join('')}</div></div>
+      <div class="wide"><div class="bags">${c.bb.map((v,i)=>{const open=c.step==='share'&&(nextB?(!st&&v===mt):c.bm[i]===mb);return`<div class="bag${open?' open':''}" data-zone="b${i}" data-bag="${i}" role="button" aria-label="थैला ${i+1}">${rep(v,B)}${rep(c.bm[i],M)}</div>`}).join('')}</div></div>
       <div class="ln"></div>
-      <div class="wv" style="border-radius:0 0 0 14px;min-height:58px"><div>${c.done?red(c.e):'<span style="color:#b9b09c">?</span>'}</div></div><i></i>
-      <div class="wide" style="display:flex;align-items:center;justify-content:center;--i:min(6.3vw,30px)">${c.done?`<div class="its" style="flex:none">${rep(c.e,M)}</div>`:`<span class="lbl2">${c.left?'आम उठाओ, थैलों में बराबर डालो':'हर थैले में कितने?'}</span>`}</div></div>`);
-    document.querySelectorAll('.bag').forEach(b=>b.onclick=()=>{if(!busy&&c.left)this.put(+b.dataset.bag,false)});
-    if(!c.left&&!c.done)ask('हर थैले में कितने आम?',options(c.e,1,12,[c.e+1,c.e-1,c.k]),c.e,()=>{c.done=true;this.draw();win(`${num(c.n)} ÷ ${num(c.k)} = ${num(c.e)}`,`${NAMES[c.n]} भाग ${NAMES[c.k]}, ${NAMES[c.e]}`)},'एक थैले के आम गिनो')},
-  single:()=>{const x=document.querySelectorAll('.pile .m');return x[x.length-1]},
-  put(i,dropped){const c=cur,b=$(`[data-bag="${i}"]`);if(c.in[i]>Math.min(...c.in))return nope(b,'सब थैलों में बराबर डालो');
-    msg('');const go=()=>{c.in[i]++;c.left--;sfx.pop();this.draw();if(!c.left)this.speak()};dropped?go():fly(this.single(),b,go)},
-  move(k,z){const c=cur;if(z&&z[0]!=='b')return;this.put(z?+z.slice(1):c.in.indexOf(Math.min(...c.in)),!!z)}},
+      <div class="wv" style="border-radius:0 0 0 14px;min-height:58px"><div>${done?num(c.q)+(c.r?`<div style="font-size:24px">शेष ${red(c.r)}</div>`:''):'<span style="color:#b9b09c">?</span>'}</div></div><i></i>
+      <div class="wide" style="display:flex;align-items:center;justify-content:center"><span class="lbl2">${c.step==='share'?(st?'टोकरी नहीं बँट सकती: टोकरी को छूकर खोलो':c.tb?'पहले टोकरियाँ बाँटो':'अब खुले आम बाँटो'):'हर थैले में कितने?'}</span></div></div>`);
+    document.querySelectorAll('.bag').forEach(b=>b.onclick=()=>{if(!busy&&c.step==='share')this.put(c.tb?'b':'m',+b.dataset.bag,false)});
+    const kh=$('.kh');if(kh)kh.onclick=()=>this.open();
+    this.rest()},
+  open(){const c=cur;if(busy)return;const bs=document.querySelectorAll('.pb .b');fly(bs[bs.length-1],$('.pm')||$('.pile2'),()=>{c.tb--;c.tm+=10;c.op++;sfx.pack();this.draw();msg('1 टोकरी खुली = 10 आम!','good');if(this.stuck()){say(this.cantSay())}else say('एक टोकरी, दस आम! अब आम बाँटो')})},
+  rest(){const c=cur,st=this.stuck();
+    if(st&&!$('.msg').textContent)msg(this.cantShow());
+    if(c.step==='each')ask('हर थैले में कितने आम?',options(c.q,1,99,[c.q+1,c.q-1,c.q+10,c.q-10,c.k]),c.q,()=>{if(c.r){c.step='rem';sfx.pack();this.draw();this.speak()}else this.finish()},'एक थैले की टोकरियाँ और आम गिनो');
+    if(c.step==='rem')ask('कितने आम बचे? (शेष)',options(c.r,0,9,[c.r+1,c.r-1,0,c.k]),c.r,()=>this.finish(),'बचे हुए आम गिनो',red)},
+  finish(){const c=cur;c.step='done';this.draw();win(`${num(c.n)} ÷ ${num(c.k)} = ${num(c.q)}${c.r?` शेष ${red(c.r)}`:''}`,`${NAMES[c.n]} भाग ${NAMES[c.k]}, ${NAMES[c.q]}${c.r?`, शेष ${NAMES[c.r]}`:''}`)},
+  single:el=>{const x=el.querySelectorAll('.b,.m');return x[x.length-1]},
+  can(k,el){const c=cur;if(c.step!=='share')return false;if(k==='pb'&&this.stuck()){this.open();return false}return true},
+  put(type,i,dropped,srcEl){const c=cur;
+    if(type==='b'){if(!c.tb)return;if(this.stuck())return this.open();const mn=Math.min(...c.bb);if(i===null)i=c.bb.indexOf(mn);
+      const b=$(`[data-bag="${i}"]`);if(c.bb[i]>mn)return nope(b,'सब थैलों में बराबर डालो');
+      const go=()=>{c.tb--;c.bb[i]++;sfx.pop();msg('');this.after()};return dropped?go():fly(this.single($('.pb')),b,go)}
+    if(c.tb)return nope($('.pb'),this.stuck()?'पहले टोकरी खोलो':'पहले टोकरियाँ बाँटो');
+    if(!c.tm)return;const mn=Math.min(...c.bm);if(i===null)i=c.bm.indexOf(mn);const b=$(`[data-bag="${i}"]`);if(c.bm[i]>mn)return nope(b,'सब थैलों में बराबर डालो');
+    const go=()=>{c.tm--;c.bm[i]++;sfx.pop();msg('');this.after()};dropped?go():fly(this.single($('.pm')),b,go)},
+  after(){const c=cur;
+    if(!c.tb&&this.eq(c.bm)&&c.tm<c.k){c.step='each';this.draw();this.speak();return}
+    this.draw();if(this.stuck()){msg(this.cantShow());say(this.cantSay())}else if(!c.tb&&this.eq(c.bb)&&c.tm===c.n-c.k*Math.min(...c.bb)*10&&!c.bm.some(x=>x))say('अब खुले आम बाँटो')},
+  move(k,z,el){if(z&&z[0]!=='b')return;this.put(k==='pb'?'b':'m',z?+z.slice(1):null,!!z,el)}},
 
 chart:{ic:'100',t:'सौ का चार्ट',s:'सुनो, देखो, ढूँढो',
-  make(c){const w=won('chart');c.n=uniq('chart',()=>w<2?rnd(1,20):w<5?rnd(11,50):rnd(11,100))},
+  make(c){const l=lv('chart');c.n=uniq('chart',()=>l<1?rnd(1,20):l<2?rnd(11,50):rnd(11,100))},
   speak(){say(NAMES[cur.n]+' ढूँढो')},
   draw(){const c=cur;paint('<p class="q">सुनो और ढूँढो</p>',`${pv(c.n)}<div class="chart" style="margin-top:8px">${rep(100,i=>`<button type="button">${num(i+1)}</button>`)}</div>`);$('.main').classList.add('split');
     document.querySelectorAll('.chart button').forEach((b,i)=>b.onclick=()=>{if(c.done)return;if(i+1===c.n){b.classList.add('hit');win(num(c.n),NAMES[c.n])}else wrong(b,`यह ${i+1} है`,`यह ${NAMES[i+1]} है`)})},
@@ -449,6 +508,29 @@ taraju:{ic:'⚖️',t:'तराजू',s:'ज़्यादा और कम',
 };
 for(const k in GAMES)GAMES[k].id=k;
 
+/* ---------- quiz mode: just the question and three answers. No mangoes, no animation ---------- */
+let Z=null;
+const QUIZ={
+  jodo(){const cy=Math.random()<.7;for(;;){const a=rnd(15,69),b=rnd(12,99-a);if((O(a)+O(b)>=10)===cy)return{t:`${num(a)} + ${num(b)}`,s:`${NAMES[a]} और ${NAMES[b]}`,a:a+b,near:[a+b+10,a+b-10,a+b+1,a+b-1]}}},
+  ghatao(){const bw=Math.random()<.7;for(;;){const a=rnd(30,99),b=rnd(11,a-5);if((O(b)>O(a))===bw)return{t:`${num(a)} − ${num(b)}`,s:`${NAMES[a]} में से ${NAMES[b]}`,a:a-b,near:[a-b+10,a-b-10,a-b+1,a-b-1]}}},
+  guna(){const[k,e]=hardPair();return{t:`${num(k)} × ${num(e)}`,s:`${NAMES[k]} गुणा ${NAMES[e]}`,a:k*e,near:[k*e+e,k*e-e,k*e+k,k*e-k,k*e+10]}},
+  bhaag(){for(;;){const k=rnd(2,9),q=rnd(2,12);if(k*q<=99)return{t:`${num(k*q)} ÷ ${num(k)}`,s:`${NAMES[k*q]} भाग ${NAMES[k]}`,a:q,near:[q+1,q-1,k,q+2]}}}};
+function quiz(g){gen++;hush();cur=null;busy=false;G=g;opRun=0;Z={g,n:0,ok:0,row:0,over:false};track('quiz_start',{game:g.id});nextQ()}
+function nextQ(){const q=Z.q=uniq('quiz-'+Z.g.id,()=>QUIZ[Z.g.id]());q.o=options(q.a,0,120,q.near);q.p=null;drawQuiz();say(q.s)}
+function drawQuiz(){const z=Z,q=z.q,shown=q.p!==null;
+  app.innerHTML=`<div class="bar"><a class="rnd" href="#" aria-label="मेनू">←</a><h2>${z.g.t} · क्विज़</h2>${z.over?'':`<button class="rnd" id="sp" type="button" aria-label="सवाल फिर से सुनो">${SPK}</button>`}<a class="bmini" href="#badges" aria-label="मेरे बैज">🏅 ${S.badges.length}</a></div><div class="stage quiz">${z.over
+    ?`<p class="q">क्विज़ पूरा!</p><div class="qbig">${num(z.ok)}<span class="qof"> / ${QN}</span></div><p class="lbl2">सही जवाब</p><div class="ch"><button class="btn" id="qa" type="button">नया क्विज़</button><button class="btn quiet" id="qb" type="button">आम के साथ खेलो</button></div>`
+    :`<div class="qhd"><span>सवाल ${z.n+1} / ${QN}</span><span>सही: ${z.ok}</span></div><div class="pg qpg"><i style="width:${z.n/QN*100}%"></i></div><div class="qbig">${q.t} = ?</div>
+      <div class="ch">${q.o.map(v=>`<button type="button" data-v="${v}" class="${!shown?'':v===q.a?'right':v===q.p?'no':''}"${shown?' disabled':''}>${num(v)}</button>`).join('')}</div>
+      <p class="msg ${!shown?'':q.p===q.a?'good':'bad'}" role="status">${!shown?'':q.p===q.a?'सही!':'सही उत्तर: '+q.a}</p>`}</div>`;
+  if(z.over){$('#qa').onclick=()=>quiz(z.g);$('#qb').onclick=()=>{Z=null;play(z.g)};return}
+  $('#sp').onclick=()=>{unlock();say(q.s)};
+  app.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{if(q.p!==null)return;q.p=+b.dataset.v;const ok=q.p===q.a;
+    if(ok){z.ok++;z.row=0;tone(659,.1,'triangle');tone(988,.16,'triangle',.13,.09)}else{z.row++;sfx.no()}
+    track('quiz_answer',{game:z.g.id,right:ok});drawQuiz();
+    later(()=>{if(z.row>=2){Z=null;play(z.g);msg('चलो, आमों के साथ फिर से करते हैं');say('चलो, आमों के साथ फिर से करते हैं');return}
+      z.n++;if(z.n>=QN){z.over=true;sfx.win();drawQuiz();if(z.ok)say(`${NAMES[z.ok]} सही!`)}else nextQ()},ok?700:1600)})}
+
 /* ---------- screens ---------- */
 const mute=()=>`<button class="rnd" id="mu" type="button" aria-label="आवाज़ चालू या बंद">${S.muted?'🔇':'🔊'}</button>`;
 const bindMute=()=>{$('#mu').onclick=()=>{S.muted=!S.muted;if(S.muted)hush();save();$('#mu').textContent=S.muted?'🔇':'🔊'}};
@@ -458,7 +540,7 @@ function menu(){app.innerHTML=`<div class="hero"><svg viewBox="0 0 40 44"><use h
 function badges(){app.innerHTML=`<div class="bar"><a class="rnd" href="#" aria-label="मेनू">←</a><h2>🏅 मेरे बैज</h2><span class="bmini">${S.badges.length} / ${BADGES.length}</span></div><div class="stage"><div class="bg" style="grid-column:1/-1">${BADGES.map(b=>badge(b,S.badges.includes(b[0]),true)).join('')}</div></div>`}
 function play(g){G=g;app.innerHTML=`<div class="bar"><a class="rnd" href="#" aria-label="मेनू">←</a><h2>${g.t}</h2><button class="rnd" id="sp" type="button" aria-label="सवाल फिर से सुनो">${SPK}</button><a class="bmini" href="#badges" aria-label="मेरे बैज">🏅 ${S.badges.length}</a></div><div class="stage"></div>`;
   $('#sp').onclick=()=>{unlock();G.speak()};track('game_start',{game:g.id});start()}
-function route(){gen++;hush();cur=null;busy=false;$('.toast')?.remove();const id=location.hash.slice(1);if(GAMES[id])play(GAMES[id]);else if(id==='badges')badges();else menu();scrollTo(0,0);if(queue.length)showBadge()}
+function route(){gen++;hush();cur=null;Z=null;busy=false;$('.toast')?.remove();const id=location.hash.slice(1);if(GAMES[id])play(GAMES[id]);else if(id==='badges')badges();else menu();scrollTo(0,0);if(queue.length)showBadge()}
 addEventListener('hashchange',route);route();
 }
 </script></body></html>
