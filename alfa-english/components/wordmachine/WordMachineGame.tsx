@@ -19,6 +19,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import SpeakerIcon from "@/components/shared/SpeakerIcon";
+import JugIcon from "@/components/shared/JugIcon";
 import { primeSpeech } from "@/lib/speech";
 import { speakWord, stopAll } from "@/lib/sound";
 import { dingCorrect, chimeWin, tick, unlockSfx } from "@/lib/sfx";
@@ -312,7 +313,7 @@ export default function WordMachineGame() {
               flex: "0 0 auto",
             }}
           >
-            <span aria-hidden="true">{target.emoji}</span>
+            <span aria-hidden="true">{target.word === "jug" ? <JugIcon size={92} /> : target.emoji}</span>
           </div>
 
           <div style={{ fontSize: 16, fontWeight: 800, color: "#eaf8ff", height: 20 }}>
