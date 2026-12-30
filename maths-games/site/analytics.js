@@ -2,7 +2,7 @@
 // Off unless the build was given POSTHOG_KEY (see build.mjs). Loads after the page so it never delays a game.
 {
   const cfg = window.PP_ANALYTICS || {};
-  const game = location.pathname.split('/').filter(Boolean)[0] || 'maths';      // ganit | mango
+  const game = location.pathname.split('/').filter(Boolean)[0] || 'maths';      // ganit | mango | maths | mango-market | hindi | english
   const id = (new URLSearchParams(location.search).get('id') || '').slice(0, 64); // the bot adds ?id=<student id>
   const vs = /^#(vs|live)=/.test(location.hash);                                    // opened from a friend's challenge link, which carries no id
   const base = { game, child: id || (vs ? '(friend link)' : '(no id)'), test_link: vs ? id === 'test' : !id || id === 'test' };
