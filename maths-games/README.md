@@ -11,6 +11,10 @@ Links with no id, or `id=test`, count as test links. Challenge links (`#vs=...`,
 
 Vercel project: `padhaipal-maths`, root directory `maths-games`. Env vars `POSTHOG_KEY` and `POSTHOG_HOST`; without both, analytics is off.
 
+## The maths games in English
+
+`/en/` links to both: `/maths/` is ganit and `/mango-market/` is Mango Market, with the same `#` links and `?id=`. The build makes them from the Hindi pages with `lang/english-maths.mjs` and the text in `lang/english-maths-text.json` (plus `english-text.json` for shared parts), so change the Hindi page first. If new Hindi text has no English, the build stops and names it. The purse, levels and avatar are shared with the Hindi versions on the same phone. There are no English recordings: the phone's own English voice speaks. In PostHog `game` is `maths` or `mango-market`.
+
 ## Hindi and English races and battles
 
 `/hindi/` and `/english/` (add `#race` `#sport` `#battle` `#shop` `#avatar`, and `?id=<student id>`) are the same race, sports, one-phone battle, avatar and shop with letters and words instead of sums. Every question can be answered by reading; the question and each tapped answer are also spoken, from a recording in `lang/audio/` if there is one, else by the phone's own voice. Each has its own purse. The build makes them from `site/ganit/index.html` with `lang/make.mjs`, so a fix to those shared parts reaches all three; if ganit changes in a way the script does not expect, the build stops with a message.
