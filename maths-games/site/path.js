@@ -12,31 +12,32 @@
     SP.setItem = function (k, v) { return set0.call(this, name(k), v); };
 
     const KEY = 'pp_aser:' + ID, SPEED = ID === 'test' ? Math.max(1, Math.min(600, +q.get('speed') || 1)) : 1; // id=test&speed=60: a minute counts as an hour
-    // Games by what they practise next. 0 can't yet read 1–9 · 1 reads 1–9 · 2 reads 11–99 · 3 subtracts · 4 divides
-    // [page, #id, level to reach]. `need` = how many of them must reach that level to open the next group (a retest can open it too)
+    // Games by what the child learns next. 0 can't yet read 1–9 · 1 reads 1–9 · 2 reads 11–99 · 3 subtracts · 4 divides
+    // [page, #id, level to reach]. `need` = how many of them must reach that level to open the next group (a test can open it too)
     const STAGES = [
-      { need: 3, games: [['ganit', 'bus', 1], ['ganit', 'balloons', 1], ['mango', 'chart', 1]] },
-      { need: 3, games: [['mango', 'chart', 2], ['mango', 'tokri', 2], ['mango', 'taraju', 2], ['ganit', 'train', 2], ['ganit', 'ladder', 2], ['ganit', 'hop', 2]] },
+      { need: 3, games: [['ganit', 'ginti', 2], ['ganit', 'bulbule', 2], ['mango', 'chart', 1], ['ganit', 'bus', 1], ['ganit', 'balloons', 1]] },
+      { need: 3, games: [['mango', 'tokri', 2], ['ganit', 'hop', 2], ['mango', 'chart', 2], ['mango', 'taraju', 2], ['ganit', 'train', 2], ['ganit', 'ladder', 2], ['ganit', 'bus', 2], ['ganit', 'balloons', 2]] },
       { need: 3, games: [['mango', 'ghatao', 2], ['mango', 'jodo', 2], ['ganit', 'race', 2], ['ganit', 'sport', 2], ['ganit', 'raaz', 2], ['ganit', 'battle', 0]] },
-      { need: 2, games: [['ganit', 'guna', 2], ['mango', 'guna', 2]] },
-      { need: 9, games: [['ganit', 'bhaag', 2], ['mango', 'bhaag', 2]] },
+      { need: 3, games: [['ganit', 'guna', 2], ['mango', 'guna', 2], ['ganit', 'bhaag', 2], ['mango', 'bhaag', 2], ['ganit', 'race', 0], ['ganit', 'sport', 0], ['ganit', 'raaz', 0], ['ganit', 'battle', 0]] },
+      { need: 9, games: [['ganit', 'race', 0], ['ganit', 'sport', 0], ['ganit', 'battle', 0], ['ganit', 'raaz', 0]] },
     ];
     const DUE = [30, 60, 120, 300, 600, 1200, 3000, 6000, 12000].map(m => m * 60); // minutes of play, counted from the first test
     const read = () => { try { return Object.assign({ play: 0, tests: [], stage: 0, cur: null }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { play: 0, tests: [], stage: 0, cur: null }; } };
     const write = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
     const tier = (page, id) => { try { return ((JSON.parse(localStorage.getItem('padhaipal_maths_v1') || '{}').tier || {})[(page === 'mango' ? 'm_' : '') + id]) | 0; } catch (e) { return 0; } };
     const passed = i => STAGES[i].games.filter(([p, id, n]) => n && tier(p, id) >= n).length;
-    // the furthest group open to the child. It never goes back down.
+    // the furthest group open to the child. It never goes back down. Groups below the latest test result are closed: the child has passed them.
+    const floor = () => { const t = read().tests; return t.length ? t[t.length - 1].level : 0; };
     function stage() {
       const s = read(); let n = s.stage;
       while (n < STAGES.length - 1 && passed(n) >= STAGES[n].need) { n++; window.ppTrack && window.ppTrack('path_unlock', { stage: n, by: 'games', play_minutes: Math.round(s.play / 60) }); }
       if (n !== s.stage) { s.stage = n; write(s); }
       return n;
     }
-    const isOpen = (page, id) => STAGES.slice(0, stage() + 1).some(g => g.games.some(x => x[0] === page && x[1] === id));
+    const isOpen = (page, id) => STAGES.slice(floor(), stage() + 1).some(g => g.games.some(x => x[0] === page && x[1] === id));
     const nextDue = s => !s.tests.length ? 0 : (last => DUE.find(t => t > last) || (Math.floor(last / 360000) + 1) * 360000)(s.tests[s.tests.length - 1].play);
     const testDue = () => { const s = read(); return !s.tests.length || s.play >= nextDue(s); };
-    window.PP_PATH = { ID, fromLink: !!q.get('id'), STAGES, SPEED, read, write, tier, stage, passed, isOpen, nextDue, testDue };
+    window.PP_PATH = { ID, fromLink: !!q.get('id'), STAGES, SPEED, read, write, tier, stage, floor, passed, isOpen, nextDue, testDue };
 
     if (!onTest) {
       const page = location.pathname.split('/').filter(Boolean)[0], FREE = ['shop', 'avatar', 'bag', 'badges'];

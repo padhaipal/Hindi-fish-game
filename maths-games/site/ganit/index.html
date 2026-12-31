@@ -347,6 +347,9 @@ a.opt{display:inline-grid;place-items:center;text-decoration:none}
 .tugw .lb{left:8px!important;transform:none;top:6px!important;bottom:auto!important}.tugw .lb.c2{left:auto!important;right:8px}
 /* the half-right progress dot shares a class name with the battle's half screen */
 .prog i.half{flex:none;padding:0;min-width:0;gap:0}
+.cnt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:360px}.mg{width:80px;height:84px;font-size:44px;line-height:1;background:#fff;border-radius:18px;box-shadow:0 4px 0 #bcdbe8;display:grid;place-items:center;align-content:center;padding:0;touch-action:manipulation}.mg b{font-size:21px;line-height:1.1;min-height:23px}.mg.on{background:#ffe9a8;box-shadow:0 4px 0 #e6c45a}.mg.crate{background:#f3d9b1;font-size:32px;box-shadow:0 4px 0 #c9a26b}.mg.crate.on{background:#ffd34d}
+.cnt:has(.mg:nth-child(13)){gap:6px}.cnt:has(.mg:nth-child(13)) .mg{width:64px;height:68px;font-size:30px}
+.bub{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 14px;padding:12px 0}.bub button{width:104px;height:104px;border-radius:50%;font-size:38px;font-weight:800;color:var(--ink,#1d3557);background:radial-gradient(circle at 32% 26%,#fff 0 9%,hsl(var(--h) 85% 88%) 24%,hsl(var(--h) 75% 78%));box-shadow:inset 0 0 0 3px hsl(var(--h) 60% 68%);animation:bob 2.4s ease-in-out infinite alternate;animation-delay:var(--d);padding:0;touch-action:manipulation}.bub button.popped{animation:burst .25s forwards;pointer-events:none}
 </style>
 </head>
 <body>
@@ -545,6 +548,28 @@ function cash(n,max=14){const out=[];for(const d of [500,200,100,50,20,10])while
 const GAMES=[
 // Frog Hop: a number line. The frog shows two hops of X, the child taps where it lands next. X = 1, 2, 3 … 10
 {id:'hop',g:0,e:'🐸',t:'मेंढक की छलांग',s:'अगला नंबर चुनो',screen:g=>hopScreen(g)},
+// Count Them: tap every mango while the voice counts, then find the number. On the first level the numbers stay on the mangoes.
+// From ₹5 up, mangoes also come in crates of 10, 100 and 1000, so big numbers are still a few taps
+{id:'ginti',g:0,e:'🥭',t:'गिनो और बताओ',s:'छूकर गिनो',
+round(st,r,c){
+  const T=c.tier,n=c.uniq(()=>{const[lo,hi]=[[1,5],[3,9],[10,20],[21,50],[51,99],[100,300],[301,999],[1000,3000],[3001,9999]][T];let v;do v=R(lo,hi);while(T>2&&dsum(v)>16);return v}),parts=T<2?Array(n).fill(1):digs(n).flatMap((d,i)=>Array(d).fill(10**i)).reverse();let got=0;
+  st.innerHTML=`<div class="q sub">छूकर गिनो</div><div class="cnt">${parts.map(v=>`<button class="mg${v>1?' crate':''}" data-v="${v}" aria-label="${v}">🥭<b>${v>1?v:''}</b></button>`).join('')}</div><div class="hb"></div><div class="ow"></div>`;
+  const ask=()=>{$('.sub',st).textContent='कितने आम हैं?';c.replay();
+    c.ask($('.ow',st),choices(n,T<2?shuffle([n+1,n-1,n+2,n-2]):nearBy(n,T),1,T<2?9:9999,T>1?4:3),n,()=>c.win(`${NAMES[n]}!`),
+      ()=>{if(T<2)st.querySelectorAll('.mg b').forEach((b,i)=>b.textContent=i+1);else $('.hb',st).innerHTML=`<div class="hintbox"><div class="hint">${digs(n).map((d,i)=>d*10**i).reverse().filter(Boolean).join(' + ')}</div></div>`})};
+  st.querySelectorAll('.mg').forEach(b=>b.onclick=()=>{if(b.dataset.o)return;b.dataset.o=1;b.classList.add('on');got+=+b.dataset.v;sfx.tap();say(NAMES[got]);if(T===0)$('b',b).textContent=got;if(got===n)later(ask,900)});
+  c.replay=()=>say('कितने आम हैं?');c.replay();
+}},
+// Number Bubbles: hear a number, pop the bubble that shows it. Two or three to pop in every round
+{id:'bulbule',g:0,e:'🔵',t:'नंबर के बुलबुले',s:'सुनो और फोड़ो',
+round(st,r,c){
+  const T=c.tier,k=T?6:5,nums=shuffle([()=>[1,2,3,4,5],()=>distinct(k,1,9),()=>distinct(k,1,20),()=>distinct(k,11,50),()=>distinct(k,11,99),()=>orderSet(2,k),()=>distinct(k,100,999),()=>orderSet(6,k),()=>orderSet(8,k)][T]()),find=c.uniq(()=>shuffle(nums.slice()).slice(0,T?3:2));let i=0;
+  st.innerHTML=`<div class="q sub">सुनो और फोड़ो</div><div class="bub">${nums.map((v,j)=>`<button style="--h:${(j*61+170)%360};--d:-${(j*.7).toFixed(1)}s">${v}</button>`).join('')}</div>`;
+  st.querySelectorAll('.bub button').forEach(b=>{const v=+b.textContent;b.onclick=()=>{if(i>=find.length||b.classList.contains('popped'))return;
+    if(v!==find[i])return c.wrong(b,`यह ${NAMES[v]} है`);
+    b.classList.add('popped');sfx.pop();if(++i===find.length)c.win(NAMES[v]);else later(()=>c.replay(),700)}});
+  c.replay=()=>i<find.length&&say(`${NAMES[find[i]]} ढूँढो`);c.replay();
+}},
 // 5 ─ Number Train: ascending / descending
 {id:'train',g:1,e:'🚂',t:'नंबर रेल',s:'क्रम से डिब्बे जोड़ो',
 round(st,r,c){

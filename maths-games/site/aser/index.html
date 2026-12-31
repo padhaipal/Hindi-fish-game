@@ -2,6 +2,12 @@
 <html lang="hi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PadhaiPal गणित: जाँच और खेल</title>
+<script>
+// A link made for one child, /aser/9876543210 (vercel.json turns it into ?kid=9876543210): remember who it is, then take it out of the address
+{const q=new URLSearchParams(location.search);let k=(q.get('kid')||'').replace(/[^\w-]/g,'').slice(0,64);if(q.has('kid')){q.delete('kid');if(/^(91|0)[6-9]\d{9}$/.test(k))k=k.slice(-10);
+  if(k)try{const l=JSON.parse(localStorage.getItem('pp_aser_kids')||'[]');if(!l.includes(k))l.push(k);localStorage.setItem('pp_aser_kids',JSON.stringify(l));localStorage.setItem('pp_aser_now',k)}catch(e){}
+  history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}}
+</script>
 <script src="../config.js"></script>
 <script src="../analytics.js"></script>
 <script src="../path.js"></script>
@@ -63,6 +69,7 @@ h2{font-size:21px;margin:8px 0 0;font-weight:800}
 .card .st{font-size:18px;letter-spacing:2px;min-height:24px}.card .st s{text-decoration:none;filter:grayscale(1);opacity:.35}
 .card.no{background:#dfe6ea;box-shadow:none;cursor:default}.card.no .e{filter:grayscale(1);opacity:.45}.card.no b,.card.no small{color:#52636f}
 .card.no::after{content:"🔒";position:absolute;right:10px;top:8px;font-size:22px}
+.card.past::after{content:"✅"}
 .foot{font-size:16px;text-align:center;color:#3c566c}.foot a{text-decoration:underline;font-weight:700;display:inline-block;padding:10px}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;font-size:17px}td,th{padding:10px;text-align:left;border-bottom:1px solid var(--line)}
 @media (max-height:700px){.sum{font-size:40px;padding:10px 26px}.pad button{min-height:48px;font-size:26px}.bx span{height:52px;font-size:32px}.ear{width:96px;height:96px;font-size:46px}.go{padding:10px 36px;min-height:56px}.test .mid{gap:9px}}
@@ -90,13 +97,15 @@ const LEVELS=['शुरुआत','अंक 1–9','अंक 11–99','घट
 // each child starts at a different batch, so neighbours don't get the same questions and no batch is always "the second test"
 const first=()=>{let h=7;for(const c of P.ID)h=(h*31+c.charCodeAt(0))>>>0;return h%B.length};
 const batchNo=n=>(first()+n)%B.length;
-// ASER order: 2 subtractions; both right → 1 division; otherwise numbers 11–99; fewer than 4 of 5 → numbers 1–9
+// ASER order: 2 subtractions; both right → 1 division; otherwise numbers 11–99; fewer than 4 of 5 → numbers 1–9.
+// A part stops as soon as its result is certain: 1 wrong subtraction, 2 wrong numbers, or 4 right numbers
 function nextItem(a,b){const got=k=>a.filter(x=>x.k===k),ok=k=>got(k).filter(x=>x.ok).length;
-  if(got('sub').length<2)return{k:'sub',i:got('sub').length};
+  const bad=k=>got(k).length-ok(k),more=k=>ok(k)<4&&bad(k)<2;
+  if(ok('sub')<2&&!bad('sub'))return{k:'sub',i:got('sub').length};
   if(ok('sub')===2)return got('div').length?{level:got('div')[0].ok?4:3}:{k:'div',i:0};
-  if(got('two').length<5)return{k:'two',i:got('two').length};
+  if(more('two'))return{k:'two',i:got('two').length};
   if(ok('two')>=4)return{level:2};
-  if(got('one').length<5)return{k:'one',i:got('one').length};
+  if(more('one'))return{k:'one',i:got('one').length};
   return{level:ok('one')>=4?1:0}}
 const HOW={sub:'घटाओ। कॉपी पर भी कर सकते हो। फिर जवाब लिखो',div:'भाग करो। जवाब लिखो, और कितना बचा, वह भी लिखो',two:'नंबर सुनो, और उसी को छुओ',one:'नंबर सुनो, और उसी को छुओ'};
 
@@ -137,9 +146,11 @@ function step(fresh){const s=P.read(),b=B[s.cur.b],n=nextItem(s.cur.a,b);if(n.le
     $('.spk').onclick=()=>say(HOW[n.k]);if(newPart)say(HOW[n.k])}
   $('.idk').onclick=()=>answer(null,false)}
 
+// a child who can divide starts the mixed games at the ₹10 level (two-digit sums, × and ÷), not at 3 + 2
+function ready(){try{const k='padhaipal_maths_v1',p=JSON.parse(localStorage.getItem(k)||'{}');p.tier=p.tier||{};for(const g of['race','sport','battle','raaz'])p.tier[g]=Math.max(3,p.tier[g]|0);localStorage.setItem(k,JSON.stringify(p))}catch(e){}}
 function finish(level){const s=P.read(),c=s.cur,before=s.tests.length?s.tests[s.tests.length-1].level:null,best=s.tests.length?Math.max(...s.tests.map(t=>t.level)):null;
   const n=k=>c.a.filter(x=>x.k===k&&x.ok).length,play=Math.round(s.play/60);
-  s.tests.push({level,play:s.play,at:Date.now(),b:c.b,a:c.a});s.cur=null;const stage0=s.stage;s.stage=Math.max(s.stage,level);P.write(s);shownPart='';
+  s.tests.push({level,play:s.play,at:Date.now(),b:c.b,a:c.a});s.cur=null;const stage0=s.stage;s.stage=Math.max(s.stage,level);P.write(s);if(level===4)ready();shownPart='';
   track('aser_complete',{test_no:s.tests.length,batch:c.b+1,level,level_name:LEVEL_EN[level],play_minutes:play,first_level:s.tests[0].level,...(before===null?{}:{previous_level:before,change:level-before,change_from_first:level-s.tests[0].level}),
     sub_right:n('sub'),div_right:n('div'),two_digit_right:n('two'),one_digit_right:n('one'),minutes_taken:Math.round((Date.now()-c.at)/6000)/10});
   if(s.stage>stage0&&best!==null)track('path_unlock',{stage:s.stage,by:'test',play_minutes:play});
@@ -165,7 +176,7 @@ function number(){app.className='';
   $('.go').onclick=go;$('.tel').onkeydown=e=>{if(e.key==='Enter')go()};$('.idk').onclick=guest}
 
 // ---------- the games ----------
-const INFO={ganit:{bus:['🚌','स्कूल बस','जोड़ना'],balloons:['🎈','गुब्बारे फोड़ो','घटाना'],train:['🚂','नंबर रेल','क्रम से डिब्बे जोड़ो'],ladder:['🐒','बंदर की सीढ़ी','चढ़ो और उतरो'],hop:['🐸','मेंढक की छलांग','अगला नंबर चुनो'],race:['🏁','रेस','कार, बाइक, दौड़, साइकिल'],sport:['🏏','खेल का मैदान','क्रिकेट, फ़ुटबॉल, टेनिस'],raaz:['❓','थैले का राज़','छुपे पैसे ढूँढो'],battle:['🆚','दोस्त से मुकाबला','दो खिलाड़ी'],guna:['💰','सिक्कों के थैले','गुणा'],bhaag:['🤝','बराबर बाँटो','भाग']},
+const INFO={ganit:{ginti:['🥭','गिनो और बताओ','छूकर गिनो'],bulbule:['🔵','नंबर के बुलबुले','सुनो और फोड़ो'],bus:['🚌','स्कूल बस','जोड़ना'],balloons:['🎈','गुब्बारे फोड़ो','घटाना'],train:['🚂','नंबर रेल','क्रम से डिब्बे जोड़ो'],ladder:['🐒','बंदर की सीढ़ी','चढ़ो और उतरो'],hop:['🐸','मेंढक की छलांग','अगला नंबर चुनो'],race:['🏁','रेस','कार, बाइक, दौड़, साइकिल'],sport:['🏏','खेल का मैदान','क्रिकेट, फ़ुटबॉल, टेनिस'],raaz:['❓','थैले का राज़','छुपे पैसे ढूँढो'],battle:['🆚','दोस्त से मुकाबला','दो खिलाड़ी'],guna:['💰','सिक्कों के थैले','गुणा'],bhaag:['🤝','बराबर बाँटो','भाग']},
   mango:{chart:['💯','सौ का चार्ट','सुनो, देखो, ढूँढो'],tokri:['🧺','टोकरी बनाओ','10 आम = 1 टोकरी'],taraju:['⚖️','तराजू','ज़्यादा और कम'],jodo:['+','आम जोड़ो','पहले इकाई, फिर दहाई'],ghatao:['−','आम घटाओ','आम कम पड़ें तो टोकरी खोलो'],guna:['×','आम का गुणा','बराबर थालियाँ मिलाओ'],bhaag:['÷','आम बाँटो','थैलों में बराबर बाँटो']}};
 const link=(page,h)=>{const p=new URLSearchParams(location.search);p.set('path','1');return`../${page}/?${p}#${h}`};
 const min=s=>{const m=Math.round(s/60);return m<60?`${m} मिनट`:`${Math.floor(m/60)} घंटे${m%60?` ${m%60} मिनट`:''}`};
@@ -173,16 +184,16 @@ function games(){if(P.testDue()||P.read().cur)return intro();const s=P.read(),st
   const seen=new Set(),card=(g,no)=>{const[page,id,goal]=g,k=page+id;if(seen.has(k))return'';seen.add(k);const[e,t,sub]=INFO[page][id],have=Math.min(goal,P.tier(page,id)),
       stars=goal&&!no?`<span class="st" aria-label="${have} / ${goal}">${'⭐'.repeat(have)}${'<s>⭐</s>'.repeat(goal-have)}</span>`:'';
     const inner=`<span class="e">${e}</span><b>${t}</b><small>${sub}</small>${stars}`,c=`card ${page}`;
-    return no?`<button class="${c} no" aria-disabled="true">${inner}</button>`:`<a class="${c}" href="${link(page,id)}">${inner}</a>`};
-  const now=P.STAGES[st],left=Math.max(0,now.need-P.passed(st)),last=st===P.STAGES.length-1;
+    return no?`<button class="${c} no${no===2?' past':''}" aria-disabled="true">${inner}</button>`:`<a class="${c}" href="${link(page,id)}">${inner}</a>`};
+  const lo=P.floor(),now=P.STAGES[st],left=Math.max(0,now.need-P.passed(st)),last=st===P.STAGES.length-1;
   let coins=0;try{coins=JSON.parse(localStorage.getItem('padhaipal_maths_v1')||'{}').coins||0}catch(e){}
-  const cur=now.games.map(g=>card(g)).join(''),old=P.STAGES.slice(0,st).reverse().flatMap(x=>x.games).map(g=>card(g)).join(''),lock=P.STAGES.slice(st+1).flatMap(x=>x.games).map(g=>card(g,true)).join('');
+  const cur=now.games.map(g=>card(g)).join(''),old=P.STAGES.slice(lo,st).reverse().flatMap(x=>x.games).map(g=>card(g)).join(''),past=P.STAGES.slice(0,lo).reverse().flatMap(x=>x.games).filter(g=>!P.isOpen(g[0],g[1])),lock=P.STAGES.slice(st+1).flatMap(x=>x.games).filter(g=>!past.some(x=>x[0]===g[0]&&x[1]===g[1])).map(g=>card(g,1)).join(''),done=past.map(g=>card(g,2)).join('');
   app.className='';app.innerHTML=`<div class="hd"><h1>गणित के खेल</h1><a class="chip" href="${link('ganit','bag')}" aria-label="मेरे पैसे">💰 ₹${coins}</a></div>
     <h2>अभी के खेल</h2>${last?'':`<p class="note">${left} ${left===1?'खेल':'खेलों'} में ${st?'सब तारे ⭐⭐':'तारा ⭐'} लाओ, तो नए खेल खुलेंगे</p>`}<div class="cards">${cur}</div>
-    ${old?`<h2>पहले के खेल</h2><div class="cards">${old}</div>`:''}${lock?`<h2>🔒 आगे के खेल</h2><div class="cards">${lock}</div>`:''}
+    ${old?`<h2>पहले के खेल</h2><div class="cards">${old}</div>`:''}${lock?`<h2>🔒 आगे के खेल</h2><div class="cards">${lock}</div>`:''}${done?`<h2>✅ ये तुम सीख चुके हो</h2><div class="cards">${done}</div>`:''}
     <h2>दुकान</h2><div class="cards"><a class="card" href="${link('ganit','shop')}"><span class="e">🏪</span><b>दुकान</b><small>अपने पैसे खर्च करो</small></a><a class="card" href="${link('ganit','avatar')}"><span class="e">🧍</span><b>मेरा अवतार</b><small>सजाओ</small></a></div>
     <div class="foot">अगले सवाल: ${min(Math.max(60,P.nextDue(s)-s.play))} और खेलने के बाद<br>${P.fromLink?'':`<a href="#who">👥 बच्चा बदलो (${kidName(P.ID)})</a><br>`}<a href="#report">📈 जाँच के नतीजे (बड़ों के लिए)</a></div>`;
-  app.querySelectorAll('.no').forEach(b=>b.onclick=()=>{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('यह खेल अभी बंद है। पहले ऊपर के खेल खेलो')})}
+  app.querySelectorAll('.no').forEach(b=>b.onclick=()=>{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say(b.classList.contains('past')?'यह तुम सीख चुके हो। ऊपर के खेल खेलो':'यह खेल अभी बंद है। पहले ऊपर के खेल खेलो')})}
 function report(){const s=P.read();app.className='';
   app.innerHTML=`<div class="hd"><h1>📈 जाँच के नतीजे</h1><a class="chip" href="#">← वापस</a></div><p class="note">कुल खेल का समय: ${min(s.play)}</p><table><tr><th>जाँच</th><th>खेल का समय</th><th>स्तर</th></tr>${s.tests.map((t,i)=>`<tr><td>${i+1}<br><small>${new Date(t.at).toLocaleDateString('hi-IN',{day:'numeric',month:'short'})}</small></td><td>${min(t.play)}</td><td><b>${LEVELS[t.level]}</b></td></tr>`).join('')}</table><p class="note">स्तर: ${LEVELS.join(' → ')}</p>`}
 function route(){hush();if(P.ID==='noid')number();else if(location.hash==='#who'&&!P.fromLink)who();else location.hash==='#report'?report():games();window.scrollTo(0,0)}

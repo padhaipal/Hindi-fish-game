@@ -16,5 +16,17 @@
   ],
   "regions": [
     "bom1"
+  ],
+  "redirects": [
+    {
+      "source": "/aser/:kid([\\w-]{8,64})",
+      "destination": "/aser/?kid=:kid",
+      "permanent": false
+    },
+    {
+      "source": "/aser/:kid([\\w-]{8,64})/",
+      "destination": "/aser/?kid=:kid",
+      "permanent": false
+    }
   ]
 }
