@@ -11,7 +11,9 @@ Links with no id, or `id=test`, count as test links. Challenge links (`#vs=...`,
 
 Vercel project: `padhaipal-maths`, root directory `maths-games`. Env vars `POSTHOG_KEY` and `POSTHOG_HOST`; without both, analytics is off.
 
-## Test and games: `/aser/?id=<student id>`
+## Test and games: `/aser/?id=<student id>` or just `/aser/`
+
+With no `?id=`, the child types their mobile number once (or picks "no number"). The phone remembers it, and one phone can hold many children: a second child on the same number is `<number>-2`. That number (or `guest-...`) is the child's id, on the phone and as `child` in PostHog. It is never put in the address.
 
 A tap-only stand-in for the ASER arithmetic test, in Hindi, then the ganit and Mango Market games that suit the child. Files: `site/aser/` (test, games menu, results at `#report`) and `site/path.js` (which games are open, play time, when a test is due; also loaded by the two games, where it does nothing without `?path=1`).
 
