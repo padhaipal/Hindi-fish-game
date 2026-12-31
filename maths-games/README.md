@@ -4,7 +4,7 @@ Static browser games, each one HTML file plus its audio:
 
 | Game | Link | Straight to one activity |
 |---|---|---|
-| पढ़ाईपाल गणित (coins) | `/ganit/?id=<student id>` | add `#hop` `#train` `#ladder` `#bus` `#balloons` `#raaz` `#race` `#sport` `#guna` `#bhaag` `#battle` `#shop` `#avatar` |
+| पढ़ाईपाल गणित (coins) | `/ganit/?id=<student id>` | add `#ginti` `#bulbule` `#hop` `#train` `#ladder` `#bus` `#balloons` `#raaz` `#race` `#sport` `#guna` `#bhaag` `#battle` `#shop` `#avatar` |
 | आम बाज़ार (mangoes) | `/mango/?id=<student id>` | add `#tokri` `#jodo` `#ghatao` `#guna` `#bhaag` `#chart` `#taraju` |
 
 Links with no id, or `id=test`, count as test links. Challenge links (`#vs=...`, `#live=...`) carry no id either, and count as real use by `(friend link)`.
@@ -15,11 +15,13 @@ Vercel project: `padhaipal-maths`, root directory `maths-games`. Env vars `POSTH
 
 With no `?id=`, the child types their mobile number once (or picks "no number"). The phone remembers it, and one phone can hold many children: a second child on the same number is `<number>-2`. That number (or `guest-...`) is the child's id, on the phone and as `child` in PostHog. It is never put in the address.
 
+**A link for one child:** `/aser/<number>`, e.g. `/aser/9876543210` (any id of 8–64 letters, digits and dashes works). It opens as that child with nothing to type; the id is then taken out of the address. Anyone who opens the link plays as that child.
+
 A tap-only stand-in for the ASER arithmetic test, in Hindi, then the ganit and Mango Market games that suit the child. Files: `site/aser/` (test, games menu, results at `#report`) and `site/path.js` (which games are open, play time, when a test is due; also loaded by the two games, where it does nothing without `?path=1`).
 
-- **Test.** ASER's order: 2 subtractions with borrowing; both right, then 1 division with remainder; otherwise 5 numbers 11–99; fewer than 4 right, then 5 numbers 1–9. Result: Beginner, Numbers 1-9, Numbers 11-99, Subtraction or Division. The child hears a number and picks it from six (ASER has the child read it aloud), and types answers to the sums. Nothing says right or wrong. A half-finished test carries on where it stopped.
+- **Test.** ASER's order: 2 subtractions with borrowing; both right, then 1 division with remainder; otherwise 5 numbers 11–99; fewer than 4 right, then 5 numbers 1–9. Each part stops once its result is certain (1 wrong subtraction, 2 wrong numbers, 4 right numbers). Result: Beginner, Numbers 1-9, Numbers 11-99, Subtraction or Division. The child hears a number and picks it from six (ASER has the child read it aloud), and types answers to the sums. Nothing says right or wrong. A half-finished test carries on where it stopped.
 - **Batches.** `site/aser/batches.js` has 12, made to the same rules. The first one depends on the student id, then they go in order, so a child meets a batch again only at the 13th test.
-- **Games.** `STAGES` in `path.js`. The test opens a group and all easier ones; enough stars (levels passed) in the newest group opens the next. Nothing locks again after a weaker test.
+- **Games.** `STAGES` in `path.js`. The test opens the child's group and closes the easier ones; enough stars (levels passed) in the newest group also opens the next. A weaker test later never closes harder games, and opens the easier ones again. Race, sports, battle and mystery bag stay open once reached; after division they are the only ones left, starting at the ₹10 level.
 - **Retests.** At 30 min, 1, 2, 5, 10, 20, 50, 100, 200 hours of play since the first test (then every 100 hours). Only time in a game with a touch in the last minute counts. The test comes up after the game being played ends.
 - Results, play time, coins and levels are kept per student id on the phone, apart from those of the ordinary links. Clearing browser data or changing phone starts the child again from the first test.
 - **Trying it out.** `?id=test&reset=1&speed=60` starts afresh, and each minute of play counts as an hour. Both work only with `id=test`.

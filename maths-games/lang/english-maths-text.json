@@ -133,7 +133,14 @@
   "तुमने ${NAMES[P]} ${rup(P)} दिए। ${it[2]} ${NAMES[p]} ${rup(p)} ${ka(it)} है। कितने रुपये वापस मिलेंगे?": "You gave ${NAMES[P]} ${rup(P)}. ${it[2]}: ${NAMES[p]} ${rup(p)}. How much change do you get?",
   "${NAMES[ch]} ${rup(ch)} वापस मिले।": "You got ${NAMES[ch]} ${rup(ch)} back.",
   "तुमने एक चीज़ खरीदी": "You bought one thing",
-  "तुमने ${NAMES[Math.min(total,100)]} चीज़ें खरीदीं": "You bought ${NAMES[Math.min(total,100)]} things"
+  "तुमने ${NAMES[Math.min(total,100)]} चीज़ें खरीदीं": "You bought ${NAMES[Math.min(total,100)]} things",
+  "गिनो और बताओ": "Count Them",
+  "छूकर गिनो": "Tap and count",
+  "कितने आम हैं?": "How many mangoes are there?",
+  "नंबर के बुलबुले": "Number Bubbles",
+  "सुनो और फोड़ो": "Listen and pop",
+  "यह ${NAMES[v]} है": "This is ${NAMES[v]}",
+  "${NAMES[find[i]]} ढूँढो": "Find ${NAMES[find[i]]}"
  },
  "mango": {
   "['शाबाश!','बहुत बढ़िया!','वाह!','सही जवाब!']": "['Well done!','Very good!','Wow!','That is right!']",
