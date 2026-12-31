@@ -11,6 +11,17 @@ Links with no id, or `id=test`, count as test links. Challenge links (`#vs=...`,
 
 Vercel project: `padhaipal-maths`, root directory `maths-games`. Env vars `POSTHOG_KEY` and `POSTHOG_HOST`; without both, analytics is off.
 
+## Test and games: `/aser/?id=<student id>`
+
+A tap-only stand-in for the ASER arithmetic test, in Hindi, then the ganit and Mango Market games that suit the child. Files: `site/aser/` (test, games menu, results at `#report`) and `site/path.js` (which games are open, play time, when a test is due; also loaded by the two games, where it does nothing without `?path=1`).
+
+- **Test.** ASER's order: 2 subtractions with borrowing; both right, then 1 division with remainder; otherwise 5 numbers 11–99; fewer than 4 right, then 5 numbers 1–9. Result: Beginner, Numbers 1-9, Numbers 11-99, Subtraction or Division. The child hears a number and picks it from six (ASER has the child read it aloud), and types answers to the sums. Nothing says right or wrong. A half-finished test carries on where it stopped.
+- **Batches.** `site/aser/batches.js` has 12, made to the same rules. The first one depends on the student id, then they go in order, so a child meets a batch again only at the 13th test.
+- **Games.** `STAGES` in `path.js`. The test opens a group and all easier ones; enough stars (levels passed) in the newest group opens the next. Nothing locks again after a weaker test.
+- **Retests.** At 30 min, 1, 2, 5, 10, 20, 50, 100, 200 hours of play since the first test (then every 100 hours). Only time in a game with a touch in the last minute counts. The test comes up after the game being played ends.
+- Results, play time, coins and levels are kept per student id on the phone, apart from those of the ordinary links. Clearing browser data or changing phone starts the child again from the first test.
+- **Trying it out.** `?id=test&reset=1&speed=60` starts afresh, and each minute of play counts as an hour. Both work only with `id=test`.
+
 ## The maths games in English
 
 `/en/` links to both: `/maths/` is ganit and `/mango-market/` is Mango Market, with the same `#` links and `?id=`. The build makes them from the Hindi pages with `lang/english-maths.mjs` and the text in `lang/english-maths-text.json` (plus `english-text.json` for shared parts), so change the Hindi page first. If new Hindi text has no English, the build stops and names it. The purse, levels and avatar are shared with the Hindi versions on the same phone. There are no English recordings: the phone's own English voice speaks. In PostHog `game` is `maths` or `mango-market`.
@@ -39,7 +50,7 @@ Eight kinds (race, four sports, tug of war, rocket, jungle), mixing + − × ÷ 
 
 ## Events (PostHog)
 
-Most game events also have `level` (1–9, ₹1 to ₹500). Every event has `game` (`ganit` or `mango`), `activity` (`hop`, `jodo`, ...), `child` and `test_link`.
+Most game events also have `level` (1–9, ₹1 to ₹500). Events from the test-and-games link also have `path` = true. Every event has `game` (`ganit`, `mango`, `aser`), `activity` (`hop`, `jodo`, ...), `child` and `test_link`.
 
 | Event | When |
 |---|---|
@@ -55,5 +66,8 @@ Most game events also have `level` (1–9, ₹1 to ₹500). Every event has `gam
 | `game_tier_up` | a game moved up a level (`level` 1–9) |
 | `sport_kind` / `sport_answer` | a sport is picked (`kind`) / an answer in it (`ok`, `late`, `secs`) |
 | `avatar_who` / `avatar_buy` | the child picks who they are / buys something to wear (`item`, `price`) |
+| `aser_start` / `aser_answer` | a test begins (`test_no`, `batch`, `play_minutes`) / one question (`part`, `item`, `answer`, `right`, `secs`) |
+| `aser_complete` | a test ends (`test_no`, `level` 0–4, `level_name`, `play_minutes`, `first_level`, `previous_level`, `change`, `change_from_first`) |
+| `path_unlock` | harder games open (`stage` 0–4, `by` = `test` or `games`) |
 | `quiz_start` / `quiz_answer` | Mango quiz mode starts / an answer (`right`) |
 | `shop_buy` / `badge_unlocked` | something bought (`item`, `price`) / a badge won (`badge`) |

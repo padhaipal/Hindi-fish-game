@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PadhaiPal गणित: जाँच और खेल</title>
+<script src="../config.js"></script>
+<script src="../analytics.js"></script>
+<script src="../path.js"></script>
+<script src="batches.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{--ink:#1d3557;--sky:#eaf8fe;--blue:#1779ba;--mango:#ffb703;--line:#cfe9f5;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:var(--sky);color:var(--ink);font:500 18px/1.35 "Baloo 2","Nirmala UI",Mangal,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button,a{font:inherit;color:inherit;border:0;text-decoration:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#app{max-width:520px;margin:0 auto;padding:12px 14px 28px;min-height:100vh;display:flex;flex-direction:column;gap:14px}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+h1{font-size:30px;line-height:1.2;margin:0;font-weight:800}
+.big{font-size:88px;line-height:1}
+.sub{font-size:21px}
+.go{background:var(--mango);box-shadow:0 5px 0 #d98e00;border-radius:22px;padding:14px 40px;font-size:27px;font-weight:800;min-height:64px}
+.go:disabled{background:#dbe7ed;box-shadow:0 5px 0 #c3d3db;color:#5f7482;cursor:default}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}
+.dots{display:flex;gap:7px}.dots i{width:13px;height:13px;border-radius:50%;background:#c3dbe7}.dots i.on{background:var(--blue)}
+.spk{background:#fff;border-radius:18px;padding:8px 16px;font-weight:700;box-shadow:0 3px 0 var(--line);min-height:48px}
+.ear{width:128px;height:128px;border-radius:50%;background:var(--blue);color:#fff;font-size:60px;display:grid;place-items:center;box-shadow:0 6px 0 #0f5a8c}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+.opts.two{grid-template-columns:repeat(2,1fr)}
+.opt{background:#fff;border-radius:20px;min-height:84px;font-size:38px;font-weight:800;box-shadow:0 5px 0 var(--line)}
+.opts.two .opt{font-size:58px;min-height:120px}
+.opt.sel{background:var(--ink);color:#fff;box-shadow:0 5px 0 #0c1a2e}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.sum{background:#fff;border-radius:24px;padding:16px 34px;box-shadow:0 5px 0 var(--line);font-weight:700;font-size:52px;line-height:1.15;font-variant-numeric:tabular-nums}
+.sum .v{display:grid;grid-template-columns:auto auto;column-gap:18px;text-align:right}
+.sum .ln{grid-column:1/-1;height:4px;background:var(--ink);border-radius:2px;margin-top:6px}
+.sum .d{display:flex;align-items:center}.sum .d b{font-weight:700;border-top:4px solid var(--ink);border-left:4px solid var(--ink);border-top-left-radius:20px;padding:4px 8px 0 14px;margin-left:8px}
+.boxes{display:flex;gap:16px;justify-content:center}
+.bx{background:none;display:grid;gap:4px;justify-items:center;font-size:18px;font-weight:700;padding:0}
+.bx span{display:grid;place-items:center;width:132px;height:62px;border-radius:16px;background:#fff;border:3px solid #a9cbdc;font-size:38px;font-weight:800;font-variant-numeric:tabular-nums}
+.bx.on span{border-color:var(--blue);box-shadow:0 0 0 3px #1779ba33}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%;max-width:340px}
+.pad button{background:#fff;border-radius:16px;min-height:56px;font-size:29px;font-weight:800;box-shadow:0 4px 0 var(--line)}
+.pad button:active,.opt:active{transform:translateY(3px)}
+.pad .del{background:#dcecf4}
+.idk{background:none;text-decoration:underline;font-size:20px;font-weight:700;min-height:48px;padding:6px 18px}
+.test .mid{gap:12px;justify-content:flex-start;padding-top:6px}
+.stairs{display:flex;align-items:flex-end;gap:6px;height:190px}
+.stairs i{width:54px;border-radius:10px 10px 0 0;background:#c3dbe7;position:relative;font-style:normal}
+.stairs i.on{background:var(--mango)}.stairs i.me::before{content:"🧒";position:absolute;left:0;right:0;top:-46px;font-size:36px;line-height:1.2}
+/* games */
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.hd h1{font-size:27px}
+.chip{background:#fff;border-radius:20px;padding:8px 16px;font-weight:800;box-shadow:0 3px 0 var(--line);min-height:48px;display:flex;align-items:center}
+h2{font-size:21px;margin:8px 0 0;font-weight:800}
+.note{margin:0;font-size:17px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fff;border-radius:22px;padding:14px 8px 12px;text-align:center;box-shadow:0 5px 0 var(--line);display:grid;justify-items:center;align-content:start;gap:1px;position:relative;width:100%}
+.card .e{font-size:44px;line-height:1.15;height:54px;font-weight:800}.card b{font-size:20px;line-height:1.2}.card small{font-size:15px;color:#4a6176;line-height:1.25}
+.card.mango{background:#fff3d6;box-shadow:0 5px 0 #f0d48f}.card.mango .e{color:#b34700}
+.card .st{font-size:18px;letter-spacing:2px;min-height:24px}.card .st s{text-decoration:none;filter:grayscale(1);opacity:.35}
+.card.no{background:#dfe6ea;box-shadow:none;cursor:default}.card.no .e{filter:grayscale(1);opacity:.45}.card.no b,.card.no small{color:#52636f}
+.card.no::after{content:"🔒";position:absolute;right:10px;top:8px;font-size:22px}
+.foot{font-size:16px;text-align:center;color:#3c566c}.foot a{text-decoration:underline;font-weight:700;display:inline-block;padding:10px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;font-size:17px}td,th{padding:10px;text-align:left;border-bottom:1px solid var(--line)}
+@media (max-height:700px){.sum{font-size:40px;padding:10px 26px}.pad button{min-height:48px;font-size:26px}.bx span{height:52px;font-size:32px}.ear{width:96px;height:96px;font-size:46px}.go{padding:10px 36px;min-height:56px}.test .mid{gap:9px}}
+</style></head>
+<body><div id="app"></div>
+<script>
+const P=window.PP_PATH,B=window.ASER_BATCHES,app=document.getElementById('app'),$=s=>app.querySelector(s);
+const track=(e,p)=>window.ppTrack&&window.ppTrack(e,p);
+// id=test&reset=1 starts the test child again from the beginning
+{const q=new URLSearchParams(location.search);if(q.get('reset')){if(P.ID==='test')for(const k of Object.keys(localStorage))if(/^(pp_aser:test|.*@aser:test)$/.test(k))localStorage.removeItem(k);q.delete('reset');history.replaceState(null,'','?'+q+location.hash)}}
+
+// ---------- sound: recordings where there are some, else the phone's own Hindi voice ----------
+let AC=null,tok=0,live=[];const buf={};
+const ctx=()=>AC||(AC=new(window.AudioContext||window.webkitAudioContext)());
+const load=id=>buf[id]||(buf[id]=fetch('audio/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((y,n)=>ctx().decodeAudioData(a,y,n))).catch(e=>{delete buf[id];throw e}));
+function hush(){tok++;live.forEach(s=>{try{s.stop()}catch(e){}});live=[];try{speechSynthesis.cancel()}catch(e){}}
+function tts(t){try{const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices().find(v=>/^hi/i.test(v.lang));u.lang='hi-IN';if(v)u.voice=v;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+async function clip(ids,text){hush();const k=tok;try{ctx().resume();const b=await Promise.all(ids.map(load));if(k!==tok)return;let t=ctx().currentTime+.05;b.forEach(x=>{const s=ctx().createBufferSource();s.buffer=x;s.connect(ctx().destination);s.start(t);live.push(s);t+=x.duration+.04})}catch(e){if(k===tok)tts(text)}}
+const say=t=>{hush();tts(t)};
+try{speechSynthesis.getVoices()}catch(e){}
+const num=n=>clip([n],n+' ढूँढो');
+
+// ---------- the test ----------
+const LEVELS=['शुरुआत','अंक 1–9','अंक 11–99','घटाव','भाग'],LEVEL_EN=['Beginner','Numbers 1-9','Numbers 11-99','Subtraction','Division'];
+// each child starts at a different batch, so neighbours don't get the same questions and no batch is always "the second test"
+const first=()=>{let h=7;for(const c of P.ID)h=(h*31+c.charCodeAt(0))>>>0;return h%B.length};
+const batchNo=n=>(first()+n)%B.length;
+// ASER order: 2 subtractions; both right → 1 division; otherwise numbers 11–99; fewer than 4 of 5 → numbers 1–9
+function nextItem(a,b){const got=k=>a.filter(x=>x.k===k),ok=k=>got(k).filter(x=>x.ok).length;
+  if(got('sub').length<2)return{k:'sub',i:got('sub').length};
+  if(ok('sub')===2)return got('div').length?{level:got('div')[0].ok?4:3}:{k:'div',i:0};
+  if(got('two').length<5)return{k:'two',i:got('two').length};
+  if(ok('two')>=4)return{level:2};
+  if(got('one').length<5)return{k:'one',i:got('one').length};
+  return{level:ok('one')>=4?1:0}}
+const HOW={sub:'घटाओ। कॉपी पर भी कर सकते हो। फिर जवाब लिखो',div:'भाग करो। जवाब लिखो, और कितना बचा, वह भी लिखो',two:'नंबर सुनो, और उसी को छुओ',one:'नंबर सुनो, और उसी को छुओ'};
+
+function intro(){const s=P.read(),again=s.tests.length>0;
+  app.className='';app.innerHTML=`<div class="mid"><div class="big">📝</div><h1>${again?'फिर से कुछ सवाल':'नमस्ते! पहले कुछ सवाल'}</h1><div class="sub">जितने आते हैं, उतने करो।<br>फिर खेल खुलेंगे!</div><button class="go">▶ शुरू करो</button></div>`;
+  $('.go').onclick=()=>{ctx().resume();sound()}}
+// not a question: checks that the child can hear and knows to tap
+function sound(){const it=[['🍎',0],['🍌',1],['⚽',0],['✏️',0]];const play=()=>clip(['item_kela','w_dhoondho'],'केला ढूँढो');
+  app.className='';app.innerHTML=`<div class="mid"><button class="ear" aria-label="फिर से सुनो">🔊</button><div class="sub">सुनो और छुओ<br><small>आवाज़ नहीं आई? फ़ोन की आवाज़ बढ़ाओ</small></div><div class="opts two">${it.map(x=>`<button class="opt" data-y="${x[1]}">${x[0]}</button>`).join('')}</div></div>`;
+  $('.ear').onclick=play;play();
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.dataset.y==='1')return begin();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');play()})}
+function begin(){const s=P.read();
+  if(!s.cur){s.cur={b:batchNo(s.tests.length),a:[],at:Date.now()};P.write(s);track('aser_start',{test_no:s.tests.length+1,batch:s.cur.b+1,play_minutes:Math.round(s.play/60)})}
+  step(true)}
+let shownPart='';
+function step(fresh){const s=P.read(),b=B[s.cur.b],n=nextItem(s.cur.a,b);if(n.level!==undefined)return finish(n.level);
+  const q=b[n.k==='div'?'div':n.k],t0=Date.now(),newPart=fresh||shownPart!==n.k;shownPart=n.k;
+  let done=false;
+  const answer=(v,ok)=>{if(done)return;done=true;hush();const s=P.read(),secs=Math.round((Date.now()-t0)/100)/10;s.cur.a.push({k:n.k,i:n.i,v,ok,secs});P.write(s);
+    const item=n.k==='sub'?`${q[n.i][0]}-${q[n.i][1]}`:n.k==='div'?`${q[0]}/${q[1]}`:String(q[n.i][0]);
+    track('aser_answer',{test_no:s.tests.length+1,batch:s.cur.b+1,part:n.k,item,answer:v===null?'(skipped)':v,right:ok,secs});step()};
+  const total={sub:2,div:1,two:5,one:5}[n.k],dots=`<div class="dots">${[...Array(total)].map((_,i)=>`<i class="${i<=n.i?'on':''}"></i>`).join('')}</div>`;
+  app.className='test';window.scrollTo(0,0);
+  if(n.k==='two'||n.k==='one'){const[no,o]=q[n.i];let pick=null;
+    app.innerHTML=`<div class="bar">${dots}<span></span></div><div class="mid"><button class="ear" aria-label="फिर से सुनो">🔊</button><div class="sub">नंबर सुनो और छुओ</div><div class="opts">${o.map(x=>`<button class="opt">${x}</button>`).join('')}</div><button class="go" disabled>आगे →</button><button class="idk">पता नहीं</button></div>`;
+    $('.ear').onclick=()=>num(no);num(no);(q[n.i+1]&&load(q[n.i+1][0]).catch(()=>{}));
+    app.querySelectorAll('.opt').forEach(e=>e.onclick=()=>{pick=+e.textContent;app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===e));$('.go').disabled=false});
+    $('.go').onclick=()=>answer(String(pick),pick===no)}
+  else{const div=n.k==='div',v=['',''];let at=0;const[x,y]=div?q:q[n.i];
+    app.innerHTML=`<div class="bar">${dots}<button class="spk">🔊 फिर से सुनो</button></div><div class="mid"><div class="sub">${div?'भाग करो':'घटाओ'}</div>
+      <div class="sum">${div?`<div class="d">${y}<b>${x}</b></div>`:`<div class="v"><span></span><span>${x}</span><span>−</span><span>${y}</span><i class="ln"></i></div>`}</div>
+      <div class="boxes"><button class="bx on">जवाब<span></span></button>${div?'<button class="bx">कितना बचा<span></span></button>':''}</div>
+      <div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button>${d}</button>`).join('')}<button class="del" aria-label="मिटाओ">⌫</button><button>0</button><span></span></div><button class="go" disabled>आगे →</button><button class="idk">पता नहीं</button></div>`;
+    const bx=[...app.querySelectorAll('.bx')],draw=()=>{bx.forEach((e,i)=>{e.classList.toggle('on',i===at);e.lastElementChild.textContent=v[i]});$('.go').disabled=bx.some((_,i)=>!v[i])};
+    bx.forEach((e,i)=>e.onclick=()=>{at=i;draw()});
+    app.querySelectorAll('.pad button').forEach(k=>k.onclick=()=>{if(k.className==='del')v[at]=v[at].slice(0,-1);else if(v[at].length<3)v[at]+=k.textContent;draw()});
+    $('.go').onclick=()=>{if(div&&at===0&&!v[1]){at=1;return draw()}answer(div?`${+v[0]} r ${+v[1]}`:String(+v[0]),div?+v[0]===q[2]&&+v[1]===q[3]:+v[0]===x-y)};
+    $('.spk').onclick=()=>say(HOW[n.k]);if(newPart)say(HOW[n.k])}
+  $('.idk').onclick=()=>answer(null,false)}
+
+function finish(level){const s=P.read(),c=s.cur,before=s.tests.length?s.tests[s.tests.length-1].level:null,best=s.tests.length?Math.max(...s.tests.map(t=>t.level)):null;
+  const n=k=>c.a.filter(x=>x.k===k&&x.ok).length,play=Math.round(s.play/60);
+  s.tests.push({level,play:s.play,at:Date.now(),b:c.b,a:c.a});s.cur=null;const stage0=s.stage;s.stage=Math.max(s.stage,level);P.write(s);shownPart='';
+  track('aser_complete',{test_no:s.tests.length,batch:c.b+1,level,level_name:LEVEL_EN[level],play_minutes:play,first_level:s.tests[0].level,...(before===null?{}:{previous_level:before,change:level-before,change_from_first:level-s.tests[0].level}),
+    sub_right:n('sub'),div_right:n('div'),two_digit_right:n('two'),one_digit_right:n('one'),minutes_taken:Math.round((Date.now()-c.at)/6000)/10});
+  if(s.stage>stage0&&best!==null)track('path_unlock',{stage:s.stage,by:'test',play_minutes:play});
+  const up=best!==null&&level>best; // only good news is shown to the child; every result is in the report
+  app.className='';app.innerHTML=`<div class="mid">${up?`<div class="stairs">${LEVELS.map((_,i)=>`<i class="${i<=level?'on':''}${i===level?' me':''}" style="height:${28+i*28}px"></i>`).join('')}</div>`:'<div class="big">🎉</div>'}<h1>${up?'वाह! तुम आगे बढ़े!':'शाबाश! सवाल पूरे हुए'}</h1><div class="sub">अब खेलो!</div><button class="go">🎮 खेल खोलो</button></div>`;
+  clip(['p_shabash'],'शाबाश');$('.go').onclick=()=>{hush();games()}}
+
+// ---------- the games ----------
+const INFO={ganit:{bus:['🚌','स्कूल बस','जोड़ना'],balloons:['🎈','गुब्बारे फोड़ो','घटाना'],train:['🚂','नंबर रेल','क्रम से डिब्बे जोड़ो'],ladder:['🐒','बंदर की सीढ़ी','चढ़ो और उतरो'],hop:['🐸','मेंढक की छलांग','अगला नंबर चुनो'],race:['🏁','रेस','कार, बाइक, दौड़, साइकिल'],sport:['🏏','खेल का मैदान','क्रिकेट, फ़ुटबॉल, टेनिस'],raaz:['❓','थैले का राज़','छुपे पैसे ढूँढो'],battle:['🆚','दोस्त से मुकाबला','दो खिलाड़ी'],guna:['💰','सिक्कों के थैले','गुणा'],bhaag:['🤝','बराबर बाँटो','भाग']},
+  mango:{chart:['💯','सौ का चार्ट','सुनो, देखो, ढूँढो'],tokri:['🧺','टोकरी बनाओ','10 आम = 1 टोकरी'],taraju:['⚖️','तराजू','ज़्यादा और कम'],jodo:['+','आम जोड़ो','पहले इकाई, फिर दहाई'],ghatao:['−','आम घटाओ','आम कम पड़ें तो टोकरी खोलो'],guna:['×','आम का गुणा','बराबर थालियाँ मिलाओ'],bhaag:['÷','आम बाँटो','थैलों में बराबर बाँटो']}};
+const link=(page,h)=>{const p=new URLSearchParams(location.search);p.set('path','1');return`../${page}/?${p}#${h}`};
+const min=s=>{const m=Math.round(s/60);return m<60?`${m} मिनट`:`${Math.floor(m/60)} घंटे${m%60?` ${m%60} मिनट`:''}`};
+function games(){if(P.testDue()||P.read().cur)return intro();const s=P.read(),st=P.stage();
+  const seen=new Set(),card=(g,no)=>{const[page,id,goal]=g,k=page+id;if(seen.has(k))return'';seen.add(k);const[e,t,sub]=INFO[page][id],have=Math.min(goal,P.tier(page,id)),
+      stars=goal&&!no?`<span class="st" aria-label="${have} / ${goal}">${'⭐'.repeat(have)}${'<s>⭐</s>'.repeat(goal-have)}</span>`:'';
+    const inner=`<span class="e">${e}</span><b>${t}</b><small>${sub}</small>${stars}`,c=`card ${page}`;
+    return no?`<button class="${c} no" aria-disabled="true">${inner}</button>`:`<a class="${c}" href="${link(page,id)}">${inner}</a>`};
+  const now=P.STAGES[st],left=Math.max(0,now.need-P.passed(st)),last=st===P.STAGES.length-1;
+  let coins=0;try{coins=JSON.parse(localStorage.getItem('padhaipal_maths_v1')||'{}').coins||0}catch(e){}
+  const cur=now.games.map(g=>card(g)).join(''),old=P.STAGES.slice(0,st).reverse().flatMap(x=>x.games).map(g=>card(g)).join(''),lock=P.STAGES.slice(st+1).flatMap(x=>x.games).map(g=>card(g,true)).join('');
+  app.className='';app.innerHTML=`<div class="hd"><h1>गणित के खेल</h1><a class="chip" href="${link('ganit','bag')}" aria-label="मेरे पैसे">💰 ₹${coins}</a></div>
+    <h2>अभी के खेल</h2>${last?'':`<p class="note">${left} ${left===1?'खेल':'खेलों'} में ${st?'सब तारे ⭐⭐':'तारा ⭐'} लाओ, तो नए खेल खुलेंगे</p>`}<div class="cards">${cur}</div>
+    ${old?`<h2>पहले के खेल</h2><div class="cards">${old}</div>`:''}${lock?`<h2>🔒 आगे के खेल</h2><div class="cards">${lock}</div>`:''}
+    <h2>दुकान</h2><div class="cards"><a class="card" href="${link('ganit','shop')}"><span class="e">🏪</span><b>दुकान</b><small>अपने पैसे खर्च करो</small></a><a class="card" href="${link('ganit','avatar')}"><span class="e">🧍</span><b>मेरा अवतार</b><small>सजाओ</small></a></div>
+    <div class="foot">अगले सवाल: ${min(Math.max(60,P.nextDue(s)-s.play))} और खेलने के बाद<br><a href="#report">📈 जाँच के नतीजे (बड़ों के लिए)</a></div>`;
+  app.querySelectorAll('.no').forEach(b=>b.onclick=()=>{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('यह खेल अभी बंद है। पहले ऊपर के खेल खेलो')})}
+function report(){const s=P.read();app.className='';
+  app.innerHTML=`<div class="hd"><h1>📈 जाँच के नतीजे</h1><a class="chip" href="#">← वापस</a></div><p class="note">कुल खेल का समय: ${min(s.play)}</p><table><tr><th>जाँच</th><th>खेल का समय</th><th>स्तर</th></tr>${s.tests.map((t,i)=>`<tr><td>${i+1}<br><small>${new Date(t.at).toLocaleDateString('hi-IN',{day:'numeric',month:'short'})}</small></td><td>${min(t.play)}</td><td><b>${LEVELS[t.level]}</b></td></tr>`).join('')}</table><p class="note">स्तर: ${LEVELS.join(' → ')}</p>`}
+function route(){hush();location.hash==='#report'?report():games();window.scrollTo(0,0)}
+addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted)route()});route();
+</script></body></html>
