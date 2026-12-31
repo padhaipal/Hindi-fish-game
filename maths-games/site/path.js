@@ -1,8 +1,11 @@
 // The test-and-games link (/aser/). This file holds what the test page and both Hindi maths games share: which games are open, how long the
 // child has played, and when the next test is due. In a game it does nothing unless the page was opened from /aser/ (?path=1).
 {
-  const q = new URLSearchParams(location.search), ID = (q.get('id') || 'noid').slice(0, 64), onTest = /\/aser\/?(index\.html)?$/.test(location.pathname);
+  const q = new URLSearchParams(location.search), onTest = /\/aser\/?(index\.html)?$/.test(location.pathname);
   if (onTest || q.get('path') === '1') {
+    // who is playing: ?id= from the bot, else the number typed on /aser/. The number stays out of the address, so a shared link never carries it
+    let typed = ''; try { typed = localStorage.getItem('pp_aser_now') || ''; } catch (e) {}
+    const ID = (q.get('id') || typed || 'noid').slice(0, 64);
     // Every child has their own purse and levels here, so brothers and sisters on one phone don't open games for each other
     const own = new Set(['padhaipal_maths_v1', 'mango-market']), SP = Storage.prototype, get0 = SP.getItem, set0 = SP.setItem, name = k => own.has(k) ? `${k}@aser:${ID}` : k;
     SP.getItem = function (k) { return get0.call(this, name(k)); };
@@ -33,7 +36,7 @@
     const isOpen = (page, id) => STAGES.slice(0, stage() + 1).some(g => g.games.some(x => x[0] === page && x[1] === id));
     const nextDue = s => !s.tests.length ? 0 : (last => DUE.find(t => t > last) || (Math.floor(last / 360000) + 1) * 360000)(s.tests[s.tests.length - 1].play);
     const testDue = () => { const s = read(); return !s.tests.length || s.play >= nextDue(s); };
-    window.PP_PATH = { ID, STAGES, SPEED, read, write, tier, stage, passed, isOpen, nextDue, testDue };
+    window.PP_PATH = { ID, fromLink: !!q.get('id'), STAGES, SPEED, read, write, tier, stage, passed, isOpen, nextDue, testDue };
 
     if (!onTest) {
       const page = location.pathname.split('/').filter(Boolean)[0], FREE = ['shop', 'avatar', 'bag', 'badges'];

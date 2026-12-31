@@ -48,6 +48,9 @@ h1{font-size:30px;line-height:1.2;margin:0;font-weight:800}
 .stairs{display:flex;align-items:flex-end;gap:6px;height:190px}
 .stairs i{width:54px;border-radius:10px 10px 0 0;background:#c3dbe7;position:relative;font-style:normal}
 .stairs i.on{background:var(--mango)}.stairs i.me::before{content:"🧒";position:absolute;left:0;right:0;top:-46px;font-size:36px;line-height:1.2}
+.tel{width:100%;max-width:340px;font:800 34px/1.2 "Baloo 2",system-ui,sans-serif;text-align:center;letter-spacing:2px;color:var(--ink);background:#fff;border:3px solid #a9cbdc;border-radius:18px;padding:12px 8px}
+.err{min-height:26px;color:#b3261e;font-weight:700;margin:0}
+.who{display:grid;gap:12px;width:100%;max-width:340px}.who button{background:#fff;border-radius:20px;min-height:66px;font-size:23px;font-weight:800;box-shadow:0 5px 0 var(--line);padding:8px 16px}.who .new{background:#dcecf4}
 /* games */
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.hd h1{font-size:27px}
 .chip{background:#fff;border-radius:20px;padding:8px 16px;font-weight:800;box-shadow:0 3px 0 var(--line);min-height:48px;display:flex;align-items:center}
@@ -98,7 +101,7 @@ function nextItem(a,b){const got=k=>a.filter(x=>x.k===k),ok=k=>got(k).filter(x=>
 const HOW={sub:'घटाओ। कॉपी पर भी कर सकते हो। फिर जवाब लिखो',div:'भाग करो। जवाब लिखो, और कितना बचा, वह भी लिखो',two:'नंबर सुनो, और उसी को छुओ',one:'नंबर सुनो, और उसी को छुओ'};
 
 function intro(){const s=P.read(),again=s.tests.length>0;
-  app.className='';app.innerHTML=`<div class="mid"><div class="big">📝</div><h1>${again?'फिर से कुछ सवाल':'नमस्ते! पहले कुछ सवाल'}</h1><div class="sub">जितने आते हैं, उतने करो।<br>फिर खेल खुलेंगे!</div><button class="go">▶ शुरू करो</button></div>`;
+  app.className='';app.innerHTML=`<div class="mid"><div class="big">📝</div><h1>${again?'फिर से कुछ सवाल':'नमस्ते! पहले कुछ सवाल'}</h1><div class="sub">जितने आते हैं, उतने करो।<br>फिर खेल खुलेंगे!</div><button class="go">▶ शुरू करो</button>${P.fromLink?'':`<a class="idk" href="#who">👥 बच्चा बदलो (${kidName(P.ID)})</a>`}</div>`;
   $('.go').onclick=()=>{ctx().resume();sound()}}
 // not a question: checks that the child can hear and knows to tap
 function sound(){const it=[['🍎',0],['🍌',1],['⚽',0],['✏️',0]];const play=()=>clip(['item_kela','w_dhoondho'],'केला ढूँढो');
@@ -144,6 +147,23 @@ function finish(level){const s=P.read(),c=s.cur,before=s.tests.length?s.tests[s.
   app.className='';app.innerHTML=`<div class="mid">${up?`<div class="stairs">${LEVELS.map((_,i)=>`<i class="${i<=level?'on':''}${i===level?' me':''}" style="height:${28+i*28}px"></i>`).join('')}</div>`:'<div class="big">🎉</div>'}<h1>${up?'वाह! तुम आगे बढ़े!':'शाबाश! सवाल पूरे हुए'}</h1><div class="sub">अब खेलो!</div><button class="go">🎮 खेल खोलो</button></div>`;
   clip(['p_shabash'],'शाबाश');$('.go').onclick=()=>{hush();games()}}
 
+// ---------- who is playing (only for a link with no ?id=) ----------
+const kids=()=>{try{return JSON.parse(localStorage.getItem('pp_aser_kids')||'[]')}catch(e){return[]}};
+const kidName=id=>{const[n,k]=id.split('-');return id.startsWith('guest')?`🧒 बिना नंबर ${kids().filter(x=>x.startsWith('guest')).indexOf(id)+1}`:`🧒 •••• ${n.slice(-4)}${kids().some(x=>x!==id&&x.split('-')[0]===n)?` · बच्चा ${k||1}`:''}`};
+function setKid(id){const l=kids();if(!l.includes(id))l.push(id);try{localStorage.setItem('pp_aser_kids',JSON.stringify(l));localStorage.setItem('pp_aser_now',id)}catch(e){}history.replaceState(null,'',location.pathname+location.search);location.reload()}
+const guest=()=>setKid('guest-'+[...crypto.getRandomValues(new Uint8Array(8))].map(x=>(x%36).toString(36)).join(''));
+function who(){const l=kids();if(!l.length)return number();app.className='';
+  app.innerHTML=`<div class="mid"><h1>कौन खेलेगा?</h1><div class="who">${l.map((id,i)=>`<button data-i="${i}">${kidName(id)}</button>`).join('')}<button class="new">➕ नया बच्चा</button></div></div>`;
+  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>setKid(l[b.dataset.i]));$('.new').onclick=number}
+function number(){app.className='';
+  app.innerHTML=`<div class="mid"><div class="big">📱</div><h1>अपना मोबाइल नंबर लिखो</h1><div class="sub">जिस नंबर से पढ़ाईपाल चलाते हो</div><input class="tel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" aria-label="मोबाइल नंबर"><p class="err" role="alert"></p><button class="go">आगे →</button><button class="idk">नंबर नहीं है</button></div>`;
+  const go=()=>{let n=$('.tel').value.replace(/[०-९]/g,d=>d.charCodeAt(0)-0x966).replace(/\D/g,'');if(n.length>10)n=n.replace(/^(0091|91|0)/,'');
+    if(!/^[6-9]\d{9}$/.test(n)){$('.err').textContent='10 अंक का सही नंबर लिखो';return}
+    const same=kids().filter(x=>x.split('-')[0]===n);if(!same.length)return setKid(n);
+    app.innerHTML=`<div class="mid"><h1>यह नंबर पहले से है</h1><div class="who">${same.map((id,i)=>`<button data-i="${i}">${kidName(id)}</button>`).join('')}<button class="new">➕ इसी नंबर पर दूसरा बच्चा</button></div></div>`;
+    app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>setKid(same[b.dataset.i]));$('.new').onclick=()=>setKid(`${n}-${Math.max(...same.map(x=>+x.split('-')[1]||1))+1}`)};
+  $('.go').onclick=go;$('.tel').onkeydown=e=>{if(e.key==='Enter')go()};$('.idk').onclick=guest}
+
 // ---------- the games ----------
 const INFO={ganit:{bus:['🚌','स्कूल बस','जोड़ना'],balloons:['🎈','गुब्बारे फोड़ो','घटाना'],train:['🚂','नंबर रेल','क्रम से डिब्बे जोड़ो'],ladder:['🐒','बंदर की सीढ़ी','चढ़ो और उतरो'],hop:['🐸','मेंढक की छलांग','अगला नंबर चुनो'],race:['🏁','रेस','कार, बाइक, दौड़, साइकिल'],sport:['🏏','खेल का मैदान','क्रिकेट, फ़ुटबॉल, टेनिस'],raaz:['❓','थैले का राज़','छुपे पैसे ढूँढो'],battle:['🆚','दोस्त से मुकाबला','दो खिलाड़ी'],guna:['💰','सिक्कों के थैले','गुणा'],bhaag:['🤝','बराबर बाँटो','भाग']},
   mango:{chart:['💯','सौ का चार्ट','सुनो, देखो, ढूँढो'],tokri:['🧺','टोकरी बनाओ','10 आम = 1 टोकरी'],taraju:['⚖️','तराजू','ज़्यादा और कम'],jodo:['+','आम जोड़ो','पहले इकाई, फिर दहाई'],ghatao:['−','आम घटाओ','आम कम पड़ें तो टोकरी खोलो'],guna:['×','आम का गुणा','बराबर थालियाँ मिलाओ'],bhaag:['÷','आम बाँटो','थैलों में बराबर बाँटो']}};
@@ -161,10 +181,10 @@ function games(){if(P.testDue()||P.read().cur)return intro();const s=P.read(),st
     <h2>अभी के खेल</h2>${last?'':`<p class="note">${left} ${left===1?'खेल':'खेलों'} में ${st?'सब तारे ⭐⭐':'तारा ⭐'} लाओ, तो नए खेल खुलेंगे</p>`}<div class="cards">${cur}</div>
     ${old?`<h2>पहले के खेल</h2><div class="cards">${old}</div>`:''}${lock?`<h2>🔒 आगे के खेल</h2><div class="cards">${lock}</div>`:''}
     <h2>दुकान</h2><div class="cards"><a class="card" href="${link('ganit','shop')}"><span class="e">🏪</span><b>दुकान</b><small>अपने पैसे खर्च करो</small></a><a class="card" href="${link('ganit','avatar')}"><span class="e">🧍</span><b>मेरा अवतार</b><small>सजाओ</small></a></div>
-    <div class="foot">अगले सवाल: ${min(Math.max(60,P.nextDue(s)-s.play))} और खेलने के बाद<br><a href="#report">📈 जाँच के नतीजे (बड़ों के लिए)</a></div>`;
+    <div class="foot">अगले सवाल: ${min(Math.max(60,P.nextDue(s)-s.play))} और खेलने के बाद<br>${P.fromLink?'':`<a href="#who">👥 बच्चा बदलो (${kidName(P.ID)})</a><br>`}<a href="#report">📈 जाँच के नतीजे (बड़ों के लिए)</a></div>`;
   app.querySelectorAll('.no').forEach(b=>b.onclick=()=>{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('यह खेल अभी बंद है। पहले ऊपर के खेल खेलो')})}
 function report(){const s=P.read();app.className='';
   app.innerHTML=`<div class="hd"><h1>📈 जाँच के नतीजे</h1><a class="chip" href="#">← वापस</a></div><p class="note">कुल खेल का समय: ${min(s.play)}</p><table><tr><th>जाँच</th><th>खेल का समय</th><th>स्तर</th></tr>${s.tests.map((t,i)=>`<tr><td>${i+1}<br><small>${new Date(t.at).toLocaleDateString('hi-IN',{day:'numeric',month:'short'})}</small></td><td>${min(t.play)}</td><td><b>${LEVELS[t.level]}</b></td></tr>`).join('')}</table><p class="note">स्तर: ${LEVELS.join(' → ')}</p>`}
-function route(){hush();location.hash==='#report'?report():games();window.scrollTo(0,0)}
+function route(){hush();if(P.ID==='noid')number();else if(location.hash==='#who'&&!P.fromLink)who();else location.hash==='#report'?report():games();window.scrollTo(0,0)}
 addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted)route()});route();
 </script></body></html>
