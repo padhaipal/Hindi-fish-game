@@ -98,11 +98,14 @@ const LEVELS=['शुरुआत','अंक 1–9','अंक 11–99','घट
 const first=()=>{let h=7;for(const c of P.ID)h=(h*31+c.charCodeAt(0))>>>0;return h%B.length};
 const batchNo=n=>(first()+n)%B.length;
 // ASER order: 2 subtractions; both right → 1 division; otherwise numbers 11–99; fewer than 4 of 5 → numbers 1–9.
-// A part stops as soon as its result is certain: 1 wrong subtraction, 2 wrong numbers, or 4 right numbers
+// One wrong subtraction gets a second try in each test, as a small slip does in ASER; "don't know" doesn't.
+// A part stops as soon as its result is certain: a subtraction not done, 2 wrong numbers, or 4 right numbers
 function nextItem(a,b){const got=k=>a.filter(x=>x.k===k),ok=k=>got(k).filter(x=>x.ok).length;
   const bad=k=>got(k).length-ok(k),more=k=>ok(k)<4&&bad(k)<2;
-  if(ok('sub')<2&&!bad('sub'))return{k:'sub',i:got('sub').length};
-  if(ok('sub')===2)return got('div').length?{level:got('div')[0].ok?4:3}:{k:'div',i:0};
+  const subs=got('sub');let fail=false;
+  for(const i of[0,1]){const t=subs.filter(x=>x.i===i),l=t[t.length-1];if(!l)return{k:'sub',i};if(l.ok)continue;
+    if(l.v!==null&&!subs.some(x=>x.again))return{k:'sub',i,again:true};fail=true;break}
+  if(!fail)return got('div').length?{level:got('div')[0].ok?4:3}:{k:'div',i:0};
   if(more('two'))return{k:'two',i:got('two').length};
   if(ok('two')>=4)return{level:2};
   if(more('one'))return{k:'one',i:got('one').length};
@@ -122,11 +125,11 @@ function begin(){const s=P.read();
   step(true)}
 let shownPart='';
 function step(fresh){const s=P.read(),b=B[s.cur.b],n=nextItem(s.cur.a,b);if(n.level!==undefined)return finish(n.level);
-  const q=b[n.k==='div'?'div':n.k],t0=Date.now(),newPart=fresh||shownPart!==n.k;shownPart=n.k;
+  const q=b[n.k==='div'?'div':n.k],t0=Date.now(),newPart=fresh||shownPart!==n.k||n.again;shownPart=n.k;
   let done=false;
-  const answer=(v,ok)=>{if(done)return;done=true;hush();const s=P.read(),secs=Math.round((Date.now()-t0)/100)/10;s.cur.a.push({k:n.k,i:n.i,v,ok,secs});P.write(s);
+  const answer=(v,ok)=>{if(done)return;done=true;hush();const s=P.read(),secs=Math.round((Date.now()-t0)/100)/10;s.cur.a.push({k:n.k,i:n.i,v,ok,secs,...(n.again?{again:true}:{})});P.write(s);
     const item=n.k==='sub'?`${q[n.i][0]}-${q[n.i][1]}`:n.k==='div'?`${q[0]}/${q[1]}`:String(q[n.i][0]);
-    track('aser_answer',{test_no:s.tests.length+1,batch:s.cur.b+1,part:n.k,item,answer:v===null?'(skipped)':v,right:ok,secs});step()};
+    track('aser_answer',{test_no:s.tests.length+1,batch:s.cur.b+1,part:n.k,item,answer:v===null?'(skipped)':v,right:ok,secs,...(n.again?{second_try:true}:{})});step()};
   const total={sub:2,div:1,two:5,one:5}[n.k],dots=`<div class="dots">${[...Array(total)].map((_,i)=>`<i class="${i<=n.i?'on':''}"></i>`).join('')}</div>`;
   app.className='test';window.scrollTo(0,0);
   if(n.k==='two'||n.k==='one'){const[no,o]=q[n.i];let pick=null;
@@ -135,7 +138,7 @@ function step(fresh){const s=P.read(),b=B[s.cur.b],n=nextItem(s.cur.a,b);if(n.le
     app.querySelectorAll('.opt').forEach(e=>e.onclick=()=>{pick=+e.textContent;app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===e));$('.go').disabled=false});
     $('.go').onclick=()=>answer(String(pick),pick===no)}
   else{const div=n.k==='div',v=['',''];let at=0;const[x,y]=div?q:q[n.i];
-    app.innerHTML=`<div class="bar">${dots}<button class="spk">🔊 फिर से सुनो</button></div><div class="mid"><div class="sub">${div?'भाग करो':'घटाओ'}</div>
+    app.innerHTML=`<div class="bar">${dots}<button class="spk">🔊 फिर से सुनो</button></div><div class="mid"><div class="sub">${div?'भाग करो':n.again?'यही सवाल एक बार फिर से करो':'घटाओ'}</div>
       <div class="sum">${div?`<div class="d">${y}<b>${x}</b></div>`:`<div class="v"><span></span><span>${x}</span><span>−</span><span>${y}</span><i class="ln"></i></div>`}</div>
       <div class="boxes"><button class="bx on">जवाब<span></span></button>${div?'<button class="bx">कितना बचा<span></span></button>':''}</div>
       <div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button>${d}</button>`).join('')}<button class="del" aria-label="मिटाओ">⌫</button><button>0</button><span></span></div><button class="go" disabled>आगे →</button><button class="idk">पता नहीं</button></div>`;
@@ -143,16 +146,17 @@ function step(fresh){const s=P.read(),b=B[s.cur.b],n=nextItem(s.cur.a,b);if(n.le
     bx.forEach((e,i)=>e.onclick=()=>{at=i;draw()});
     app.querySelectorAll('.pad button').forEach(k=>k.onclick=()=>{if(k.className==='del')v[at]=v[at].slice(0,-1);else if(v[at].length<3)v[at]+=k.textContent;draw()});
     $('.go').onclick=()=>{if(div&&at===0&&!v[1]){at=1;return draw()}answer(div?`${+v[0]} r ${+v[1]}`:String(+v[0]),div?+v[0]===q[2]&&+v[1]===q[3]:+v[0]===x-y)};
-    $('.spk').onclick=()=>say(HOW[n.k]);if(newPart)say(HOW[n.k])}
+    const how=n.again?'यही सवाल एक बार फिर से करो':HOW[n.k];$('.spk').onclick=()=>say(how);if(newPart)say(how)}
   $('.idk').onclick=()=>answer(null,false)}
 
-// a child who can divide starts the mixed games at the ₹10 level (two-digit sums, × and ÷), not at 3 + 2
-function ready(){try{const k='padhaipal_maths_v1',p=JSON.parse(localStorage.getItem(k)||'{}');p.tier=p.tier||{};for(const g of['race','sport','battle','raaz'])p.tier[g]=Math.max(3,p.tier[g]|0);localStorage.setItem(k,JSON.stringify(p))}catch(e){}}
+// Games start at the child's level: who can divide gets two-digit sums, × and ÷ in the mixed games (not 3 + 2); who reads 1–9 gets bubbles up to 20
+function ready(level){const from=level===4?['race','sport','battle','raaz'].map(g=>[g,3]):level===1?[['bulbule',2]]:[];if(!from.length)return;
+  try{const k='padhaipal_maths_v1',p=JSON.parse(localStorage.getItem(k)||'{}');p.tier=p.tier||{};for(const[g,n]of from)p.tier[g]=Math.max(n,p.tier[g]|0);localStorage.setItem(k,JSON.stringify(p))}catch(e){}}
 function finish(level){const s=P.read(),c=s.cur,before=s.tests.length?s.tests[s.tests.length-1].level:null,best=s.tests.length?Math.max(...s.tests.map(t=>t.level)):null;
   const n=k=>c.a.filter(x=>x.k===k&&x.ok).length,play=Math.round(s.play/60);
-  s.tests.push({level,play:s.play,at:Date.now(),b:c.b,a:c.a});s.cur=null;const stage0=s.stage;s.stage=Math.max(s.stage,level);P.write(s);if(level===4)ready();shownPart='';
+  s.tests.push({level,play:s.play,at:Date.now(),b:c.b,a:c.a});s.cur=null;const stage0=s.stage;s.stage=Math.max(s.stage,level);P.write(s);shownPart='';
   track('aser_complete',{test_no:s.tests.length,batch:c.b+1,level,level_name:LEVEL_EN[level],play_minutes:play,first_level:s.tests[0].level,...(before===null?{}:{previous_level:before,change:level-before,change_from_first:level-s.tests[0].level}),
-    sub_right:n('sub'),div_right:n('div'),two_digit_right:n('two'),one_digit_right:n('one'),minutes_taken:Math.round((Date.now()-c.at)/6000)/10});
+    sub_right:n('sub'),div_right:n('div'),two_digit_right:n('two'),one_digit_right:n('one'),second_try:c.a.some(x=>x.again),second_try_right:c.a.some(x=>x.again&&x.ok),minutes_taken:Math.round((Date.now()-c.at)/6000)/10});
   if(s.stage>stage0&&best!==null)track('path_unlock',{stage:s.stage,by:'test',play_minutes:play});
   const up=best!==null&&level>best; // only good news is shown to the child; every result is in the report
   app.className='';app.innerHTML=`<div class="mid">${up?`<div class="stairs">${LEVELS.map((_,i)=>`<i class="${i<=level?'on':''}${i===level?' me':''}" style="height:${28+i*28}px"></i>`).join('')}</div>`:'<div class="big">🎉</div>'}<h1>${up?'वाह! तुम आगे बढ़े!':'शाबाश! सवाल पूरे हुए'}</h1><div class="sub">अब खेलो!</div><button class="go">🎮 खेल खोलो</button></div>`;
@@ -180,8 +184,8 @@ const INFO={ganit:{ginti:['🥭','गिनो और बताओ','छूक�
   mango:{chart:['💯','सौ का चार्ट','सुनो, देखो, ढूँढो'],tokri:['🧺','टोकरी बनाओ','10 आम = 1 टोकरी'],taraju:['⚖️','तराजू','ज़्यादा और कम'],jodo:['+','आम जोड़ो','पहले इकाई, फिर दहाई'],ghatao:['−','आम घटाओ','आम कम पड़ें तो टोकरी खोलो'],guna:['×','आम का गुणा','बराबर थालियाँ मिलाओ'],bhaag:['÷','आम बाँटो','थैलों में बराबर बाँटो']}};
 const link=(page,h)=>{const p=new URLSearchParams(location.search);p.set('path','1');return`../${page}/?${p}#${h}`};
 const min=s=>{const m=Math.round(s/60);return m<60?`${m} मिनट`:`${Math.floor(m/60)} घंटे${m%60?` ${m%60} मिनट`:''}`};
-function games(){if(P.testDue()||P.read().cur)return intro();const s=P.read(),st=P.stage();
-  const seen=new Set(),card=(g,no)=>{const[page,id,goal]=g,k=page+id;if(seen.has(k))return'';seen.add(k);const[e,t,sub]=INFO[page][id],have=Math.min(goal,P.tier(page,id)),
+function games(){if(P.testDue()||P.read().cur)return intro();ready(P.floor());const s=P.read(),st=P.stage();
+  const seen=new Set(),card=(g,no)=>{const[page,id,to,from=0]=g,goal=Math.max(0,to-from),k=page+id;if(seen.has(k))return'';seen.add(k);const[e,t,sub]=INFO[page][id],have=Math.max(0,Math.min(goal,P.tier(page,id)-from)),
       stars=goal&&!no?`<span class="st" aria-label="${have} / ${goal}">${'⭐'.repeat(have)}${'<s>⭐</s>'.repeat(goal-have)}</span>`:'';
     const inner=`<span class="e">${e}</span><b>${t}</b><small>${sub}</small>${stars}`,c=`card ${page}`;
     return no?`<button class="${c} no${no===2?' past':''}" aria-disabled="true">${inner}</button>`:`<a class="${c}" href="${link(page,id)}">${inner}</a>`};

@@ -19,7 +19,7 @@ With no `?id=`, the child types their mobile number once (or picks "no number").
 
 A tap-only stand-in for the ASER arithmetic test, in Hindi, then the ganit and Mango Market games that suit the child. Files: `site/aser/` (test, games menu, results at `#report`) and `site/path.js` (which games are open, play time, when a test is due; also loaded by the two games, where it does nothing without `?path=1`).
 
-- **Test.** ASER's order: 2 subtractions with borrowing; both right, then 1 division with remainder; otherwise 5 numbers 11–99; fewer than 4 right, then 5 numbers 1–9. Each part stops once its result is certain (1 wrong subtraction, 2 wrong numbers, 4 right numbers). Result: Beginner, Numbers 1-9, Numbers 11-99, Subtraction or Division. The child hears a number and picks it from six (ASER has the child read it aloud), and types answers to the sums. Nothing says right or wrong. A half-finished test carries on where it stopped.
+- **Test.** ASER's order: 2 subtractions with borrowing; both right, then 1 division with remainder; otherwise 5 numbers 11–99; fewer than 4 right, then 5 numbers 1–9. Each part stops once its result is certain (a subtraction not done, 2 wrong numbers, 4 right numbers). In each test, one wrong subtraction gets a second try without being told why; "don't know" doesn't. The first tests (no `second_try` on `aser_complete`) had none; `second_try_right` marks results that needed it. Result: Beginner, Numbers 1-9, Numbers 11-99, Subtraction or Division. The child hears a number and picks it from six (ASER has the child read it aloud), and types answers to the sums. Nothing says right or wrong. A half-finished test carries on where it stopped.
 - **Batches.** `site/aser/batches.js` has 12, made to the same rules. The first one depends on the student id, then they go in order, so a child meets a batch again only at the 13th test.
 - **Games.** `STAGES` in `path.js`. The test opens the child's group and closes the easier ones; enough stars (levels passed) in the newest group also opens the next. A weaker test later never closes harder games, and opens the easier ones again. Race, sports, battle and mystery bag stay open once reached; after division they are the only ones left, starting at the ₹10 level.
 - **Retests.** At 30 min, 1, 2, 5, 10, 20, 50, 100, 200 hours of play since the first test (then every 100 hours). Only time in a game with a touch in the last minute counts. The test comes up after the game being played ends.
@@ -72,6 +72,7 @@ Most game events also have `level` (1–9, ₹1 to ₹500). Events from the test
 | `avatar_who` / `avatar_buy` | the child picks who they are / buys something to wear (`item`, `price`) |
 | `aser_start` / `aser_answer` | a test begins (`test_no`, `batch`, `play_minutes`) / one question (`part`, `item`, `answer`, `right`, `secs`) |
 | `aser_complete` | a test ends (`test_no`, `level` 0–4, `level_name`, `play_minutes`, `first_level`, `previous_level`, `change`, `change_from_first`) |
+| `solo_answer` | a subtraction done alone in Mango Market, typed, no mangoes (`item`, `answer`, `right`, `secs`) |
 | `path_unlock` | harder games open (`stage` 0–4, `by` = `test` or `games`) |
 | `quiz_start` / `quiz_answer` | Mango quiz mode starts / an answer (`right`) |
 | `shop_buy` / `badge_unlocked` | something bought (`item`, `price`) / a badge won (`badge`) |
