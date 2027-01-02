@@ -296,6 +296,14 @@
   "<h1>आम बाज़ार</h1>": "<h1>Mango Market</h1>",
   "· दुकान →": "· Shop →",
   "🏅 मेरे बैज": "🏅 My badges",
-  "/ ${BADGES.length} मिले": "/ ${BADGES.length} earned"
+  "/ ${BADGES.length} मिले": "/ ${BADGES.length} earned",
+  "अब खुद घटाओ!": "Now do it yourself!",
+  "aria-label=\"जवाब\"": "aria-label=\"Answer\"",
+  "aria-label=\"मिटाओ\"": "aria-label=\"Delete\"",
+  "aria-label=\"हो गया\"": "aria-label=\"Done\"",
+  "चलो, यही सवाल आमों के साथ करते हैं": "Let’s do the same one with mangoes",
+  "सौ का चार्ट खेलो →": "Play 100 Chart →",
+  "तराजू के आज के पैसे पूरे हुए!": "You have earned all of today’s Scales money!",
+  "तराजू खेलो, बिना पैसे": "Keep playing, no money"
  }
 }

@@ -148,6 +148,9 @@ svg{display:block}
 .qbig{font-size:min(16vw,84px);font-weight:800;line-height:1;text-align:center;white-space:nowrap}
 .qof{color:var(--muted);font-size:.5em}
 .ch button.right{border-color:var(--good);background:#e4f5e9}.ch button.no{border-color:var(--bad);background:#fde8e5}
+.alone{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:6px}.alone .q{margin:0}.ssum{display:grid;grid-template-columns:auto auto;column-gap:16px;text-align:right;background:#fff;border:3px solid var(--edge);border-radius:20px;padding:8px 30px 12px;font-size:52px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}.ssum i{grid-column:1/-1;height:4px;background:var(--ink);border-radius:2px;margin-top:4px}
+.sbox{display:grid;place-items:center;width:150px;height:62px;border-radius:16px;background:#fff;border:3px solid var(--mango);font-size:40px;font-weight:800}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(320px,92%)}.pad button{min-height:54px;border-radius:14px;background:#fff;border:2px solid var(--edge);font-size:28px;font-weight:800;color:var(--ink)}.pad .ok{background:var(--good);color:#fff;border-color:var(--good)}.pad .ok:disabled{background:#dfe8e2;border-color:#dfe8e2;color:#6c7f73}.pad .del{background:#e3efe7}
 .btn.quiet{background:#e3efe7;color:var(--ink)}
 .bag{width:min(21.5vw,100px);min-height:80px;border-radius:12px 12px 26px 26px;background:#cfe0f4;border:3px solid #5b86b8;border-top-width:9px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;padding:4px 2px;--i:min(5vw,24px)}
 
@@ -253,6 +256,9 @@ function earn(id,clean){const p=purse(),t=tier(id),r=run[id]=run[id]||{n:0,ok:0}
   if(clean){p.coins=(p.coins||0)+PAYS[t];r.ok++}
   if(r.n>=5){if(r.ok>=4&&t<8){p.tier=p.tier||{};p.tier['m_'+id]=t+1;up=PAYS[t+1];track('game_tier_up',{game:id,level:t+2})}run[id]=null}
   try{localStorage.setItem(PURSE,JSON.stringify(p))}catch(e){}return{pay:clean?PAYS[t]:0,up}}
+// Scales is easy to guess (two sides), so only the first 15 right answers a day pay and count towards its level; then it points to the 100 chart
+const SCALE_PAID=15,today=()=>new Date().toLocaleDateString('en-CA');
+function scaleFull(){if(S.sday!==today()){S.sday=today();S.sn=0}if(S.sn>=SCALE_PAID)return true;if(!cur.miss)S.sn++;save();return false}
 const payLine=e=>`<div class="lbl pay">${e.pay?`+₹${e.pay} · `:''}💰 ₹${coins()}${e.up?`<br>⭐ अगला स्तर! अब हर सही जवाब = ₹${e.up}`:''}</div>`;
 
 /* ---------- sound: recorded clips where they exist, the phone's Hindi voice otherwise ---------- */
@@ -311,11 +317,14 @@ function nope(el,text){sfx.no();if(el){el.classList.remove('shake');void el.offs
 function ask(label,opts,right,ok,hint,fmt=num){$('.foot').innerHTML=`<div class="lbl">${label}</div><div class="ch">${opts.map(o=>`<button type="button" data-v="${o}">${fmt(o)}</button>`).join('')}</div>`;
   $('.foot').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(busy)return;+b.dataset.v===right?ok():wrong(b,hint||'फिर से देखो')})}
 function win(line,spoken){cur.done=true;const id=G.id;S.won[id]=won(id)+1;S.streak=cur.miss?0:S.streak+1;S.best=Math.max(S.best,S.streak);
-  track('round_complete',{game:id,level:tier(id)+1,first_try:!cur.miss});const paid=earn(id,!cur.miss);checkBadges();sfx.win();rain();msg('');
+  track('round_complete',{game:id,level:tier(id)+1,first_try:!cur.miss,...(cur.solo?{solo:true}:{})});
+  if(id==='ghatao'){S.solo=cur.miss?0:cur.solo||cur.op?1:S.solo;save()}
+  const full=id==='taraju'&&scaleFull(),paid=full?{pay:0,up:0}:earn(id,!cur.miss);checkBadges();sfx.win();rain();msg('');
   if(OPS.includes(id))opRun=cur.miss?0:opRun+1;            // clean answers in a row, any of + − × ÷
   if(LMAX[id]){S.lvl[id]=cur.miss?Math.max(0,lv(id)-1):Math.min(LMAX[id],lv(id)+1);save()} // adaptive: right → harder, wrong → easier
-  const qz=OPS.includes(id)&&opRun>=QUIZ_AFTER;
+  const qz=id!=='ghatao'&&OPS.includes(id)&&opRun>=QUIZ_AFTER; // subtraction has its own sums to do alone
   $('.foot').innerHTML=qz?`<div class="win pop"><span>${line}</span><button class="btn pack" id="nx" type="button">क्विज़ मोड →</button></div><div class="lbl">लगातार ${QUIZ_AFTER} सही! अब बिना आम के क्विज़</div>`
+    :full?`<div class="win pop"><span>${line}</span><a class="btn pack" href="#chart">सौ का चार्ट खेलो →</a></div><div class="lbl">तराजू के आज के पैसे पूरे हुए!</div><button class="btn quiet" id="nx" type="button">तराजू खेलो, बिना पैसे</button>`
     :`<div class="win pop"><span>${line}</span><button class="btn" id="nx" type="button">अगला →</button></div>`;$('.foot').insertAdjacentHTML('beforeend',payLine(paid));$('#nx').onclick=qz?()=>quiz(G):start;
   later(()=>say(pick(PRAISE)+' '+spoken),250);if(queue.length)later(()=>showBadge(),2300)}
 function rain(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<14;i++){const g=document.createElement('div');g.className='ghost';g.style.cssText=`left:${innerWidth/2-18}px;top:${innerHeight*.42}px;--i:36px`;g.innerHTML=M;document.body.append(g);const a=Math.random()*6.28,d=90+Math.random()*150,x=Math.cos(a)*d,y=Math.sin(a)*d;
@@ -356,7 +365,8 @@ const paint=(q,main,foot='')=>{const old=$('.msg')?.textContent,oc=$('.msg')?.cl
 /* ================= GAMES ================= */
 let opRun=0;
 // each game has a level: up one after a question with no mistakes, down one after a mistake
-const LMAX={tokri:3,jodo:3,ghatao:3,guna:2,bhaag:3,chart:3},lv=id=>Math.max(Math.min(LMAX[id]||0,tier(id)),(S.lvl&&S.lvl[id])||0);const QUIZ_AFTER=3,QN=10;
+// through /aser/, a child who can't read 1–9 yet gets only 1–20 on the 100 chart
+const LMAX={tokri:3,jodo:3,ghatao:3,guna:2,bhaag:3,chart:window.PP_PATH&&PP_PATH.stage()===0?0:3},lv=id=>Math.max(Math.min(LMAX[id]||0,tier(id)),(S.lvl&&S.lvl[id])||0);const QUIZ_AFTER=3,QN=10;
 // hard multiplication facts: 7×8-type, 11s and 12s (products stay under 100)
 const hardPair=()=>{const r=Math.random(),p=r<.6?[rnd(6,9),rnd(6,9)]:r<.85?[pick([11,12]),rnd(3,8)]:[rnd(3,5),rnd(6,9)];return Math.random()<.5?p:p.reverse()};
 let madeOne=false; // ready-made baskets unlock after the child has filled one
@@ -406,12 +416,23 @@ jodo:{ic:'+',t:'जोड़ो',s:'पहले इकाई, फिर दह�
     z?go():fly($('.its',el),$(`[data-zone="r${col}"]`),go)}},
 
 ghatao:{ic:'−',t:'घटाओ',s:'आम कम पड़ें तो टोकरी खोलो',
-  // first round has no borrowing; a clean no-borrow round is always followed by a borrow round
-  make(c){const l=lv('ghatao'),bor=l<1?false:l<2?true:Math.random()<.7;[c.a,c.w]=uniq('ghatao',()=>{for(;;){const a=rnd(21,l<3?59:98),b=rnd(l<2?11:4,a-10);if((O(b)>O(a))===bor&&O(b))return[a,b]}});
+  // first round has no borrowing; a clean no-borrow round is always followed by a borrow round.
+  // After a clean borrow round the child does sums alone, typed like in the test: no mangoes, no steps, no choices.
+  // A wrong answer there brings the mangoes out for the same sum, and the next one is with mangoes too.
+  make(c){c.solo=!!S.solo;c.v='';c.t0=Date.now();if(c.solo)[c.a,c.w]=uniq('ghatao',()=>{const bw=Math.random()<.85;for(;;){const a=rnd(31,lv('ghatao')<3?69:98),b=rnd(12,a-11);if((O(b)>O(a))===bw&&O(b)&&O(a))return[a,b]}});else this.pick(c);
     c.st=T(c.a);c.so=O(c.a);c.gt=0;c.go=0;c.op=0;c.step='ones'},
-  speak(){const c=cur;say(c.step==='ones'?(this.stuck()?'खुले आम खत्म। एक टोकरी खोलो':`${NAMES[c.a]} में से ${NAMES[c.w]}। पहले इकाई घटाओ`):c.step==='od'?'अब कितने इकाई बचे?':c.step==='tens'?'अब दहाई घटाओ':c.step==='td'?'अब कितने दहाई बचे?':c.step==='sum'?`${NAMES[c.a]} में से ${NAMES[c.w]} गए। अब कितने बचे?`:`${NAMES[c.a-c.w]} बचे`)},
+  pick(c){const l=lv('ghatao'),bor=l<1?false:l<2?true:Math.random()<.7;[c.a,c.w]=uniq('ghatao',()=>{for(;;){const a=rnd(21,l<3?59:98),b=rnd(l<2?11:4,a-10);if((O(b)>O(a))===bor&&O(b))return[a,b]}})},
+  alone(){const c=cur,n=c.a-c.w;
+    paint('',`<div class="alone"><p class="q">अब खुद घटाओ!</p><div class="ssum"><span></span><span>${c.a}</span><span>−</span><span>${c.w}</span><i></i></div><output class="sbox" aria-label="जवाब">${c.v}</output>
+      <div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button type="button">${d}</button>`).join('')}<button type="button" class="del" aria-label="मिटाओ">⌫</button><button type="button">0</button><button type="button" class="ok" aria-label="हो गया"${c.v?'':' disabled'}>✓</button></div></div>`);
+    document.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{if(c.done||busy)return;if(b.className==='del')c.v=c.v.slice(0,-1);else if(b.className!=='ok'){if(c.v.length<3)c.v+=b.textContent;sfx.pop()}
+      else{const ok=+c.v===n;track('solo_answer',{game:'ghatao',item:`${c.a}-${c.w}`,answer:c.v,right:ok,secs:Math.round((Date.now()-c.t0)/100)/10});
+        if(ok){$('.pad').remove();return win(`${num(c.a)} − ${num(c.w)} = ${num(n)}`,`${NAMES[c.a]} में से ${NAMES[c.w]} गए, ${NAMES[n]} बचे`)}
+        wrong($('.sbox'),'चलो, यही सवाल आमों के साथ करते हैं');busy=true;return later(()=>{busy=false;c.solo=false;c.drawn=false;this.draw();this.speak()},2600)}
+      $('.sbox').textContent=c.v;$('.pad .ok').disabled=!c.v})},
+  speak(){const c=cur;say(c.solo?`${NAMES[c.a]} में से ${NAMES[c.w]} गए। अब कितने बचे?`:c.step==='ones'?(this.stuck()?'खुले आम खत्म। एक टोकरी खोलो':`${NAMES[c.a]} में से ${NAMES[c.w]}। पहले इकाई घटाओ`):c.step==='od'?'अब कितने इकाई बचे?':c.step==='tens'?'अब दहाई घटाओ':c.step==='td'?'अब कितने दहाई बचे?':c.step==='sum'?`${NAMES[c.a]} में से ${NAMES[c.w]} गए। अब कितने बचे?`:`${NAMES[c.a-c.w]} बचे`)},
   stuck:()=>cur.step==='ones'&&cur.so===0&&cur.go<O(cur.w),
-  draw(){const c=cur,s=c.step,downO=c.ansO!==undefined,downT=c.ansT!==undefined,stuck=this.stuck(),was=(d,n)=>c.op?dg(d,'old')+dg(n,'red'):dg(d);
+  draw(){if(cur.solo)return this.alone();const c=cur,s=c.step,downO=c.ansO!==undefined,downT=c.ansT!==undefined,stuck=this.stuck(),was=(d,n)=>c.op?dg(d,'old')+dg(n,'red'):dg(d);
     paint('',`<div class="mat op" data-q="${c.a} ${c.w}">${HD}
       ${W('',was(T(c.a),T(c.a)-1),was(O(c.a),O(c.a)+10))}<div class="c t${s==='tens'||s==='ones'?' drag':''}${s==='tens'?' live':''}${stuck?' wrap':''}"${s==='tens'||s==='ones'?src('st',c.st):''} data-zone="st">${its(downT?0:c.st,B)}${stuck?'<button class="kh" type="button">खोलो</button>':''}</div>
       <div class="c o${s==='ones'&&c.so?' drag live':''}"${s==='ones'?src('so',c.so):''} data-zone="so">${its(downO?0:c.so,M)}</div>

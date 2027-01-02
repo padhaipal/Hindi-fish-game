@@ -13,10 +13,10 @@
 
     const KEY = 'pp_aser:' + ID, SPEED = ID === 'test' ? Math.max(1, Math.min(600, +q.get('speed') || 1)) : 1; // id=test&speed=60: a minute counts as an hour
     // Games by what the child learns next. 0 can't yet read 1–9 · 1 reads 1–9 · 2 reads 11–99 · 3 subtracts · 4 divides
-    // [page, #id, level to reach]. `need` = how many of them must reach that level to open the next group (a test can open it too)
+    // [page, #id, level to reach, level it starts from]. `need` = how many of them must reach that level to open the next group (a test can open it too)
     const STAGES = [
       { need: 3, games: [['ganit', 'ginti', 2], ['ganit', 'bulbule', 2], ['mango', 'chart', 1], ['ganit', 'bus', 1], ['ganit', 'balloons', 1]] },
-      { need: 3, games: [['mango', 'tokri', 2], ['ganit', 'hop', 2], ['mango', 'chart', 2], ['mango', 'taraju', 2], ['ganit', 'train', 2], ['ganit', 'ladder', 2], ['ganit', 'bus', 2], ['ganit', 'balloons', 2]] },
+      { need: 3, games: [['mango', 'chart', 2], ['ganit', 'bulbule', 4, 2], ['mango', 'tokri', 2], ['ganit', 'hop', 2], ['mango', 'taraju', 2], ['ganit', 'train', 2], ['ganit', 'ladder', 2], ['ganit', 'bus', 2], ['ganit', 'balloons', 2]] },
       { need: 3, games: [['mango', 'ghatao', 2], ['mango', 'jodo', 2], ['ganit', 'race', 2], ['ganit', 'sport', 2], ['ganit', 'raaz', 2], ['ganit', 'battle', 0]] },
       { need: 3, games: [['ganit', 'guna', 2], ['mango', 'guna', 2], ['ganit', 'bhaag', 2], ['mango', 'bhaag', 2], ['ganit', 'race', 0], ['ganit', 'sport', 0], ['ganit', 'raaz', 0], ['ganit', 'battle', 0]] },
       { need: 9, games: [['ganit', 'race', 0], ['ganit', 'sport', 0], ['ganit', 'battle', 0], ['ganit', 'raaz', 0]] },
@@ -47,7 +47,6 @@
       const allowed = () => { const a = act(); return !!a && read().tests.length > 0 && (FREE.includes(a) || isOpen(page, a)); };
       if (!allowed()) goHome(); // the game's own menu is replaced by the one on /aser/
       addEventListener('hashchange', e => { if (!allowed() || (testDue() && !FREE.includes(act()))) { e.stopImmediatePropagation(); goHome(); } }, true);
-      addEventListener('load', () => { if (page === 'mango' && stage() === 0) try { LMAX.chart = 0; } catch (e) {} }); // beginners: the 100 chart asks for 1–20 only
 
       // play time: seconds with a game on screen and a touch in the last minute
       let touched = Date.now(), shown = false; const STEP = 5;
